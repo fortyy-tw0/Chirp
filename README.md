@@ -69,6 +69,7 @@ Most people stop tracking money because it takes too long, or because the app as
 - Light and dark themes, which can follow your phone.
 - Glass account cards, using Apple's Liquid Glass on iOS 26 and a drawn version elsewhere.
 - San Francisco on Apple devices and Inter everywhere else.
+- Gentle animation throughout: a mascot that breathes and hops, cards that spring in and charts that draw themselves. It all turns off if your device is set to reduce motion.
 - Labels for screen readers, and warnings that use an icon and words as well as color.
 
 ## Privacy and your data

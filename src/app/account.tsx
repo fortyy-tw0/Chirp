@@ -7,7 +7,8 @@ import type { Account, Tx } from '../db/types';
 import { useApp, useQuery, useSubmit } from '../state/app';
 import { pickImage } from '../state/files';
 import { LineChart } from '../ui/charts';
-import { Glass } from '../ui/Glass';
+import { Glass, GLASS } from '../ui/Glass';
+import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
 import { ACCOUNT_TYPES, slot, txView } from '../ui/shared';
 import { cardInk, font, radius, useTheme } from '../ui/theme';
@@ -49,7 +50,7 @@ export default function AccountScreen() {
         <IconButton soft icon="archive-outline" label="Archive account" disabled={busy} onPress={() => void submit(() => repo.archiveAccount(a.id).catch((e: Error) => { throw new Error(e.message); }), () => { toast({ message: `${a.name} archived`, undo: () => repo.restoreAccount(a.id) }); goBack(); })} />
         <IconButton soft icon="create-outline" label="Edit account" onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} />
       </>}>
-      <Async q={q}>{({ a, txs, recent, points, qr }) => {
+      <Async q={q} solid={GLASS}>{({ a, txs, recent, points, qr }) => {
         if (!a) return <Empty icon="wallet-outline" title="Account not found" body="It may have been archived or deleted." action="Back to accounts" onAction={() => router.navigate('/accounts')} />;
         const owes = a.type === 'credit' || a.type === 'loan';
         const days: [Day, Tx[]][] = [];
@@ -135,8 +136,17 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
   const owes = a.type === 'credit' || a.type === 'loan';
   const x = useRef(new Animated.Value(0)).current;
   const act = useRef({ prev, next });
-  act.current = { prev, next };
-  useEffect(() => { x.setValue(0); }, [a.id, x]);
+  act.current = { prev: prev && (() => { from.current = -1; prev(); }), next: next && (() => { from.current = 1; next(); }) };
+  const still = useReduced();
+  const from = useRef(0);
+  // The next card arrives from the side it was waiting on.
+  useEffect(() => {
+    x.setValue(still ? 0 : from.current * 280);
+    from.current = 0;
+    const s = Animated.spring(x, { toValue: 0, useNativeDriver: false, speed: 14, bounciness: 5 });
+    s.start();
+    return () => s.stop();
+  }, [a.id, still, x]);
   const pan = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
     onPanResponderMove: (_, g) => x.setValue(g.dx * ((g.dx < 0 ? act.current.next : act.current.prev) ? 0.8 : 0.2)),
@@ -150,7 +160,7 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
   const arrow = (to: (() => void) | undefined, icon: IconName, label: string) => <View style={{ width: 40 }}>{to && <IconButton icon={icon} color={t.ink3} label={label} onPress={to} />}</View>;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -12 }}>
-      {arrow(prev, 'chevron-back', 'Previous account')}
+      {arrow(act.current.prev, 'chevron-back', 'Previous account')}
       <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, transform: [{ translateX: x }] }}>
         <Glass radius={radius.xl} color={t.cards[a.color % 8]} />
         <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
@@ -162,7 +172,7 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
           <View><T v="label" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
         </View>
       </Animated.View>
-      {arrow(next, 'chevron-forward', 'Next account')}
+      {arrow(act.current.next, 'chevron-forward', 'Next account')}
     </View>
   );
 }

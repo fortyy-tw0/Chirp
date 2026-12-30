@@ -5,6 +5,7 @@ import type { Account } from '../db/types';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
 import { Glass } from './Glass';
+import { useAppear } from './motion';
 import { cardInk, radius, useTheme } from './theme';
 
 const GAP = 12;
@@ -81,7 +82,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
         if (i < 0) return null;
         const mine = held === a.id && drag.current;
         return (
-          <Cell key={a.id} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
+          <Cell key={a.id} order={i} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
             <Glass radius={list ? radius.lg : radius.xl} color={t.cards[a.color % 8]} />
             <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
@@ -93,14 +94,16 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
   );
 }
 
-function Cell({ at, held, offset, w, h, children }: { at: { x: number; y: number }; held: boolean; offset: Animated.ValueXY; w: number; h: number; children: React.ReactNode }) {
+function Cell({ order, at, held, offset, w, h, children }: { order: number; at: { x: number; y: number }; held: boolean; offset: Animated.ValueXY; w: number; h: number; children: React.ReactNode }) {
   const pos = useRef(new Animated.ValueXY(at)).current;
   useEffect(() => {
     const a = Animated.spring(pos, { toValue: at, useNativeDriver: false, speed: 22, bounciness: 3 });
     a.start();
     return () => a.stop();
   }, [at.x, at.y, pos]);
+  // Same driver as the position, because both move this one view.
+  const show = useAppear({ delay: 160 + Math.min(order, 7) * 60, spring: true, native: false });
   const x = held ? Animated.add(pos.x, offset.x) : pos.x;
   const y = held ? Animated.add(pos.y, offset.y) : pos.y;
-  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, zIndex: held ? 2 : 0, elevation: held ? 8 : 0, transform: [{ translateX: x }, { translateY: y }, { scale: held ? 1.04 : 1 }] }}>{children}</Animated.View>;
+  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, zIndex: held ? 2 : 0, elevation: held ? 8 : 0, transform: [{ translateX: x }, { translateY: y }, { scale: held ? 1.04 : show.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>{children}</Animated.View>;
 }

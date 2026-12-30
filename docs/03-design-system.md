@@ -188,4 +188,19 @@ Rules:
 
 ## Motion
 
-Sheets slide, onboarding steps and messages fade, bars and progress ease in. Nothing moves for decoration.
+Everything that moves is in [`motion.tsx`](../src/ui/motion.tsx), so timing stays consistent.
+
+| Where | What it does |
+|---|---|
+| Mascot | Hops up, then breathes and sways. Each pose has its own rhythm, and it hops again when the pose changes |
+| Speech bubble | Grows out of its pointer, and again when the words change |
+| Background | Clouds drift |
+| Pages | Parts rise into place one after another. Browser pages fade up, phones use their own transition |
+| Buttons and cards | Shrink a little under the finger and spring back |
+| Tabs and switches | The yellow marker slides to the choice, and the tab icon bounces |
+| Amounts | The main figure on Home and Accounts counts up |
+| Charts and progress | Bars rise, lines draw, the ring turns in, progress fills |
+| Account cards | Pop in one by one, and slide in from the side they came from |
+| Sheets | Slide up while the shade fades in |
+
+Rules: an entrance lasts under a second, nothing waits for an animation before it can be tapped, constant movement stops on pages that are not showing, and **Reduce Motion** on the device turns all of it off.

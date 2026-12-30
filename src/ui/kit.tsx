@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Switch, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
+  ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Switch, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, weekday } from '../core/dates';
 import { formatMoney } from '../core/money';
+import { Marker, NATIVE, Page, Stagger, useCount, useReduced } from './motion';
 import { font, radius, space, type, useTheme } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -17,10 +18,11 @@ export function T({ v = 'body', tone = 'ink', style, children, center, lines, ..
   return <Text maxFontSizeMultiplier={1.6} numberOfLines={lines} style={[type[v], { color: t[tone] }, center && { textAlign: 'center' }, style]} {...rest}>{children}</Text>;
 }
 /** Amounts always use tabular figures and shrink rather than truncate. */
-export function Money({ value, code, v = 'body', tone = 'ink', sign, trim, style, hidden }: { value: number; code: string; v?: keyof typeof type; tone?: Tone; sign?: boolean; trim?: boolean; style?: StyleProp<TextStyle>; hidden?: boolean }) {
+export function Money({ value, code, v = 'body', tone = 'ink', sign, trim, style, hidden, count = false }: { /** Counts up to the amount. For the one figure a card is about. */ count?: boolean; value: number; code: string; v?: keyof typeof type; tone?: Tone; sign?: boolean; trim?: boolean; style?: StyleProp<TextStyle>; hidden?: boolean }) {
   const t = useTheme();
+  const now = useCount(value, count && !hidden);
   const text = hidden ? '••••••' : formatMoney(value, code, { sign, trim });
-  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4} accessibilityLabel={hidden ? 'Hidden amount' : text} style={[type[v], { color: t[tone], ...(v === 'body' || v === 'small' ? font.bold : {}), fontVariant: ['tabular-nums'] }, style]}>{text}</Text>;
+  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4} accessibilityLabel={hidden ? 'Hidden amount' : text} style={[type[v], { color: t[tone], ...(v === 'body' || v === 'small' ? font.bold : {}), fontVariant: ['tabular-nums'] }, style]}>{now === value ? text : hidden ? text : formatMoney(now, code, { sign, trim })}</Text>;
 }
 export function Icon({ name, size = 20, color }: { name: string; size?: number; color?: string }) {
   const t = useTheme();
@@ -31,17 +33,22 @@ export function Badge({ icon, color, size = 42 }: { icon: string; color: string;
   return <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={size * 0.48} color={color} /></View>;
 }
 
+const Press = Animated.createAnimatedComponent(Pressable);
 export function Tap({ onPress, onLongPress, onPressOut, label, children, style, disabled, role = 'button', selected, hint, testID }: { onPress?: () => void; onLongPress?: () => void; onPressOut?: () => void; label?: string; children: ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; role?: 'button' | 'tab' | 'radio' | 'link' | 'checkbox'; selected?: boolean; hint?: string; testID?: string }) {
   const t = useTheme();
   const [focus, setFocus] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const still = useReduced();
+  const size = useRef(new Animated.Value(1)).current;
+  const press = (on: boolean) => { setPressed(on); if (!still || !on) Animated.spring(size, { toValue: on ? 0.96 : 1, speed: on ? 50 : 18, bounciness: on ? 0 : 10, useNativeDriver: NATIVE, isInteraction: false }).start(); };
   const state = role === 'radio' || role === 'checkbox' ? { checked: !!selected, disabled } : { selected, disabled };
   return (
-    <Pressable testID={testID} onPress={onPress} onLongPress={onLongPress} onPressOut={onPressOut} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
+    <Press testID={testID} onPress={onPress} onLongPress={onLongPress} onPressIn={() => press(true)} onPressOut={() => { press(false); onPressOut?.(); }} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
       aria-checked={role === 'radio' || role === 'checkbox' ? !!selected : undefined} aria-selected={role === 'tab' ? !!selected : undefined}
       onFocus={(e) => setFocus(Platform.OS === 'web' && (e.target as unknown as Element).matches(':focus-visible'))} onBlur={() => setFocus(false)}
-      style={({ pressed }) => [style, pressed && { opacity: 0.65 }, disabled && { opacity: 0.45 }, Platform.OS === 'web' && focus && ({ outlineStyle: 'solid', outlineWidth: 2, outlineColor: t.primary, outlineOffset: 2 } as object)]}>
+      style={[style, { transform: [{ scale: size }] }, pressed && { opacity: 0.75 }, disabled && { opacity: 0.45 }, Platform.OS === 'web' && focus && ({ outlineStyle: 'solid', outlineWidth: 2, outlineColor: t.primary, outlineOffset: 2 } as object)]}>
       {children}
-    </Pressable>
+    </Press>
   );
 }
 
@@ -107,11 +114,14 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
   const t = useTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.pill, padding: 4 }}>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+      <Marker index={options.findIndex((o) => o.value === value)} count={options.length} color={t.accent} radius={radius.pill} />
       {options.map((o) => (
-        <Tap key={o.value} role="radio" selected={o.value === value} label={o.label} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: compact ? 32 : 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: o.value === value ? t.accent : 'transparent' }}>
+        <Tap key={o.value} role="radio" selected={o.value === value} label={o.label} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: compact ? 32 : 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill }}>
           <T v={compact ? 'tiny' : 'label'} tone={o.value === value ? 'onAccent' : 'ink2'} lines={1}>{o.label}</T>
         </Tap>
       ))}
+      </View>
     </View>
   );
 }
@@ -151,20 +161,27 @@ export function Toggle({ label, hint, value, onChange, disabled }: { label: stri
   );
 }
 
+/** Slides up while the shade behind it fades in. */
+function Panel({ style, children }: { style: ViewStyle; children: ReactNode }) {
+  const still = useReduced();
+  const y = useRef(new Animated.Value(still ? 0 : 360)).current;
+  useEffect(() => { Animated.timing(y, { toValue: 0, duration: still ? 0 : 300, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE, isInteraction: false }).start(); }, [y, still]);
+  return <Animated.View accessibilityViewIsModal style={[style, { transform: [{ translateY: y }] }]}>{children}</Animated.View>;
+}
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <OnCard.Provider value={false}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable onPress={onClose} accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }]} />
-        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: Math.max(insets.bottom, space.lg) }}>
+        <Panel style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: Math.max(insets.bottom, space.lg) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.xl, paddingRight: space.sm, paddingTop: space.md }}>
             <T v="title" accessibilityRole="header">{title}</T><IconButton icon="close" label="Close" onPress={onClose} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.md, gap: space.lg }}>{children}</ScrollView>
-        </View>
+        </Panel>
       </KeyboardAvoidingView>
       </OnCard.Provider>
     </Modal>
@@ -240,9 +257,10 @@ export function DateField({ label, value, onChange, today, error, hint, min, max
 
 export function Progress({ percent, color, label, height = 8 }: { percent: number; color: string; label: string; height?: number }) {
   const t = useTheme();
+  const still = useReduced();
   const w = useRef(new Animated.Value(0)).current;
   const to = Math.max(0, Math.min(100, percent));
-  useEffect(() => { Animated.timing(w, { toValue: to, duration: 450, useNativeDriver: false }).start(); }, [to, w]);
+  useEffect(() => { Animated.timing(w, { toValue: to, duration: still ? 0 : 750, delay: still ? 0 : 150, easing: Easing.out(Easing.cubic), useNativeDriver: false, isInteraction: false }).start(); }, [to, w, still]);
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: to }} style={{ height, borderRadius: height, backgroundColor: t.sunken, overflow: 'hidden' }}>
       <Animated.View style={{ height, borderRadius: height, backgroundColor: color, width: w.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }} />
@@ -262,12 +280,14 @@ export function Empty({ icon, title, body, action, onAction }: { icon: IconName;
 }
 export function Loading({ rows = 4 }: { rows?: number }) {
   const t = useTheme();
+  const still = useReduced();
   const o = useRef(new Animated.Value(0.5)).current;
   useEffect(() => {
+    if (still) return;
     const a = Animated.loop(Animated.sequence([Animated.timing(o, { toValue: 1, duration: 600, useNativeDriver: false }), Animated.timing(o, { toValue: 0.5, duration: 600, useNativeDriver: false })]));
     a.start();
     return () => a.stop();
-  }, [o]);
+  }, [o, still]);
   return <Animated.View accessibilityLabel="Loading" style={{ opacity: o, gap: space.md }}>{Array.from({ length: rows }, (_, i) => <View key={i} style={{ height: i === 0 ? 120 : 64, borderRadius: radius.lg, backgroundColor: t.sunken }} />)}</Animated.View>;
 }
 export function ErrorState({ error, retry }: { error: Error; retry: () => void }) {
@@ -280,8 +300,8 @@ export function ErrorState({ error, retry }: { error: Error; retry: () => void }
   );
 }
 /** Chooses between loading, error and content so every screen handles all three the same way. */
-export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; reload: () => void }; children: (d: D) => ReactNode; rows?: number }) {
-  if (q.data !== undefined) return <>{children(q.data)}</>;
+export function Async<D>({ q, children, rows, solid }: { /** For pages that hold Liquid Glass. */ solid?: boolean; q: { data?: D; error?: Error; reload: () => void }; children: (d: D) => ReactNode; rows?: number }) {
+  if (q.data !== undefined) return <Stagger gap={space.xl} solid={solid}>{children(q.data)}</Stagger>;
   return q.error ? <ErrorState error={q.error} retry={q.reload} /> : <Loading rows={rows} />;
 }
 
@@ -290,7 +310,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const nested = back || close;
-  return (
+  const page = (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       {nested && (
         <View style={{ paddingTop: insets.top + 6, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
@@ -312,6 +332,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
       {footer && <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), gap: space.sm, width: '100%', maxWidth: 640, alignSelf: 'center' }}>{footer}</View>}
     </KeyboardAvoidingView>
   );
+  return nested ? <Page>{page}</Page> : page;
 }
 export const dueLabel = (d: Day, today: Day) => {
   const n = diffDays(today, d);

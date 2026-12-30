@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { change, comparableRanges, dailySeries, forecast, inRange, LIQUID, streak, totals } from '../../core/analytics';
@@ -9,12 +9,14 @@ import { useApp, useQuery, useSubmit } from '../../state/app';
 import type { Pose } from '../../ui/Bird';
 import { Async, Badge, Card, dueLabel, Empty, Icon, IconButton, Money, Screen, Section, Segmented, T, Tap } from '../../ui/kit';
 import { MascotBanner } from '../../ui/MascotBanner';
+import { Flicker, Grow } from '../../ui/motion';
 import { BudgetLine, slot } from '../../ui/shared';
 import { font, radius, useTheme } from '../../ui/theme';
 
 export default function Home() {
   const { repo, today, prefs, setPref, toast } = useApp();
   const t = useTheme();
+  const shown = useIsFocused();
   const [span, setSpan] = useState<'day' | 'week' | 'month'>('day');
   const { submit, busy } = useSubmit();
   const hidden = prefs.hide === '1';
@@ -65,7 +67,7 @@ export default function Home() {
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: -12 }}>
               {d.streak > 0 ? (
                 <Tap label={`${d.streak} day logging streak`} onPress={() => router.navigate('/activity')} style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: t.surface }}>
-                  <Icon name="flame" size={24} color={t.mark} />
+                  <Flicker on={shown}><Icon name="flame" size={24} color={t.mark} /></Flicker>
                   <View style={{ position: 'absolute', top: -5, right: -7, minWidth: 23, height: 23, paddingHorizontal: 5, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent }}><T v="tiny" tone="onAccent">{d.streak}</T></View>
                 </Tap>
               ) : <View />}
@@ -84,15 +86,15 @@ export default function Home() {
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <Tap label={hidden ? 'Last 7 days' : `Last 7 days, ${formatMoney(sum(week.map((x) => x.total)), base, { trim: true })} spent. Open reports`} onPress={() => router.push('/reports')} style={{ flex: 1, backgroundColor: t.surface, borderRadius: radius.xl, padding: 16, justifyContent: 'space-between', gap: 12 }}>
                 <T v="label" tone="ink3">Last 7 days</T>
-                <View style={{ flexDirection: 'row' }}>{week.map((x) => (
+                <View style={{ flexDirection: 'row' }}>{week.map((x, i) => (
                   <View key={x.date} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                    <View style={{ height: 62, justifyContent: 'flex-end' }}><View style={{ width: 8, borderRadius: 4, height: hidden ? 8 : Math.max(8, (x.total / top) * 62), backgroundColor: x.total && !hidden ? t.mark : t.line }} /></View>
+                    <View style={{ height: 62, justifyContent: 'flex-end' }}><Grow delay={200 + i * 45} style={{ width: 8, borderRadius: 4, height: hidden ? 8 : Math.max(8, (x.total / top) * 62), backgroundColor: x.total && !hidden ? t.mark : t.line }} /></View>
                     <T v="tiny" tone={x.date === today ? 'ink' : 'ink3'}>{WEEKDAYS[weekday(x.date)][0]}</T>
                   </View>))}</View>
               </Tap>
               <View style={{ flex: 1, backgroundColor: t.surface, borderRadius: radius.xl, padding: 14, justifyContent: 'space-between', gap: 10 }}>
                 <T v="heading">{span === 'day' ? 'Spent today' : span === 'week' ? 'This week' : 'This month'}</T>
-                <View><Money value={spent} code={base} v="title" hidden={hidden} />{daily && <T v="tiny" tone="ink3">{hidden ? '••••' : daily} a day to spend</T>}</View>
+                <View><Money count value={spent} code={base} v="title" hidden={hidden} />{daily && <T v="tiny" tone="ink3">{hidden ? '••••' : daily} a day to spend</T>}</View>
                 <Segmented compact label="Time range" value={span} onChange={setSpan} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
               </View>
             </View>

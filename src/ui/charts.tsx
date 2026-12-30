@@ -4,6 +4,7 @@ import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 import { type Day, monthName, shortDate } from '../core/dates';
 import { formatCompact } from '../core/money';
 import { Money, T } from './kit';
+import { Grow, Reveal, SpinIn } from './motion';
 import { space, useTheme } from './theme';
 
 /** Charts receive integers and only turn them into pixels here. */
@@ -26,7 +27,7 @@ export function Donut({ slices, size = 132, code, total }: { slices: DonutSlice[
   let at = 0;
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`Spending by category. ${slices.map((s) => `${s.label} ${s.share}%`).join(', ')}`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+      <SpinIn style={{ position: 'absolute' }}><Svg width={size} height={size}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.sunken} strokeWidth={stroke} fill="none" />
         <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
           {slices.map((s) => {
@@ -37,7 +38,7 @@ export function Donut({ slices, size = 132, code, total }: { slices: DonutSlice[
             return el;
           })}
         </G>
-      </Svg>
+      </Svg></SpinIn>
       <T v="tiny" tone="ink3">Spent</T>
       <Money value={total} code={code} trim v="heading" style={{ maxWidth: size - stroke * 2 - 12 }} />
     </View>
@@ -61,13 +62,13 @@ export function BarChart({ bars, code, height = 120, highlight, every = 1 }: { b
       </View>
       {w > 0 && (
         <View style={{ height, flexDirection: 'row' }}>
-          <Svg width={w} height={height} style={{ position: 'absolute' }}>
+          <Grow style={{ position: 'absolute' }}><Svg width={w} height={height}>
             <Line x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} stroke={t.line} />
             {bars.map((b, i) => {
               const h = b.value > 0 ? Math.max(2, (b.value / max) * (height - 6)) : 0;
               return h ? <Path key={b.key} d={topRounded(i * slot + (slot - bw) / 2, height - h, bw, h)} fill={b.key === cur?.key ? t.mark : t.markSoft} /> : null;
             })}
-          </Svg>
+          </Svg></Grow>
           {bars.map((b) => <Pressable key={b.key} onPress={() => setSel(b.key)} onHoverIn={() => setSel(b.key)} accessibilityRole="button" accessibilityLabel={`${b.full}, ${formatCompact(b.value, code)}`} style={{ flex: 1 }} />)}
         </View>
       )}
@@ -95,14 +96,14 @@ export function FlowBars({ months, code }: { months: { month: Day; income: numbe
       </View>
       {w > 0 && (
         <View style={{ height, flexDirection: 'row' }}>
-          <Svg width={w} height={height} style={{ position: 'absolute' }}>
+          <Grow style={{ position: 'absolute' }}><Svg width={w} height={height}>
             {months.map((m, i) => {
               const x = i * slot + slot / 2;
               const h = (v: number) => (v > 0 ? Math.max(2, (v / max) * (height - 6)) : 0);
               return <G key={m.month} opacity={i === sel ? 1 : 0.5}>{m.income > 0 && <Path d={topRounded(x - bw - 1, height - h(m.income), bw, h(m.income))} fill={inColor} />}{m.expense > 0 && <Path d={topRounded(x + 1, height - h(m.expense), bw, h(m.expense))} fill={outColor} />}</G>;
             })}
             <Line x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} stroke={t.line} />
-          </Svg>
+          </Svg></Grow>
           {months.map((m, i) => <Pressable key={m.month} onPress={() => setSel(i)} onHoverIn={() => setSel(i)} accessibilityRole="button" accessibilityLabel={`${monthName(m.month)}: income ${formatCompact(m.income, code)}, spending ${formatCompact(m.expense, code)}`} style={{ flex: 1 }} />)}
         </View>
       )}
@@ -134,12 +135,12 @@ export function LineChart({ points, code, label, height = 150, step }: { points:
         <View accessible accessibilityRole="image" accessibilityLabel={`${label}. From ${formatCompact(vals[0], code)} to ${formatCompact(vals[vals.length - 1], code)}. Lowest ${formatCompact(Math.min(...vals), code)}.`}
           onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={(e) => move(e.nativeEvent.locationX)} onResponderMove={(e) => move(e.nativeEvent.locationX)}>
           <View pointerEvents="none">
-            <Svg width={w} height={height}>
+            <Reveal><Svg width={w} height={height}>
               {lo < 0 && <Line x1={0} x2={w} y1={y(0)} y2={y(0)} stroke={t.negative} strokeDasharray="4 4" />}
               <Path d={line} stroke={t.mark} strokeWidth={2} fill="none" strokeLinejoin="round" />
               <Rect x={x(i) - 0.5} y={0} width={1} height={height} fill={t.line} />
               <Circle cx={x(i)} cy={y(cur.value)} r={5} fill={t.mark} stroke={t.surface} strokeWidth={2} />
-            </Svg>
+            </Svg></Reveal>
           </View>
         </View>
       )}

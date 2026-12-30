@@ -4,7 +4,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from './theme';
 
-const NATIVE = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+export const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 const FILL = StyleSheet.absoluteFill;
 
 /** Blends a hex color toward another by `by`, 0 to 1. */
@@ -38,7 +38,7 @@ export function Glass({ radius, color }: { radius: number; color?: string }) {
             <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none"><Path d="M52 0 H72 L30 100 H10Z M78 0 H83 L41 100 H36Z" fill="#FFFFFF" fillOpacity={0.07} /></Svg>
           </Svg>
         )}
-        {NATIVE ? <GlassView style={[FILL, { borderRadius: radius }]} glassEffectStyle="regular" tintColor={color && color + 'B3'} colorScheme={t.scheme} /> : (
+        {GLASS ? <GlassView style={[FILL, { borderRadius: radius }]} glassEffectStyle="regular" tintColor={color && color + 'B3'} colorScheme={t.scheme} /> : (
           <View style={[FILL, { borderRadius: radius, backgroundColor: fill, borderWidth: 1, borderColor: rim, boxShadow: shine }, web && !color && ({ backdropFilter: 'blur(18px) saturate(1.7)' } as object)]}>
             <Svg style={FILL} width="100%" height="100%">
               <Defs><LinearGradient id={id + 's'} x1="0" y1="0" x2="0.7" y2="1"><Stop offset="0" stopColor="#FFFFFF" stopOpacity={color ? 0.12 : dark ? 0.14 : 0.6} /><Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0.02} /><Stop offset="1" stopColor="#FFFFFF" stopOpacity={color || dark ? 0.04 : 0.15} /></LinearGradient></Defs>

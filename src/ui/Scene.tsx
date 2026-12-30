@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Drift } from './motion';
 import { type Theme, useTheme } from './theme';
 
 /** Original artwork: the place the mascot stands in. Each has a day and an evening version. */
@@ -51,21 +52,24 @@ const PLACES: Record<string, { name: string; look: (dark: boolean, t: Theme) => 
 };
 export const SCENES = Object.entries(PLACES).map(([id, { name }]) => ({ id, name }));
 
-export function Scene({ id }: { id?: string }) {
+/** With `live` the clouds drift, which needs them on a layer of their own between the sky and the land. */
+export function Scene({ id, live }: { id?: string; live?: boolean }) {
   const t = useTheme();
   const key = 's' + useId().replace(/\W/g, '');
   const c = (PLACES[id ?? ''] ?? PLACES.fields).look(t.scheme === 'dark', t);
   const [x, y, r] = c.sunAt ?? [196, 118, 20];
-  return (
-    <Svg style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} width="100%" height="100%" viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" aria-hidden>
+  const layer = (what: ReactNode) => <Svg style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} width="100%" height="100%" viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" aria-hidden>{what}</Svg>;
+  const sky = (
+    <>
       <Defs>
         <LinearGradient id={key + 'a'} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={c.sky[0]} /><Stop offset="0.45" stopColor={c.sky[1]} /><Stop offset="0.8" stopColor={c.sky[2]} /></LinearGradient>
         <RadialGradient id={key + 'b'}><Stop offset="0" stopColor={c.sun} stopOpacity={0.75} /><Stop offset="1" stopColor={c.sun} stopOpacity={0} /></RadialGradient>
       </Defs>
       <Rect x={-200} width={790} height={230} fill={`url(#${key}a)`} />
       {r > 0 && <><Circle cx={x} cy={y} r={r * 4} fill={`url(#${key}b)`} /><Circle cx={x} cy={y} r={r} fill={c.sun} /></>}
-      {c.cloud && <Clouds c={c.cloud} />}
-      {c.land}
-    </Svg>
+    </>
   );
+  const clouds = c.cloud && <Clouds c={c.cloud} />;
+  if (!live) return layer(<>{sky}{clouds}{c.land}</>);
+  return <>{layer(sky)}{clouds && <Drift>{layer(clouds)}</Drift>}{layer(c.land)}</>;
 }

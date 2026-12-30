@@ -5,7 +5,9 @@ import { sum } from '../../core/money';
 import { useApp, useQuery, useSubmit } from '../../state/app';
 import { AccountGrid } from '../../ui/AccountGrid';
 import { Async, Card, Empty, Icon, IconButton, Money, Row, Screen, Section, Sheet, T, Tap } from '../../ui/kit';
+import { GLASS } from '../../ui/Glass';
 import { MascotBanner } from '../../ui/MascotBanner';
+import { Marker } from '../../ui/motion';
 import { radius, useTheme } from '../../ui/theme';
 
 export default function Accounts() {
@@ -25,7 +27,7 @@ export default function Accounts() {
   const shift = (d: -1 | 1) => pick(() => void submit(() => repo.moveAccount(open.id, d), () => {}));
   return (
     <Screen scroll={!held} title="Accounts" subtitle="Manage your wallets and balances" actions={<><IconButton soft icon={hidden ? 'eye-off-outline' : 'eye-outline'} label={hidden ? 'Show amounts' : 'Hide amounts'} onPress={() => void setPref('hide', hidden ? '0' : '1')} /><IconButton soft icon="add" label="Add account" onPress={() => router.push('/account-edit')} /></>}>
-      <Async q={q}>{({ list, archived }) => {
+      <Async q={q} solid={GLASS}>{({ list, archived }) => {
         const own = sum(list.filter((a) => a.baseBalance > 0).map((a) => a.baseBalance));
         const owe = -sum(list.filter((a) => a.baseBalance < 0).map((a) => a.baseBalance));
         return (
@@ -33,7 +35,7 @@ export default function Accounts() {
             {list.length === 0 ? <Empty icon="wallet-outline" title="No accounts yet" body="Add cash, a bank account or a card. Every entry belongs to one." action="Add account" onAction={() => router.push('/account-edit')} /> : (
               <>
                 <MascotBanner pose="smile">
-                  <View><T v="small" tone="ink2">Net worth</T><Money value={own - owe} code={repo.base} v={narrow || Math.abs(own - owe) >= 1e8 ? 'title' : 'display'} hidden={hidden} /></View>
+                  <View><T v="small" tone="ink2">Net worth</T><Money count value={own - owe} code={repo.base} v={narrow || Math.abs(own - owe) >= 1e8 ? 'title' : 'display'} hidden={hidden} /></View>
                   {owe > 0 && <View style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You own</T><Money value={own} code={repo.base} v="label" trim hidden={hidden} /></View>
                     <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You owe</T><Money value={owe} code={repo.base} v="label" trim hidden={hidden} /></View>
@@ -43,10 +45,13 @@ export default function Accounts() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <T v="small" tone="ink3" style={{ flex: 1 }}>{list.length > 1 ? 'Press and hold a card to rearrange it.' : ''}</T>
                     <View accessibilityRole="radiogroup" accessibilityLabel="Card layout" style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.pill, padding: 4 }}>
+                      <View style={{ flexDirection: 'row' }}>
+                      <Marker index={asList ? 1 : 0} count={2} color={t.accent} radius={radius.pill} />
                       {([['grid', 'grid', 'Grid view'], ['list', 'menu', 'List view']] as const).map(([v, icon, label]) => {
                         const on = asList === (v === 'list');
-                        return <Tap key={v} role="radio" selected={on} label={label} onPress={() => void setPref('accountView', v)} style={{ width: 44, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.accent : 'transparent' }}><Icon name={icon} size={18} color={on ? t.onAccent : t.ink3} /></Tap>;
+                        return <Tap key={v} role="radio" selected={on} label={label} onPress={() => void setPref('accountView', v)} style={{ width: 44, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={on ? t.onAccent : t.ink3} /></Tap>;
                       })}
+                      </View>
                     </View>
                   </View>
                   <AccountGrid accounts={list} list={asList} hidden={hidden} onHold={setHeld} onMenu={(a) => setMenu(a.id)} onOpen={(a) => router.push({ pathname: '/account', params: { id: a.id } })} onReorder={(ids) => void submit(() => repo.orderAccounts(ids), () => {})} />

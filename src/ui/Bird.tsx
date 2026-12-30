@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
 import { useApp } from '../state/app';
+import { Alive } from './motion';
 import { Accessories, FITS, type Pose, type Wear } from './accessories';
 
 /** The official Chirp mascot (`logo`) and its other poses. Artwork supplied by the project owner. */
@@ -14,13 +15,15 @@ export type { Pose };
 export const useWear = (): Wear => { const { prefs } = useApp(); return { head: prefs.wearHead, eyes: prefs.wearEyes, neck: prefs.wearNeck }; };
 
 /** `size` is the height, without any hat. Purely decorative: the message always stands beside it as text. */
-export function Bird({ size = 72, pose = 'logo' }: { size?: number; pose?: Pose }) {
+export function Bird({ size = 72, pose = 'logo', still }: { size?: number; pose?: Pose; /** For a page that is not showing. */ still?: boolean }) {
   const wear = useWear();
   const width = Math.round((size * FITS[pose].width) / 100);
   return (
     <View aria-hidden style={{ width, height: size }}>
-      <Image source={ART[pose]} accessible={false} style={{ height: size, width }} resizeMode="contain" />
-      <Accessories pose={pose} wear={wear} height={size} width={width} />
+      <Alive pose={pose} on={!still}>
+        <Image source={ART[pose]} accessible={false} style={{ height: size, width }} resizeMode="contain" />
+        <Accessories pose={pose} wear={wear} height={size} width={width} />
+      </Alive>
     </View>
   );
 }

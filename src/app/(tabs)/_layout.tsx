@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../../ui/Glass';
 import { Icon, T, Tap } from '../../ui/kit';
+import { Marker, Page, Pop } from '../../ui/motion';
 import { radius, useTheme } from '../../ui/theme';
 
 const TABS = { index: ['Home', 'home'], accounts: ['Accounts', 'wallet'], plan: ['Plan', 'calendar'], activity: ['Activity', 'time'] } as const;
@@ -11,7 +12,7 @@ const TABS = { index: ['Home', 'home'], accounts: ['Accounts', 'wallet'], plan: 
 /** In a browser, a tab you left stays on the page underneath. This keeps it out of reach of the Tab key and screen readers. */
 function OnlyWhenShown({ children }: { children: ReactNode }) {
   const shown = useIsFocused();
-  return <View style={{ flex: 1, display: shown || Platform.OS !== 'web' ? 'flex' : 'none' }}>{children}</View>;
+  return <View style={{ flex: 1, display: shown || Platform.OS !== 'web' ? 'flex' : 'none' }}><Page shown={shown}>{children}</Page></View>;
 }
 export default function TabsLayout() {
   return (
@@ -30,12 +31,13 @@ function Bar({ routes, index, go }: { routes: string[]; index: number; go: (n: s
       <View style={{ flexDirection: 'row', width: '100%', maxWidth: 480, padding: 5 }}>
         <Glass radius={32} />
         <View accessibilityRole="tablist" style={{ flex: 4, flexDirection: 'row' }}>
+          <Marker index={index} count={routes.length} color={t.primarySoft} radius={radius.pill} height={54} />
           {routes.map((r, i) => {
             const [label, icon] = TABS[r as keyof typeof TABS] ?? [r, 'ellipse'];
             const on = i === index;
             return (
-              <Tap key={r} role="tab" selected={on} label={label} onPress={() => go(r)} style={[item, on && { backgroundColor: t.primarySoft }]}>
-                <Icon name={on ? icon : `${icon}-outline`} size={22} color={on ? t.primary : t.ink2} />
+              <Tap key={r} role="tab" selected={on} label={label} onPress={() => go(r)} style={item}>
+                <Pop on={on}><Icon name={on ? icon : `${icon}-outline`} size={22} color={on ? t.primary : t.ink2} /></Pop>
                 <T v="tiny" tone={on ? 'primary' : 'ink2'} lines={1}>{label}</T>
               </Tap>
             );

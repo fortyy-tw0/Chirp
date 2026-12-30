@@ -63,6 +63,28 @@ let failed = 0;
     await go('/reports'); await see('Nothing to report yet');
     await go('/forecast'); await see('Nothing to forecast yet');
   });
+  await test('the speech bubble sits beside the face, with its pointer attached', async () => {
+    await go('/'); await see('Log your first expense'); await page.waitForTimeout(1500);
+    const at = (l) => l.filter({ visible: true }).last().boundingBox();
+    const words = await at(page.getByRole('button', { name: /^Log your first expense/ }));
+    const tip = await at(page.getByTestId('pointer'));
+    const bird = await at(page.getByRole('button', { name: 'Dress up the mascot' }));
+    const mid = tip.y + tip.height / 2;
+    assert.ok(tip.x + tip.width >= words.x && tip.x < words.x, 'the pointer touches the bubble');
+    assert.ok(mid > words.y + 20 && mid < words.y + words.height - 20, 'the pointer is clear of the rounded corners');
+    assert.ok(words.y + words.height / 2 < bird.y + bird.height * 0.62, 'the bubble is level with the face');
+  });
+  await test('the mascot moves, and keeps still when the device asks for less motion', async () => {
+    const moves = async (reducedMotion) => {
+      const p = await open({ reducedMotion });
+      await p.goto(url); await p.getByText('Get started').waitFor(); await p.waitForTimeout(1800);
+      const pose = () => p.evaluate(() => { let s = ''; for (let e = document.querySelector('img'); e; e = e.parentElement) s += getComputedStyle(e).transform; return s; });
+      const a = await pose(); await p.waitForTimeout(500); const b = await pose();
+      await p.context().close();
+      return a !== b;
+    };
+    assert.deepEqual(await Promise.all([moves('no-preference'), moves('reduce')]), [true, false]);
+  });
   await test('an entry needs an amount', async () => {
     await go('/entry');
     await page.getByTestId('save-entry').click();
