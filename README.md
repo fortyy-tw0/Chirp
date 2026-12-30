@@ -17,7 +17,7 @@ Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. T
 
 ## The mascot
 
-Tap the bird to dress it up. It can wear hats, glasses and something around the neck, and rest in front of six backgrounds.
+Tap the bird to dress it up. It can wear hats and glasses, and rest in front of six backgrounds.
 
 ![The mascot dressed four ways](docs/images/mascot.png)
 

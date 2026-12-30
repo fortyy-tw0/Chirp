@@ -266,11 +266,10 @@ let failed = 0;
   await test('the mascot wears accessories and changes its background, and keeps them', async () => {
     await go('/'); await see('Sam');
     await btn('Dress up the mascot').click(); await see('Rice fields');
-    const none = chip('None');
-    for (const n of ['Beach', 'Salakot', 'Sunglasses', 'Bandana']) { await chip(n).click(); await page.waitForFunction((x) => [...document.querySelectorAll('[role=radio]')].some((e) => e.getAttribute('aria-label') === x && e.getAttribute('aria-checked') === 'true'), n); }
-    assert.equal(await none.count(), 1);
+    for (const n of ['Beach', 'Salakot', 'Sunglasses']) { await chip(n).click(); await page.waitForFunction((x) => [...document.querySelectorAll('[role=radio]')].some((e) => e.getAttribute('aria-label') === x && e.getAttribute('aria-checked') === 'true'), n); }
+    assert.equal(await page.getByText('Around the neck').count(), 0);
     await page.reload(); await see('Rice fields');
-    for (const n of ['Beach', 'Salakot', 'Sunglasses', 'Bandana']) assert.equal(await chip(n).getAttribute('aria-checked'), 'true', n);
+    for (const n of ['Beach', 'Salakot', 'Sunglasses']) assert.equal(await chip(n).getAttribute('aria-checked'), 'true', n);
     await btn('Back to the original look').click();
     await page.waitForFunction(() => [...document.querySelectorAll('[role=radio]')].some((e) => e.getAttribute('aria-label') === 'Rice fields' && e.getAttribute('aria-checked') === 'true'));
     assert.equal(await btn('Back to the original look').count(), 0);

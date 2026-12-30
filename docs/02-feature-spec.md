@@ -139,7 +139,7 @@ Priorities: **P0** the app is not useful without it, **P1** needed to compete, *
 - **Validation:** The person must unlock to turn the lock on or off.
 
 ### Mascot
-- **What it does:** Dresses the mascot in a hat, glasses and something around the neck, and changes the background it rests on.
+- **What it does:** Dresses the mascot in a hat and glasses, and changes the background it rests on.
 - **Why it exists:** An app that feels like yours is easier to open every day.
 - **How people use it:** Tap the mascot on Home or Accounts, or go to Settings, Mascot.
 - **Required inputs:** None. Every choice has a None or a default.

@@ -4,6 +4,8 @@ import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 /** Original artwork. Every item is drawn around its own centre, then placed on the mascot by the pose's fit. */
 export type Pose = 'logo' | 'wave' | 'think' | 'smile' | 'cheer';
 export type Slot = 'head' | 'eyes' | 'neck';
+/** What people can dress now. Neck items are switched off for the meantime: add 'neck' back to offer them again. */
+export const SLOTS: Slot[] = ['head', 'eyes'];
 export type Wear = Partial<Record<Slot, string>>;
 /** Measured on the artwork, in hundredths of its height. `flip` is a pose that faces left, measured from its right edge. */
 type Fit = { width: number; flip?: boolean; top: [number, number]; brim: [number, number]; tilt: number; scale: number; near: [number, number, number]; far: [number, number, number]; temple: [number, number]; knot: [number, number] };
@@ -101,7 +103,7 @@ const ROOM = 24;
 /** Draws what the mascot wears, exactly over its image. */
 export function Accessories({ pose, wear, height, width }: { pose: Pose; wear: Wear; height: number; width: number }) {
   const f = FITS[pose];
-  const head = HEAD[wear.head ?? ''], neck = NECK[wear.neck ?? ''];
+  const head = HEAD[wear.head ?? ''], neck = SLOTS.includes('neck') ? NECK[wear.neck ?? ''] : undefined;
   if (!head && !neck && !EYES[wear.eyes ?? '']) return null;
   const at = head?.on === 'brim' ? f.brim : f.top;
   return (
