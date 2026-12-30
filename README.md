@@ -1,10 +1,6 @@
-<img src="docs/images/logo.png" width="120" alt="Chirp logo: a yellow chick with a raised wing">
-
 # Chirp
 
 Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
-
-![Home, accounts, one account and new entry](docs/images/screens.png)
 
 ## What it does
 
@@ -18,8 +14,6 @@ Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. T
 ## The mascot
 
 Tap the bird to dress it up. It can wear hats and glasses, and rest in front of six backgrounds.
-
-![The mascot dressed four ways](docs/images/mascot.png)
 
 ## About
 
