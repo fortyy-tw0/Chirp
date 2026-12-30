@@ -1,9 +1,5 @@
 # Chirp
 
-A budget tracker that answers one question: how much can I spend today?
-
-![Home, accounts, one account and new entry](docs/images/screens.png)
-
 Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
 
 The mascot can wear hats, glasses and neckwear, and rest in front of six backgrounds.
