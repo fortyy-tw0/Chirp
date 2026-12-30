@@ -268,7 +268,7 @@ let failed = 0;
     const p = await open({ viewport: { width: w, height: h } });
     await p.goto(url);
     await p.getByText('Explore with sample data').click();
-    await p.getByText('Coming up').waitFor();
+    await p.getByText('Last 7 days').waitFor();
     for (const to of paths) {
       await p.goto(url + to); await p.waitForTimeout(900);
       const wide = await p.evaluate(() => [...document.querySelectorAll('[role=button],[role=radio],[role=tab],input')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1) return false; for (let n = e.parentElement; n; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth) return false; return true; }).map((e) => e.getAttribute('aria-label') || e.textContent));

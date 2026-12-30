@@ -54,6 +54,8 @@ export function comparableRanges(today: Day): { current: [Day, Day]; previous: [
   return { current: [start, today], previous: [prev, end > monthEnd(prev) ? monthEnd(prev) : end] };
 }
 
+/** Account types that can pay a bill today. The forecast starts from these. */
+export const LIQUID = ['cash', 'ewallet', 'bank', 'savings'];
 export type FlowItem = { date: Day; amount: number; name: string; ruleId: string };
 export type FlowPoint = { date: Day; balance: number };
 /** Running balance from today, applying each scheduled item on its date. Overdue items land on today. */

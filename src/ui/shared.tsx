@@ -43,27 +43,27 @@ export function TxRow({ x, first, accountId, hidden }: { x: Tx; first?: boolean;
     left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
 }
 
-/** A solid colored card. The grid sets its size and draws the options button on top. */
-export function AccountCard({ a, list, onPress, onHold, onLetGo, hidden }: { a: Account; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
+/** What an account card says. The grid sets its size and draws the glass behind and the options button on top. */
+export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }: { a: Account; small?: boolean; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
   const t = useTheme();
   const meta = ACCOUNT_TYPES[a.type];
   const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;
   const used = Math.max(0, -a.balance);
   const pct = a.creditLimit ? percentOf(used, a.creditLimit) : 0;
-  const white = { color: '#FFFFFF' };
-  const face = <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={20} color="#FFFFFF" /></View>;
-  const kind = <T v="tiny" lines={1} style={white}>{meta.label} • {a.currency}</T>;
-  const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={white} hidden={hidden} />;
+  const ink = { color: t.ink };
+  const face = <View style={{ width: small ? 26 : 34, height: small ? 26 : 34, borderRadius: small ? 9 : 11, backgroundColor: t.cards[a.color % 8], alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 15 : 20} color="#FFFFFF" /></View>;
+  const kind = <T v="tiny" lines={1} style={ink}>{meta.label} • {a.currency}</T>;
+  const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={ink} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
-      style={[{ flex: 1, borderRadius: radius.xl, backgroundColor: t.cards[a.color % 8], padding: 14, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46, borderRadius: radius.lg } : { justifyContent: 'space-between' }]}>
-      {list ? <>{face}<View style={{ flex: 1 }}><T v="heading" lines={1} style={white}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount('heading')}{owes && <T v="tiny" style={white}>Owed</T>}</View></> : (
+      style={[{ flex: 1, borderRadius: radius.xl, padding: 14, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46, borderRadius: radius.lg } : { justifyContent: 'space-between' }]}>
+      {list ? <>{face}<View style={{ flex: 1 }}><T v="heading" lines={1} style={ink}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount('heading')}{owes && <T v="tiny" style={ink}>Owed</T>}</View></> : (
         <>
-          <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 26, minHeight: 40 }}>{face}<T lines={2} style={[white, { flex: 1, fontFamily: font.bold, lineHeight: 19 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 26, minHeight: 40 }}>{face}<T lines={2} style={[ink, { flex: 1, fontFamily: font.bold, lineHeight: 19 }, small && { fontSize: 13, lineHeight: 17 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 2 }}>
-            <T v="tiny" lines={1} style={white}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
+            <T v="tiny" lines={1} style={ink}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount('title')}
-            {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(255,255,255,0.3)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: '#FFFFFF' }} /></View>}
+            {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: t.ink }} /></View>}
           </View>
         </>
       )}
@@ -76,7 +76,7 @@ const periodWord = (b: Budget) => (b.period === 'weekly' ? 'this week' : b.perio
 export function BudgetLine({ b, code, hidden }: { b: Budget; code: string; hidden?: boolean }) {
   const t = useTheme();
   const s = b.status;
-  const [color, tone, icon] = s.state === 'over' ? [t.negative, 'negative', 'alert-circle'] as const : s.state === 'ok' ? [t.primary, 'ink2', null] as const : [t.scheme === 'dark' ? t.warn : '#C98500', 'warn', 'warning'] as const;
+  const [color, tone, icon] = s.state === 'over' ? [t.negative, 'negative', 'alert-circle'] as const : s.state === 'ok' ? [t.positive, 'ink2', null] as const : [t.warn, 'warn', 'warning'] as const;
   const m = (v: number) => (hidden ? '••••' : formatMoney(v, code, { trim: true }));
   const text = s.state === 'over' ? `Over by ${m(-s.remaining)}` : s.state === 'reached' ? `Limit reached ${periodWord(b)}` : `${m(s.remaining)} left ${periodWord(b)}${s.perDay > 0 && s.daysLeft > 1 ? `, about ${m(s.perDay)} a day` : ''}`;
   return (

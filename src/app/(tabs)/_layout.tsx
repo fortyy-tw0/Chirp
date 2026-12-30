@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router, Tabs, useIsFocused } from 'expo-router';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Glass } from '../../ui/Glass';
 import { Icon, T, Tap } from '../../ui/kit';
 import { radius, useTheme } from '../../ui/theme';
 
@@ -23,24 +24,26 @@ export default function TabsLayout() {
 function Bar({ routes, index, go }: { routes: string[]; index: number; go: (n: string) => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const lift = { shadowColor: '#0A2A2E', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 8 } as const;
+  const item = { flex: 1, height: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', gap: 2 } as const;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12), alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, width: '100%', maxWidth: 480 }}>
-        <View accessibilityRole="tablist" style={[{ flex: 1, flexDirection: 'row', backgroundColor: t.surface, borderRadius: radius.pill, padding: 5 }, lift]}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12), alignItems: 'center', paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: 'row', width: '100%', maxWidth: 480, padding: 5 }}>
+        <Glass radius={32} />
+        <View accessibilityRole="tablist" style={{ flex: 4, flexDirection: 'row' }}>
           {routes.map((r, i) => {
             const [label, icon] = TABS[r as keyof typeof TABS] ?? [r, 'ellipse'];
             const on = i === index;
             return (
-              <Tap key={r} role="tab" selected={on} label={label} onPress={() => go(r)} style={{ flex: 1, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? t.primarySoft : 'transparent' }}>
-                <Icon name={on ? icon : `${icon}-outline`} size={21} color={on ? t.primary : t.ink2} />
+              <Tap key={r} role="tab" selected={on} label={label} onPress={() => go(r)} style={[item, on && { backgroundColor: t.primarySoft }]}>
+                <Icon name={on ? icon : `${icon}-outline`} size={22} color={on ? t.primary : t.ink2} />
                 <T v="tiny" tone={on ? 'primary' : 'ink2'} lines={1}>{label}</T>
               </Tap>
             );
           })}
         </View>
-        <Tap testID="add-entry" label="Add entry" hint="Hold for quick entry by text" onPress={() => router.push('/entry')} onLongPress={() => router.push('/quick')} style={[{ width: 62, height: 62, borderRadius: 31, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }, lift]}>
-          <Icon name="add" size={30} color={t.onAccent} />
+        <Tap testID="add-entry" label="Add entry" hint="Hold for quick entry by text" onPress={() => router.push('/entry')} onLongPress={() => router.push('/quick')} style={item}>
+          <View style={{ width: 40, height: 24, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="add" size={20} color={t.onAccent} /></View>
+          <T v="tiny" tone="ink2">Add</T>
         </Tap>
       </View>
     </View>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { forecast } from '../core/analytics';
+import { forecast, LIQUID } from '../core/analytics';
 import { addDays, shortDate } from '../core/dates';
 import { currency, formatMoney, parseAmount, sum } from '../core/money';
 import { symbolOf, useApp, useQuery } from '../state/app';
@@ -9,7 +9,6 @@ import { LineChart } from '../ui/charts';
 import { AmountField, Async, Button, Card, Empty, Icon, Money, Row, Screen, Section, Segmented, T } from '../ui/kit';
 import { radius, useTheme } from '../ui/theme';
 
-const LIQUID = ['cash', 'ewallet', 'bank', 'savings'];
 export default function Forecast() {
   const { repo, today, prefs } = useApp();
   const t = useTheme();

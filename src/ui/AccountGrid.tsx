@@ -4,6 +4,8 @@ import { Animated, type GestureResponderEvent, Platform, useWindowDimensions, Vi
 import type { Account } from '../db/types';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
+import { Glass } from './Glass';
+import { radius, useTheme } from './theme';
 
 const GAP = 12;
 type Props = {
@@ -15,6 +17,7 @@ type Props = {
 
 /** Every account in one grid, in the person's own order. Press and hold a card, then drag it. */
 export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder, onHold }: Props) {
+  const t = useTheme();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const [order, setOrder] = useState(accounts.map((a) => a.id));
@@ -79,9 +82,10 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
         const mine = held === a.id && drag.current;
         return (
           <Cell key={a.id} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
-            <AccountCard a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
+            <Glass radius={list ? radius.lg : radius.xl} color={t.cards[a.color % 8]} />
+            <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
-            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color="#FFFFFF" label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
+            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={t.ink} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
           </Cell>
         );
       })}

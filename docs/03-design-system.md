@@ -21,9 +21,9 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 
 ## What Chirp keeps and what it changes
 
-Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation with a separate add button, calculator keypad, chips, one mascot with one message.
+Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation, a scene with the mascot and a speech bubble at the top, calculator keypad, chips, one mascot with one message.
 
-Changed: teal and marigold instead of green, the project's own mascot, a dark "answer" panel at the top of each key screen, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
+Changed: yellow instead of green, the project's own mascot in original rice-field artwork, glass account cards tinted with each account's color, a yellow "answer" panel on detail screens, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
 
 ## Tokens
 
@@ -31,12 +31,13 @@ All tokens live in [`src/ui/theme.ts`](../src/ui/theme.ts).
 
 | Color role | Light | Dark |
 |---|---|---|
-| Background / surface / sunken | `#F5F8F8` / `#FFFFFF` / `#EAF0F0` | `#0C1416` / `#152023` / `#1F2D31` |
-| Text: main / second / third | `#12262B` / `#465A60` / `#5F7278` | `#ECF3F3` / `#B0C0C3` / `#94A6AA` |
-| Primary / soft | `#17666F` / `#DCEEEE` | `#62C6CB` / `#17383C` |
-| Accent (add button, bird) | `#F5B83D` | `#F5B83D` |
-| Positive / negative / warning | `#1A7341` / `#BC2F35` / `#8A5700` | `#6FD396` / `#FF9A9A` / `#F2C464` |
-| Panel | `#17666F` | `#12474E` |
+| Background / surface / sunken | `#FAF8F2` / `#FFFFFF` / `#F1EDE2` | `#0D0E0B` / `#181914` / `#26271F` |
+| Text: main / second / third | `#221F15` / `#57523F` / `#6E6852` | `#F5F3EA` / `#BFBBAB` / `#A19D8C` |
+| Accent: buttons and selections, with dark text | `#FFCB3D` | `#FFCB3D` |
+| Primary: the accent as readable text / soft fill | `#7A5200` / `#FFF0C2` | `#FFCE4A` / `#3A2F10` |
+| Mark: lines, bars, decorative icons | `#EBA900` | `#FFCB3D` |
+| Positive / negative / warning | `#1A7341` / `#BC2F35` / `#A34700` | `#6FD396` / `#FF9A9A` / `#FFA868` |
+| Panel | `#FFE08A` | `#2C2410` |
 
 | Type (Nunito) | Size / line | Weight | Used for |
 |---|---|---|---|
@@ -58,13 +59,13 @@ Defined in [`src/ui/kit.tsx`](../src/ui/kit.tsx) and [`src/ui/shared.tsx`](../sr
 
 | Variant | Fill / text | Use |
 |---|---|---|
-| Primary | primary / onPrimary | The main action, once on a screen |
+| Primary | accent / onAccent | The main action, once on a screen |
 | Soft | primarySoft / primary | A second choice |
 | Ghost | none / primary | Cancel or skip |
 | Danger | negativeSoft / negative | Delete, archive, erase |
 | Icon, plain | none / primary | Page headers |
 | Icon, soft | surface circle / primary | Tab headers |
-| Add | accent circle, 62 points | Opens entry; hold for quick entry |
+| Add | accent pill, last item in the tab bar | Opens entry; hold for quick entry |
 
 Text buttons are 50 points high with radius 14. States: normal, pressed, busy (spinner, cannot be tapped twice), disabled.
 
@@ -96,7 +97,7 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Standard | surface, radius 20, padding 16 | Grouped content |
 | List | surface, no padding | Rows with thin dividers |
 | Answer panel | hero, radius 28 | The one number at the top of a page |
-| Account | one of 8 colors, white text, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
+| Account | glass tinted with one of 8 colors, main text color, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
 
@@ -104,7 +105,17 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 
 All accounts sit in one grid with no groups, in the person's own order. [`AccountGrid`](../src/ui/AccountGrid.tsx) shows two columns on phones, three on wide screens, or one as a list. Press and hold a card, then drag it. The options button has Move earlier and Move later for anyone who cannot drag.
 
+### Glass
+
+[`Glass`](../src/ui/Glass.tsx) sits behind account cards and the tab bar. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look: a tint, a sheen and a bright rim. Text on it measured at least 6:1 in both themes on the drawn version. The native version has not been checked on a device.
+
+### Home
+
+Top to bottom: logging streak and actions, the mascot scene, last 7 days beside spent so far, upcoming income, payments due, monthly forecast, and the three fullest budgets. Goals, debts and reports are in Plan; past entries are in Activity.
+
 ### Mascot
+
+[`MascotBanner`](../src/ui/MascotBanner.tsx) places the mascot in the scene on Home and Accounts.
 
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
 
@@ -120,8 +131,8 @@ All accounts sit in one grid with no groups, in the person's own order. [`Accoun
 
 | Component | Definition |
 |---|---|
-| Tab bar | Floating pill, 4 tabs, icon and label. The active tab is filled and tinted |
-| Add button | Apart from the tabs, always at the right thumb |
+| Tab bar | Floating pill, 4 tabs and Add, icon and label. The active tab is filled and tinted |
+| Add button | Last item in the tab bar, in yellow, always at the right thumb |
 | Tab header | Large title, subtitle, soft icon buttons |
 | Page header | Back arrow, title, actions |
 | Form header | Close icon, title, actions |

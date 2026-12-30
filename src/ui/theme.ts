@@ -2,11 +2,12 @@ import { createContext, useContext } from 'react';
 
 const light = {
   scheme: 'light' as 'light' | 'dark',
-  bg: '#F5F8F8', surface: '#FFFFFF', sunken: '#EAF0F0', line: '#DFE7E8', overlay: 'rgba(10,26,30,0.45)',
-  ink: '#12262B', ink2: '#465A60', ink3: '#5F7278',
-  primary: '#17666F', onPrimary: '#FFFFFF', primarySoft: '#DCEEEE', accent: '#F5B83D', onAccent: '#3A2700',
-  positive: '#1A7341', positiveSoft: '#DFF3E6', negative: '#BC2F35', negativeSoft: '#FBE6E6', warn: '#8A5700', warnSoft: '#FCF0D6',
-  hero: '#17666F', onHero: '#FFFFFF', onHero2: '#CBE5E6',
+  bg: '#FAF8F2', surface: '#FFFFFF', sunken: '#F1EDE2', line: '#E9E4D6', overlay: 'rgba(28,24,10,0.45)',
+  ink: '#221F15', ink2: '#57523F', ink3: '#6E6852',
+  /** `accent` fills buttons and selections. `primary` is the same yellow made dark enough to read as text; `mark` draws lines and bars. */
+  primary: '#7A5200', primarySoft: '#FFF0C2', accent: '#FFCB3D', onAccent: '#2E2100', mark: '#EBA900', markSoft: '#F8E3A6',
+  positive: '#1A7341', positiveSoft: '#DFF3E6', negative: '#BC2F35', negativeSoft: '#FBE6E6', warn: '#A34700', warnSoft: '#FDEBDD',
+  hero: '#FFE08A', onHero: '#2E2100', onHero2: '#5E4700',
   /** Categorical chart slots, fixed order. Colour belongs to the category, never to its rank. */
   series: ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'],
   /** Account card fills. All carry white text at 4.5:1 or better. */
@@ -16,11 +17,11 @@ const light = {
 export type Theme = typeof light;
 const dark: Theme = {
   ...light, scheme: 'dark',
-  bg: '#0C1416', surface: '#152023', sunken: '#1F2D31', line: '#2A3A3F', overlay: 'rgba(0,0,0,0.6)',
-  ink: '#ECF3F3', ink2: '#B0C0C3', ink3: '#94A6AA',
-  primary: '#62C6CB', onPrimary: '#05282B', primarySoft: '#17383C', accent: '#F5B83D',
-  positive: '#6FD396', positiveSoft: '#153324', negative: '#FF9A9A', negativeSoft: '#3D1E20', warn: '#F2C464', warnSoft: '#372A11',
-  hero: '#12474E',
+  bg: '#0D0E0B', surface: '#181914', sunken: '#26271F', line: '#33342A', overlay: 'rgba(0,0,0,0.6)',
+  ink: '#F5F3EA', ink2: '#BFBBAB', ink3: '#A19D8C',
+  primary: '#FFCE4A', primarySoft: '#3A2F10', mark: '#FFCB3D', markSoft: '#6B5620',
+  positive: '#6FD396', positiveSoft: '#153324', negative: '#FF9A9A', negativeSoft: '#3D1E20', warn: '#FFA868', warnSoft: '#3A2413',
+  hero: '#2C2410', onHero: '#FFF3CF', onHero2: '#D8C48C',
   series: ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'],
   other: '#7D8F94',
 };

@@ -10,7 +10,7 @@ import { formatMoney } from '../core/money';
 import { font, radius, space, type, useTheme } from './theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
-type Tone = 'ink' | 'ink2' | 'ink3' | 'primary' | 'positive' | 'negative' | 'warn' | 'onPrimary' | 'onHero' | 'onHero2';
+type Tone = 'ink' | 'ink2' | 'ink3' | 'primary' | 'positive' | 'negative' | 'warn' | 'onAccent' | 'onHero' | 'onHero2';
 
 export function T({ v = 'body', tone = 'ink', style, children, center, lines, ...rest }: { v?: keyof typeof type; tone?: Tone; style?: StyleProp<TextStyle>; children: ReactNode; center?: boolean; lines?: number; accessibilityRole?: 'header' | 'text' | 'alert'; accessibilityLabel?: string }) {
   const t = useTheme();
@@ -46,7 +46,7 @@ export function Tap({ onPress, onLongPress, onPressOut, label, children, style, 
 
 export function Button({ title, onPress, kind = 'primary', icon, busy, disabled, style, testID }: { title: string; onPress: () => void; kind?: 'primary' | 'soft' | 'danger' | 'ghost'; icon?: IconName; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
   const t = useTheme();
-  const [bg, fg] = { primary: [t.primary, t.onPrimary], soft: [t.primarySoft, t.primary], danger: [t.negativeSoft, t.negative], ghost: ['transparent', t.primary] }[kind];
+  const [bg, fg] = { primary: [t.accent, t.onAccent], soft: [t.primarySoft, t.primary], danger: [t.negativeSoft, t.negative], ghost: ['transparent', t.primary] }[kind];
   return (
     <Tap testID={testID} onPress={onPress} label={title} disabled={disabled || busy} style={[{ minHeight: 50, borderRadius: radius.md, backgroundColor: bg, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' }, style]}>
       {busy ? <ActivityIndicator color={fg} /> : <>{icon && <Icon name={icon} size={18} color={fg} />}<Text maxFontSizeMultiplier={1.4} style={[type.heading, { color: fg, fontSize: 16 }]}>{title}</Text></>}
@@ -55,7 +55,7 @@ export function Button({ title, onPress, kind = 'primary', icon, busy, disabled,
 }
 export function IconButton({ icon, label, onPress, color, soft, disabled }: { icon: IconName; label: string; onPress: () => void; color?: string; soft?: boolean; disabled?: boolean }) {
   const t = useTheme();
-  return <Tap onPress={onPress} label={label} disabled={disabled} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: soft ? t.surface : 'transparent' }}><Icon name={icon} size={21} color={color ?? t.primary} /></Tap>;
+  return <Tap onPress={onPress} label={label} disabled={disabled} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: soft ? t.surface : 'transparent' }}><Icon name={icon} size={21} color={color ?? (t.scheme === 'dark' ? t.primary : t.ink2)} /></Tap>;
 }
 export function Card({ children, style, pad = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: boolean }) {
   const t = useTheme();
@@ -97,13 +97,13 @@ export function Chip({ title, on, onPress, icon, color }: { title: string; on?: 
     </Tap>
   );
 }
-export function Segmented<V extends string>({ options, value, onChange, label }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void; label: string }) {
+export function Segmented<V extends string>({ options, value, onChange, label, compact }: { compact?: boolean; options: { value: V; label: string }[]; value: V; onChange: (v: V) => void; label: string }) {
   const t = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.md, padding: 4 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.pill, padding: 4 }}>
       {options.map((o) => (
-        <Tap key={o.value} role="radio" selected={o.value === value} label={o.label} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: o.value === value ? t.surface : 'transparent' }}>
-          <T v="label" tone={o.value === value ? 'primary' : 'ink2'} lines={1}>{o.label}</T>
+        <Tap key={o.value} role="radio" selected={o.value === value} label={o.label} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: compact ? 32 : 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: o.value === value ? t.accent : 'transparent' }}>
+          <T v={compact ? 'tiny' : 'label'} tone={o.value === value ? 'onAccent' : 'ink2'} lines={1}>{o.label}</T>
         </Tap>
       ))}
     </View>
@@ -139,7 +139,7 @@ export function Toggle({ label, hint, value, onChange, disabled }: { label: stri
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.55 : 1 }}>
       <View style={{ flex: 1 }}><T style={{ fontFamily: font.bold }}>{label}</T>{hint && <T v="small" tone="ink3">{hint}</T>}</View>
-      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.primary, false: t.line }} thumbColor="#FFFFFF" {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})} />
+      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.accent, false: t.line }} thumbColor="#FFFFFF" {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})} />
     </View>
   );
 }
@@ -215,7 +215,7 @@ export function DateField({ label, value, onChange, today, error, hint, min, max
             <View key={w} style={{ flexDirection: 'row' }}>
               {cells.slice(w * 7, w * 7 + 7).map((d, i) => d ? (
                 <Tap key={i} role="radio" selected={d === value} label={relativeDay(d, today)} disabled={(!!min && d < min) || (!!max && d > max)} onPress={() => pick(d)} style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: d === value ? t.primary : d === today ? t.primarySoft : 'transparent' }}>
-                  <T tone={d === value ? 'onPrimary' : d === today ? 'primary' : 'ink'}>{Number(d.slice(8))}</T>
+                  <T tone={d === value ? 'onAccent' : d === today ? 'primary' : 'ink'}>{Number(d.slice(8))}</T>
                 </Tap>
               ) : <View key={i} style={{ flex: 1 }} />)}
             </View>

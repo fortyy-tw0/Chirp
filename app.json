@@ -7,11 +7,11 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#17666F",
+    "backgroundColor": "#FFE59A",
     "ios": { "supportsTablet": true, "bundleIdentifier": "app.chirp.budget", "infoPlist": { "NSFaceIDUsageDescription": "Chirp uses Face ID to unlock your budget." } },
     "android": {
       "package": "app.chirp.budget",
-      "adaptiveIcon": { "backgroundColor": "#17666F", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
+      "adaptiveIcon": { "backgroundColor": "#FFE59A", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
     },
     "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
     "plugins": [
@@ -20,7 +20,7 @@
       "expo-font",
       "expo-localization",
       "expo-sharing",
-      ["expo-splash-screen", { "backgroundColor": "#17666F", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
+      ["expo-splash-screen", { "backgroundColor": "#FFE59A", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
       ["expo-local-authentication", { "faceIDPermission": "Chirp uses Face ID to unlock your budget." }]
     ],
     "experiments": { "typedRoutes": false }

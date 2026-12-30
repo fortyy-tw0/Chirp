@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { sum } from '../../core/money';
 import { useApp, useQuery, useSubmit } from '../../state/app';
 import { AccountGrid } from '../../ui/AccountGrid';
-import { Bird } from '../../ui/Bird';
 import { Async, Card, Empty, Icon, IconButton, Money, Row, Screen, Section, Sheet, T, Tap } from '../../ui/kit';
+import { MascotBanner } from '../../ui/MascotBanner';
 import { radius, useTheme } from '../../ui/theme';
 
 export default function Accounts() {
   const { repo, prefs, setPref, toast } = useApp();
   const t = useTheme();
+  const narrow = useWindowDimensions().width < 350;
   const [held, setHeld] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const { submit, busy } = useSubmit();
@@ -31,23 +32,20 @@ export default function Accounts() {
           <>
             {list.length === 0 ? <Empty icon="wallet-outline" title="No accounts yet" body="Add cash, a bank account or a card. Every entry belongs to one." action="Add account" onAction={() => router.push('/account-edit')} /> : (
               <>
-                <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, paddingHorizontal: 14, paddingTop: 16, flexDirection: 'row', alignItems: 'flex-end', gap: 10, overflow: 'hidden' }}>
-                  <Bird size={136} pose="smile" />
-                  <View style={{ flex: 1, alignSelf: 'center', marginBottom: 16, backgroundColor: t.surface, borderRadius: radius.lg, padding: 14, gap: 8 }}>
-                    <View><T v="small" tone="ink2">Net worth</T><Money value={own - owe} code={repo.base} v="display" hidden={hidden} /></View>
-                    {owe > 0 && <View style={{ flexDirection: 'row', gap: 10 }}>
-                      <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You own</T><Money value={own} code={repo.base} v="label" trim hidden={hidden} /></View>
-                      <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You owe</T><Money value={owe} code={repo.base} v="label" trim hidden={hidden} /></View>
-                    </View>}
-                  </View>
-                </View>
+                <MascotBanner pose="smile">
+                  <View><T v="small" tone="ink2">Net worth</T><Money value={own - owe} code={repo.base} v={narrow || Math.abs(own - owe) >= 1e8 ? 'title' : 'display'} hidden={hidden} /></View>
+                  {owe > 0 && <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You own</T><Money value={own} code={repo.base} v="label" trim hidden={hidden} /></View>
+                    <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You owe</T><Money value={owe} code={repo.base} v="label" trim hidden={hidden} /></View>
+                  </View>}
+                </MascotBanner>
                 <View style={{ gap: 12 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <T v="small" tone="ink3" style={{ flex: 1 }}>{list.length > 1 ? 'Press and hold a card to rearrange it.' : ''}</T>
                     <View accessibilityRole="radiogroup" accessibilityLabel="Card layout" style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.pill, padding: 4 }}>
                       {([['grid', 'grid', 'Grid view'], ['list', 'menu', 'List view']] as const).map(([v, icon, label]) => {
                         const on = asList === (v === 'list');
-                        return <Tap key={v} role="radio" selected={on} label={label} onPress={() => void setPref('accountView', v)} style={{ width: 44, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.surface : 'transparent' }}><Icon name={icon} size={18} color={on ? t.primary : t.ink3} /></Tap>;
+                        return <Tap key={v} role="radio" selected={on} label={label} onPress={() => void setPref('accountView', v)} style={{ width: 44, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.accent : 'transparent' }}><Icon name={icon} size={18} color={on ? t.onAccent : t.ink3} /></Tap>;
                       })}
                     </View>
                   </View>

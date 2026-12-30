@@ -4,6 +4,7 @@ import { addDays, addMonths } from '../core/dates';
 import { useApp, useQuery, useSubmit } from '../state/app';
 import { LineChart } from '../ui/charts';
 import { Async, Button, Card, Empty, goBack, IconButton, Money, Screen, Section, T } from '../ui/kit';
+import { Glass } from '../ui/Glass';
 import { ACCOUNT_TYPES, TxRow } from '../ui/shared';
 import { radius, useTheme } from '../ui/theme';
 
@@ -26,16 +27,17 @@ export default function AccountScreen() {
         if (!a) return <Empty icon="wallet-outline" title="Account not found" body="It may have been archived." action="Back to accounts" onAction={() => router.navigate('/accounts')} />;
         const i = list.findIndex((x) => x.id === id);
         const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;
-        const white = { color: '#FFFFFF' };
+        const ink = { color: t.ink };
         const add = (type: string) => () => router.push({ pathname: '/entry', params: { type, accountId: id } });
         return (
           <>
-            <View style={{ backgroundColor: t.cards[a.color % 8], borderRadius: radius.xl, padding: 20, gap: 4 }}>
-              <T v="small" style={white}>{ACCOUNT_TYPES[a.type].label}, {a.currency}</T>
-              <Money value={owes ? -a.balance : a.balance} code={a.currency} v="hero" style={white} hidden={hidden} />
-              <T v="small" style={white}>{owes ? 'Amount owed' : 'Current balance'}{a.dueDay ? `, due every month on day ${a.dueDay}` : ''}</T>
-              {!!a.creditLimit && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" style={white}>Available credit</T><Money value={a.creditLimit + a.balance} code={a.currency} v="small" style={white} hidden={hidden} /></View>}
-              {a.currency !== repo.base && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" style={white}>About</T><Money value={a.baseBalance} code={repo.base} v="small" style={white} hidden={hidden} /></View>}
+            <View style={{ borderRadius: radius.xl, padding: 20, gap: 4 }}>
+              <Glass radius={radius.xl} color={t.cards[a.color % 8]} />
+              <T v="small" style={ink}>{ACCOUNT_TYPES[a.type].label}, {a.currency}</T>
+              <Money value={owes ? -a.balance : a.balance} code={a.currency} v="hero" style={ink} hidden={hidden} />
+              <T v="small" style={ink}>{owes ? 'Amount owed' : 'Current balance'}{a.dueDay ? `, due every month on day ${a.dueDay}` : ''}</T>
+              {!!a.creditLimit && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" style={ink}>Available credit</T><Money value={a.creditLimit + a.balance} code={a.currency} v="small" style={ink} hidden={hidden} /></View>}
+              {a.currency !== repo.base && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" style={ink}>About</T><Money value={a.baseBalance} code={repo.base} v="small" style={ink} hidden={hidden} /></View>}
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}><Button kind="soft" title="Expense" onPress={add('expense')} style={{ flex: 1 }} /><Button kind="soft" title="Income" onPress={add('income')} style={{ flex: 1 }} /><Button kind="soft" title="Transfer" onPress={add('transfer')} style={{ flex: 1 }} /></View>
             {!hidden && <Section title="Last 12 weeks"><Card><LineChart points={points} code={a.currency} label={`${a.name} balance`} /></Card></Section>}

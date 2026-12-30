@@ -52,7 +52,7 @@ export default function Onboarding() {
     return true;
   }, (ok) => { if (ok) { toast({ message: 'Backup restored' }); void reload(); } });
 
-  const dots = <View accessibilityLabel={`Step ${step} of 3`} style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((i) => <View key={i} style={{ height: 6, flex: 1, borderRadius: 6, backgroundColor: i <= step ? t.primary : t.sunken }} />)}</View>;
+  const dots = <View accessibilityLabel={`Step ${step} of 3`} style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((i) => <View key={i} style={{ height: 6, flex: 1, borderRadius: 6, backgroundColor: i <= step ? t.accent : t.sunken }} />)}</View>;
   if (step === 0) {
     return (
       <Screen footer={<><Button title="Get started" onPress={() => go(1)} /><Button kind="soft" title="Explore with sample data" busy={busy} onPress={() => finish(true)} /><Button kind="ghost" title="Restore a backup" disabled={busy} onPress={restore} /></>}>

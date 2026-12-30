@@ -65,7 +65,7 @@ export function BarChart({ bars, code, height = 120, highlight, every = 1 }: { b
             <Line x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} stroke={t.line} />
             {bars.map((b, i) => {
               const h = b.value > 0 ? Math.max(2, (b.value / max) * (height - 6)) : 0;
-              return h ? <Path key={b.key} d={topRounded(i * slot + (slot - bw) / 2, height - h, bw, h)} fill={b.key === cur?.key ? t.primary : t.scheme === 'dark' ? '#3B6E73' : '#9CC7CA'} /> : null;
+              return h ? <Path key={b.key} d={topRounded(i * slot + (slot - bw) / 2, height - h, bw, h)} fill={b.key === cur?.key ? t.mark : t.markSoft} /> : null;
             })}
           </Svg>
           {bars.map((b) => <Pressable key={b.key} onPress={() => setSel(b.key)} onHoverIn={() => setSel(b.key)} accessibilityRole="button" accessibilityLabel={`${b.full}, ${formatCompact(b.value, code)}`} style={{ flex: 1 }} />)}
@@ -136,9 +136,9 @@ export function LineChart({ points, code, label, height = 150, step }: { points:
           <View pointerEvents="none">
             <Svg width={w} height={height}>
               {lo < 0 && <Line x1={0} x2={w} y1={y(0)} y2={y(0)} stroke={t.negative} strokeDasharray="4 4" />}
-              <Path d={line} stroke={t.primary} strokeWidth={2} fill="none" strokeLinejoin="round" />
+              <Path d={line} stroke={t.mark} strokeWidth={2} fill="none" strokeLinejoin="round" />
               <Rect x={x(i) - 0.5} y={0} width={1} height={height} fill={t.line} />
-              <Circle cx={x(i)} cy={y(cur.value)} r={5} fill={t.primary} stroke={t.surface} strokeWidth={2} />
+              <Circle cx={x(i)} cy={y(cur.value)} r={5} fill={t.mark} stroke={t.surface} strokeWidth={2} />
             </Svg>
           </View>
         </View>
