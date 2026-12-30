@@ -8,11 +8,11 @@ export type Wear = Partial<Record<Slot, string>>;
 /** Measured on the artwork, in hundredths of its height. `flip` is a pose that faces left, measured from its right edge. */
 type Fit = { width: number; flip?: boolean; top: [number, number]; brim: [number, number]; tilt: number; scale: number; near: [number, number, number]; far: [number, number, number]; temple: [number, number]; knot: [number, number] };
 export const FITS: Record<Pose, Fit> = {
-  logo: { width: 95.9, top: [36, 9], brim: [38, 17], tilt: -19, scale: 1.12, near: [32.5, 33, 8], far: [55, 26.5, 7], temple: [14, 32], knot: [54, 58] },
-  wave: { width: 80.3, top: [32, 10], brim: [33.5, 18], tilt: -17, scale: 0.98, near: [28, 31, 7], far: [48, 27.5, 6.1], temple: [12, 31], knot: [43.5, 56] },
-  think: { width: 64, top: [29, 9.5], brim: [31, 17.5], tilt: -19, scale: 0.98, near: [29, 32.5, 7.2], far: [47.5, 26, 6.1], temple: [10, 31], knot: [42.5, 56] },
-  smile: { width: 65.7, top: [29, 9.5], brim: [32, 18], tilt: -17, scale: 0.98, near: [29.5, 32, 7], far: [50, 27, 6.1], temple: [11, 31], knot: [45, 55] },
-  cheer: { width: 86.4, flip: true, top: [35.5, 9.5], brim: [36, 17.5], tilt: -17, scale: 0.98, near: [35.5, 31, 7.2], far: [57.4, 27, 6.1], temple: [18, 31], knot: [51.6, 56.5] },
+  logo: { width: 92.5, top: [37, 9.5], brim: [38, 17], tilt: -16, scale: 1.1, near: [31, 34.8, 7.8], far: [53.6, 28, 6.8], temple: [13, 33], knot: [49, 58.5] },
+  wave: { width: 79.7, top: [32, 9.5], brim: [33, 17], tilt: -14, scale: 1, near: [27.3, 31.2, 6.7], far: [47.4, 27.8, 5.9], temple: [11, 31], knot: [42, 55.5] },
+  think: { width: 63.1, top: [30, 9.5], brim: [31, 17], tilt: -15, scale: 1, near: [28.5, 33, 6.8], far: [47.4, 27, 5.9], temple: [9.5, 32], knot: [40.5, 56] },
+  smile: { width: 64.9, top: [30, 9.5], brim: [31, 17], tilt: -14, scale: 1, near: [29, 32.6, 6.8], far: [49.4, 28, 5.9], temple: [10.5, 31.5], knot: [42.5, 55] },
+  cheer: { width: 84.9, flip: true, top: [40, 9.5], brim: [40, 17], tilt: -13, scale: 1, near: [34.9, 32, 6.8], far: [54.9, 28.8, 5.9], temple: [18.2, 31.5], knot: [47.5, 56] },
 };
 
 const INK = '#3B2415';
@@ -48,7 +48,7 @@ const HEAD: Record<string, { name: string; on: 'top' | 'brim'; art: ReactNode }>
     <Path d="M0 -8.4 Q11 -8 17.5 -4 V5" fill="none" stroke="#FFCB3D" strokeWidth={1.5} strokeLinecap="round" /><Circle cy={-8.4} r={1.5} fill="#FFCB3D" />
     <Path d="M15.8 4.4 H19.2 L20.2 11 Q17.5 12.4 14.8 11Z" fill="#FFCB3D" {...line} strokeWidth={1} />
   </> },
-  gumamela: { name: 'Gumamela', on: 'top', art: <G transform="translate(-13 6) scale(1.12)">
+  gumamela: { name: 'Gumamela', on: 'top', art: <G transform="translate(-15 1.5) scale(1.08)">
     <Path d="M4 3 Q14 -1 17 5 Q11 9.5 4 5Z M-4 4 Q-12 6 -11 13 Q-4 12 -2 6Z" fill="#5B9A55" {...line} strokeWidth={1.1} />
     {petals(5, 5.6, () => <><Path d="M0 5 Q-6.4 1 -4.6 -3.4 Q-2.6 -6 0 -4.4 Q2.6 -6 4.6 -3.4 Q6.4 1 0 5Z" fill="#EE5D62" {...line} strokeWidth={1.1} /><Path d="M0 4 V-1" stroke="#B4303F" strokeWidth={0.8} /></>)}
     <Circle r={2.3} fill="#A92A3A" /><Path d="M0 0 L5.6 -7" stroke="#FFD75E" strokeWidth={1.6} strokeLinecap="round" /><Circle cx={5.8} cy={-7.2} r={1.5} fill="#FFE58A" stroke={INK} strokeWidth={0.5} />
@@ -74,6 +74,12 @@ function Glasses({ id, near, far, temple }: { id: string; near: Lens; far: Lens;
 }
 
 const NECK: Record<string, { name: string; art: ReactNode }> = {
+  bandana: { name: 'Bandana', art: <>
+    <Path d="M-22 -3.4 Q-10 -1.6 0 -3 Q8 -5 13 -8.6 Q14.6 -5.4 12.4 -3 Q7 1.4 0 2.6 Q-12 3 -22 -3.4Z" fill="#3E8F63" {...line} />
+    <Path d="M-1 1 Q-8 4 -7.4 14 Q0 10.4 1.6 1.6Z M1 1 Q3.6 9 11 11.4 Q11.4 3.4 4.4 -0.6Z" fill="#4DA072" {...line} />
+    <Path d="M-15 -0.8 Q-9 0.6 -4.6 0.2 M5 -1.4 Q8.6 -2.8 10.6 -5 M-3.4 4.6 Q-5 7.4 -5 10.2 M4.2 3 Q5.6 6 8.2 8" fill="none" stroke="#1F5A3C" strokeWidth={0.9} strokeLinecap="round" />
+    <Ellipse cy={0} rx={4} ry={4.4} fill="#4DA072" {...line} /><Path d="M-1 -2.4 Q-2 0 -1 2.6" fill="none" stroke="#1F5A3C" strokeWidth={0.9} strokeLinecap="round" />
+  </> },
   bow: { name: 'Bow tie', art: <G transform="scale(1.1)">
     <Path d="M0 0 Q-7 -9 -14 -7.4 Q-16 0 -13.4 7.4 Q-6 7.6 0 0Z" fill="#D9484E" {...line} /><Path d="M0 0 Q7 -9 14 -7.4 Q16 0 13.4 7.4 Q6 7.6 0 0Z" fill="#D9484E" {...line} />
     <Path d="M-4 0 Q-9 -2.6 -12 -2 M-4 1.6 Q-8 3 -11 4 M4 0 Q9 -2.6 12 -2 M4 1.6 Q8 3 11 4" fill="none" stroke="#8F2431" strokeWidth={0.9} strokeLinecap="round" /><Rect x={-3.4} y={-3.8} width={6.8} height={7.6} rx={2.6} fill="#EF6B68" {...line} />
@@ -110,6 +116,6 @@ export function Accessories({ pose, wear, height, width }: { pose: Pose; wear: W
 }
 /** One item by itself, for the picker. */
 export function AccessoryIcon({ slot, id, size }: { slot: Slot; id: string; size: number }) {
-  const box = slot === 'eyes' ? '-20 -20 40 40' : slot === 'neck' ? '-20 -12 40 40' : HEAD[id].on === 'brim' ? '-34 -42 68 68' : id === 'gumamela' ? '-30 -9.5 38 36' : '-25 -30 50 50';
+  const box = slot === 'eyes' ? '-20 -20 40 40' : slot === 'neck' ? '-20 -12 40 40' : HEAD[id].on === 'brim' ? '-34 -42 68 68' : id === 'gumamela' ? '-32 -14 38 36' : '-25 -30 50 50';
   return <Svg aria-hidden width={size} height={size} viewBox={box}>{slot === 'eyes' ? <Glasses id={id} near={[-9, 0, 7]} far={[9, 0, 7]} temple={[-19, -2]} /> : slot === 'neck' ? NECK[id].art : HEAD[id].art}</Svg>;
 }

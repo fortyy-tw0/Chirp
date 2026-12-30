@@ -1,6 +1,27 @@
+<img src="docs/images/logo.png" width="120" alt="Chirp logo: a yellow chick with a raised wing">
+
 # Chirp
 
 Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
+
+![Home, accounts, one account and new entry](docs/images/screens.png)
+
+## What it does
+
+- **Entries:** log spending with a calculator keypad, or type "milk tea 140".
+- **Accounts:** cash, bank, e-wallet, savings and credit cards in one grid you can rearrange.
+- **Budgets:** monthly limits turned into an amount you can spend each day.
+- **Planning:** bills, paydays, goals, debts, and a forecast that answers "Can I afford it?"
+- **Reports:** spending by category, day and month.
+- **Privacy:** hidden amounts, a screen lock on phones, and backups you control.
+
+## The mascot
+
+Tap the bird to dress it up. It can wear hats, glasses and something around the neck, and rest in front of six backgrounds.
+
+![The mascot dressed four ways](docs/images/mascot.png)
+
+## About
 
 It is inspired by what [Tarsi](https://www.tarsi.cloud/) does well, studied from public material only. The code and design are original, the mascot artwork was supplied by the project owner, and Chirp is not affiliated with Tarsi.
 

@@ -11,7 +11,7 @@
     "ios": { "supportsTablet": true, "bundleIdentifier": "app.chirp.budget", "infoPlist": { "NSFaceIDUsageDescription": "Chirp uses Face ID to unlock your budget." } },
     "android": {
       "package": "app.chirp.budget",
-      "adaptiveIcon": { "backgroundColor": "#CFE7D0", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
+      "adaptiveIcon": { "backgroundColor": "#FFC323", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
     },
     "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
     "plugins": [

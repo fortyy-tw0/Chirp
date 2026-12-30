@@ -131,9 +131,9 @@ Round buttons to go back, delete, archive and edit; one large glass card that sw
 
 [`MascotBanner`](../src/ui/MascotBanner.tsx) places the mascot in front of its background on Home and Accounts. Tapping it opens the [Mascot page](../src/app/mascot.tsx).
 
-People can dress it in one item each for the head, eyes and neck. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
+It wears nothing by default, so every item sits straight on its head, eyes or neck. People can dress it in one item each for the head, eyes and neck. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
 
-[`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot), with shading, cheeks, feather strokes and a dotted scarf added on top. It never carries information alone: the message is always text.
+[`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
 
 | Pose | Used for |
 |---|---|
