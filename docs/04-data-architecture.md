@@ -75,6 +75,8 @@ Read from the schema. *Required* means the database refuses an empty value. PK i
 | value | TEXT | Yes |  |
 | updated_at | TEXT | Yes |  |
 
+The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNeck` and `scene`.
+
 ### exchange_rates
 
 | Field | Type | Required | Key |

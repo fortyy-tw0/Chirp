@@ -30,9 +30,9 @@ export default function Forecast() {
         let run = open;
         return (
           <>
-            <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20, gap: 10 }}>
-              <View><T v="small" tone="onHero2">Lowest point, {shortDate(f.lowest.date)}</T><Money value={f.lowest.balance} code={repo.base} v="hero" tone="onHero" trim hidden={hidden} /></View>
-              <View style={{ flexDirection: 'row', gap: 10 }}>{([['Coming in', f.inflow], ['Going out', f.outflow], ['At the end', f.closing]] as const).map(([l, v]) => <View key={l} style={{ flex: 1 }}><T v="small" tone="onHero2">{l}</T><Money value={v} code={repo.base} tone="onHero" trim hidden={hidden} /></View>)}</View>
+            <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20, gap: 10 }}>
+              <View><T v="small" tone="ink3">Lowest point, {shortDate(f.lowest.date)}</T><Money value={f.lowest.balance} code={repo.base} v="hero" tone="ink" trim hidden={hidden} /></View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>{([['Coming in', f.inflow], ['Going out', f.outflow], ['At the end', f.closing]] as const).map(([l, v]) => <View key={l} style={{ flex: 1 }}><T v="small" tone="ink3">{l}</T><Money value={v} code={repo.base} tone="ink" trim hidden={hidden} /></View>)}</View>
             </View>
             {f.lowest.balance < 0 && <Card style={{ backgroundColor: t.negativeSoft, flexDirection: 'row', gap: 10 }}><Icon name="alert-circle" color={t.negative} /><T tone="negative" style={{ flex: 1 }}>You would run short around {shortDate(f.lowest.date)}. Move a payment or set money aside before then.</T></Card>}
             <Section title="Can I afford it?">

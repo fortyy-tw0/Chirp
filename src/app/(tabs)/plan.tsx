@@ -13,7 +13,7 @@ export default function Plan() {
   const m = (v: number) => (prefs.hide === '1' ? '••••' : formatMoney(v, repo.base, { trim: true }));
   const count = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   return (
-    <Screen title="Plan" subtitle="Look ahead before you spend">
+    <Screen title="Plan">
       <Async q={q}>{(d) => {
         const over = d.budgets.filter((b) => b.status.state === 'over').length;
         const late = d.due.filter((x) => x.date < today).length;

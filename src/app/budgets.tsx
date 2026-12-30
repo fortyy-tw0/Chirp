@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { shortDate } from '../core/dates';
+import { monthStart, shortDate } from '../core/dates';
 import { sum } from '../core/money';
 import { useApp, useQuery } from '../state/app';
 import { Async, Card, Empty, IconButton, Money, Screen, Section, T, Tap } from '../ui/kit';
@@ -23,17 +23,17 @@ export default function Budgets() {
         return (
           <>
             {monthly.length > 1 && (
-              <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20, flexDirection: 'row', gap: 12 }}>
-                {([['Budgeted', all], ['Spent', spent], [all - spent < 0 ? 'Over' : 'Left', Math.abs(all - spent)]] as const).map(([l, v]) => <View key={l} style={{ flex: 1 }}><T v="small" tone="onHero2">{l}</T><Money value={v} code={repo.base} v="heading" tone="onHero" trim hidden={hidden} /></View>)}
+              <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20, gap: 10 }}>
+                <T v="small" tone="ink3">Monthly category budgets</T><View style={{ flexDirection: 'row', gap: 12 }}>
+                {([['Budgeted', all], ['Spent', spent], [all - spent < 0 ? 'Over' : 'Left', Math.abs(all - spent)]] as const).map(([l, v]) => <View key={l} style={{ flex: 1 }}><T v="small" tone="ink3">{l}</T><Money value={v} code={repo.base} v="heading" tone="ink" trim hidden={hidden} /></View>)}</View>
               </View>
             )}
-            {monthly.length > 1 && <T v="small" tone="ink3">Totals above add up your monthly category budgets.</T>}
             <View style={{ gap: 12 }}>
               {list.map((b) => (
                 <Tap key={b.id} testID="budget-card" label={`Edit ${b.name} budget`} onPress={() => edit(b.id)}>
                   <Card style={{ gap: 10 }}>
                     <BudgetLine b={b} code={repo.base} hidden={hidden} />
-                    <T v="small" tone="ink3">{shortDate(b.range.start)} to {shortDate(b.range.end)}{b.status.carried > 0 ? ', includes money carried over' : ''}</T>
+                    {(b.period !== 'monthly' || b.range.start !== monthStart(today) || b.status.carried > 0) && <T v="small" tone="ink3">{shortDate(b.range.start)} to {shortDate(b.range.end)}{b.status.carried > 0 ? ', includes money carried over' : ''}</T>}
                   </Card>
                 </Tap>
               ))}

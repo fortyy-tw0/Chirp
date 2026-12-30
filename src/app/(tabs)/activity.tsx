@@ -34,7 +34,7 @@ export default function Activity() {
   return (
     <Screen title="Activity" actions={<IconButton soft icon={filters ? 'funnel' : 'funnel-outline'} label={filters ? `Filters, ${filters} on` : 'Filters'} onPress={() => setOpen(true)} />}>
       <View style={{ gap: 12 }}>
-        <Field label="Search" value={search} onChangeText={setSearch} placeholder="Note, category or account" returnKeyType="search" autoCorrect={false} />
+        <Field quiet label="Search" value={search} onChangeText={setSearch} placeholder="Search note, category or account" returnKeyType="search" autoCorrect={false} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {([[undefined, 'All'], ['expense', 'Expenses'], ['income', 'Income'], ['transfer', 'Transfers'], ['debt', 'Debt payments']] as const).map(([v, l]) => <Chip key={l} title={l} on={type === v} onPress={() => setType(v)} />)}
         </ScrollView>

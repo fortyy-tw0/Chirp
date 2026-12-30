@@ -263,10 +263,22 @@ let failed = 0;
     await page.context().setOffline(false);
     await go('/activity'); await see('−₱77');
   });
+  await test('the mascot wears accessories and changes its background, and keeps them', async () => {
+    await go('/'); await see('Sam');
+    await btn('Dress up the mascot').click(); await see('Rice fields');
+    const none = chip('None');
+    for (const n of ['Beach', 'Salakot', 'Sunglasses', 'Bow tie']) { await chip(n).click(); await page.waitForFunction((x) => [...document.querySelectorAll('[role=radio]')].some((e) => e.getAttribute('aria-label') === x && e.getAttribute('aria-checked') === 'true'), n); }
+    assert.equal(await none.count(), 1);
+    await page.reload(); await see('Rice fields');
+    for (const n of ['Beach', 'Salakot', 'Sunglasses', 'Bow tie']) assert.equal(await chip(n).getAttribute('aria-checked'), 'true', n);
+    await btn('Back to the original look').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('[role=radio]')].some((e) => e.getAttribute('aria-label') === 'Rice fields' && e.getAttribute('aria-checked') === 'true'));
+    assert.equal(await btn('Back to the original look').count(), 0);
+  });
   await test('the tab bar, theme and hidden amounts work', async () => {
     await page.context().setOffline(false);
     await go('/'); await see('Sam');
-    for (const [tab, text] of [['Accounts', 'Net worth'], ['Plan', 'Look ahead'], ['Activity', 'Search'], ['Home', 'Sam']]) { await page.getByRole('tab', { name: tab }).last().click(); await see(text); }
+    for (const [tab, text] of [['Accounts', 'Net worth'], ['Plan', 'Forecast'], ['Activity', 'Expenses'], ['Home', 'Sam']]) { await page.getByRole('tab', { name: tab }).last().click(); await see(text); }
     await btn('Hide amounts').click(); await see('••••'); await btn('Show amounts').click();
     await go('/settings');
     await page.getByText('Dark', { exact: true }).last().click();
@@ -275,7 +287,7 @@ let failed = 0;
     await page.reload();
     await light(); // light text means the dark theme was remembered
   });
-  const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit'];
+  const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit', '/mascot'];
   // Each size gets its own browser profile, so they can run side by side.
   await Promise.all([[320, 568], [390, 844], [820, 1180], [1280, 800]].map(([w, h]) => test(`no screen overflows sideways at ${w} by ${h}`, async () => {
     const p = await open({ viewport: { width: w, height: h } });

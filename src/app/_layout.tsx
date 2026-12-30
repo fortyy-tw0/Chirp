@@ -1,8 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Nunito_500Medium } from '@expo-google-fonts/nunito/500Medium';
-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
-import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
-import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,13 +9,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { prepareOffline } from '../state/offline';
 import { AppProvider, useApp } from '../state/app';
 import { Bird } from '../ui/Bird';
+import { files } from '../ui/fonts';
 import { Button, T } from '../ui/kit';
 import { useTheme } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function Root() {
-  const [loaded, error] = useFonts({ Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, ...Ionicons.font });
+  const [loaded, error] = useFonts({ ...files, ...Ionicons.font });
   if (!loaded && !error) return null;
   return <SafeAreaProvider><AppProvider><Gate /></AppProvider></SafeAreaProvider>;
 }
@@ -43,7 +40,7 @@ function Gate() {
         <Stack.Protected guard={ready}>
           <Stack.Screen name="(tabs)" />
           {['entry', 'quick', 'account-edit', 'budget-edit', 'planned-edit'].map((n) => <Stack.Screen key={n} name={n} options={{ presentation: 'modal' }} />)}
-          {['account', 'budgets', 'planned', 'goals', 'debts', 'reports', 'categories', 'settings', 'forecast'].map((n) => <Stack.Screen key={n} name={n} />)}
+          {['account', 'budgets', 'planned', 'goals', 'debts', 'reports', 'categories', 'settings', 'forecast', 'mascot'].map((n) => <Stack.Screen key={n} name={n} />)}
         </Stack.Protected>
       </Stack>
     </View>

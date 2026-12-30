@@ -29,9 +29,9 @@ export default function Planned() {
         const line = (x: DueItem, i: number) => <Row key={x.rule.id + x.date} first={i === 0} title={x.rule.name} subtitle={`${dueLabel(x.date, today)}, ${shortDate(x.date)}`} onPress={() => edit(x.rule.id)} left={<Badge icon={x.rule.icon ?? 'repeat'} color={slot(t, x.rule.color)} />} right={<Money value={(x.rule.kind === 'income' ? 1 : -1) * x.rule.amount} code={x.rule.currency} sign trim tone={x.rule.kind === 'income' ? 'positive' : 'ink'} hidden={hidden} />} />;
         return (
           <>
-            <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20, gap: 10 }}>
-              <T v="small" tone="onHero2">Next 30 days</T>
-              <View style={{ flexDirection: 'row', gap: 12 }}><View style={{ flex: 1 }}><T v="small" tone="onHero2">Going out</T><Money value={out} code={repo.base} v="title" tone="onHero" trim hidden={hidden} /></View><View style={{ flex: 1 }}><T v="small" tone="onHero2">Coming in</T><Money value={inn} code={repo.base} v="title" tone="onHero" trim hidden={hidden} /></View></View>
+            <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20, gap: 10 }}>
+              <T v="small" tone="ink3">Next 30 days</T>
+              <View style={{ flexDirection: 'row', gap: 12 }}><View style={{ flex: 1 }}><T v="small" tone="ink3">Going out</T><Money value={out} code={repo.base} v="title" tone="ink" trim hidden={hidden} /></View><View style={{ flex: 1 }}><T v="small" tone="ink3">Coming in</T><Money value={inn} code={repo.base} v="title" tone="ink" trim hidden={hidden} /></View></View>
             </View>
             {now.length > 0 && <Section title="Needs your attention"><View style={{ gap: 10 }}>{now.map((x) => <Card key={x.rule.id + x.date} pad={false}>{line(x, 0)}<View style={{ flexDirection: 'row', gap: 8, padding: 12, paddingTop: 0 }}><Button title={x.rule.kind === 'income' ? 'Received' : 'Mark as paid'} disabled={busy} onPress={() => pay(x)} style={{ flex: 2 }} /><Button kind="soft" title="Skip" disabled={busy} onPress={() => skip(x)} style={{ flex: 1 }} /></View></Card>)}</View></Section>}
             <Section title="Coming up">{later.length ? <Card pad={false}>{later.map(line)}</Card> : <T tone="ink2">Nothing else in the next 30 days.</T>}</Section>

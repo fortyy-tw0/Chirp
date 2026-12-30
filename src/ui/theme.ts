@@ -1,4 +1,7 @@
 import { createContext, useContext } from 'react';
+import { font } from './fonts';
+
+export { font };
 
 const light = {
   scheme: 'light' as 'light' | 'dark',
@@ -31,15 +34,14 @@ export const ThemeContext = createContext<Theme>(light);
 export const useTheme = () => useContext(ThemeContext);
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
-export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
-export const font = { regular: 'Nunito_500Medium', semi: 'Nunito_600SemiBold', bold: 'Nunito_700Bold', heavy: 'Nunito_800ExtraBold' } as const;
+export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 export const type = {
-  hero: { fontFamily: font.heavy, fontSize: 40, lineHeight: 48 },
-  display: { fontFamily: font.heavy, fontSize: 28, lineHeight: 34 },
-  title: { fontFamily: font.heavy, fontSize: 20, lineHeight: 26 },
-  heading: { fontFamily: font.bold, fontSize: 17, lineHeight: 23 },
-  body: { fontFamily: font.semi, fontSize: 15, lineHeight: 21 },
-  label: { fontFamily: font.bold, fontSize: 13, lineHeight: 18 },
-  small: { fontFamily: font.semi, fontSize: 13, lineHeight: 18 },
-  tiny: { fontFamily: font.bold, fontSize: 11, lineHeight: 15 },
+  hero: { ...font.heavy, fontSize: 34, lineHeight: 41 },
+  display: { ...font.heavy, fontSize: 24, lineHeight: 30 },
+  title: { ...font.bold, fontSize: 17, lineHeight: 23 },
+  heading: { ...font.bold, fontSize: 15, lineHeight: 20 },
+  body: { ...font.regular, fontSize: 14, lineHeight: 20 },
+  label: { ...font.semi, fontSize: 12.5, lineHeight: 17 },
+  small: { ...font.regular, fontSize: 12, lineHeight: 16 },
+  tiny: { ...font.semi, fontSize: 10.5, lineHeight: 14 },
 } as const;

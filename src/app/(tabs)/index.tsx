@@ -77,7 +77,7 @@ export default function Home() {
             </View>
 
             <MascotBanner pose={say.pose} label={say.text} onPress={() => router.push(say.go as '/')}
-              top={<View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ fontSize: 24, lineHeight: 31 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 24, lineHeight: 31, fontFamily: font.heavy }}>{d.user.displayName}</T>!</T></View>}>
+              top={<View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ fontSize: 21, lineHeight: 27 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 21, lineHeight: 27, ...font.heavy }}>{d.user.displayName}</T>!</T></View>}>
               <T>{say.text}</T>
             </MascotBanner>
 
@@ -103,7 +103,7 @@ export default function Home() {
                 {income.slice(0, 2).map((x) => (
                   <View key={x.rule.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <Badge icon={x.rule.icon ?? 'cash'} color={slot(t, x.rule.color)} size={38} />
-                    <View style={{ flex: 1 }}><T lines={1} style={{ fontFamily: font.bold }}>{x.rule.name}</T><T v="small" tone="ink3">{shortDate(x.date)}</T></View>
+                    <View style={{ flex: 1 }}><T lines={1} style={{ ...font.bold }}>{x.rule.name}</T><T v="small" tone="ink3">{shortDate(x.date)}</T></View>
                     <View style={{ alignItems: 'flex-end', gap: 4 }}><Money value={x.rule.amount} code={x.rule.currency} tone="positive" trim hidden={hidden} />{x.date <= today && settle(x)}</View>
                   </View>
                 ))}
@@ -120,7 +120,7 @@ export default function Home() {
                 {bills.slice(0, 3).map((x) => (
                   <View key={x.rule.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: t.surface }}>
                     <View style={{ width: 50, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: t.sunken }}><T v="tiny" tone="ink3">{monthName(x.date, true)}</T><T v="title">{Number(x.date.slice(8))}</T></View>
-                    <View style={{ flex: 1 }}><T lines={1} style={{ fontFamily: font.bold }}>{x.rule.name}</T><T v="small" tone={x.date < today ? 'negative' : 'ink3'}>{dueLabel(x.date, today)}</T></View>
+                    <View style={{ flex: 1 }}><T lines={1} style={{ ...font.bold }}>{x.rule.name}</T><T v="small" tone={x.date < today ? 'negative' : 'ink3'}>{dueLabel(x.date, today)}</T></View>
                     <View style={{ alignItems: 'flex-end', gap: 4 }}><Money value={x.rule.amount} code={x.rule.currency} v="heading" trim hidden={hidden} />{x.date <= today && settle(x)}</View>
                   </View>
                 ))}

@@ -26,14 +26,14 @@ export default function Debts() {
         if (!list.length) return <Empty icon="people-outline" title={owe ? 'You owe nothing here' : 'Nobody owes you'} body={owe ? 'Track money you borrowed and each repayment.' : 'Lent someone money? Note it here so it is not forgotten.'} action={owe ? 'Add what I owe' : 'Add what I lent'} onAction={() => setEdit('new')} />;
         return (
           <>
-            <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20 }}><T v="small" tone="onHero2">{owe ? 'Left to pay' : 'Left to collect'}</T><Money value={sum(list.map((d) => d.principal - d.paid))} code={repo.base} v="hero" tone="onHero" trim hidden={hidden} /><T v="small" tone="onHero2">Kept apart from net worth and spending.</T></View>
+            <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20 }}><T v="small" tone="ink3">{owe ? 'Left to pay' : 'Left to collect'}</T><Money value={sum(list.map((d) => d.principal - d.paid))} code={repo.base} v="hero" tone="ink" trim hidden={hidden} /><T v="small" tone="ink3">Kept apart from net worth and spending.</T></View>
             {list.map((d) => {
               const left = d.principal - d.paid;
               const late = !!d.dueDate && d.dueDate < today && left > 0;
               return (
                 <Card key={d.id} style={{ gap: 12 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}><T v="heading">{d.person}</T>{!!d.note && <T v="small" tone="ink2">{d.note}</T>}<T v="small" tone={late ? 'negative' : 'ink3'}>{left === 0 ? 'Settled' : d.dueDate ? dueLabel(d.dueDate, today).replace('In', 'Due in') : 'No due date'}</T></View><View style={{ maxWidth: 140 }}><Money value={left} code={repo.base} v="title" trim tone={left ? 'ink' : 'positive'} hidden={hidden} /></View><IconButton icon="create-outline" label={`Edit ${d.person}`} onPress={() => setEdit(d)} /></View>
-                  <Progress percent={percentOf(d.paid, d.principal)} color={t.primary} label={`${percentOf(d.paid, d.principal)}% paid`} />
+                  <Progress percent={percentOf(d.paid, d.principal)} color={t.mark} label={`${percentOf(d.paid, d.principal)}% paid`} />
                   <Button kind="soft" title={left === 0 ? 'See payments' : owe ? 'Record a payment' : 'Record what they paid'} onPress={() => setPay(d.id)} />
                 </Card>
               );

@@ -23,7 +23,14 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 
 Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation, a scene with the mascot and a speech bubble at the top, calculator keypad, chips, one mascot with one message.
 
-Changed: yellow instead of green, the project's own mascot in original rice-field artwork, glass account cards tinted with each account's color, a yellow "answer" panel on detail screens, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
+Changed: yellow instead of green, the project's own mascot in original scenes, glass account cards tinted with each account's color, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
+
+## Keeping it minimal
+
+1. One card style: white on a warm background, with no outlines and no divider lines. Space separates things.
+2. Yellow marks only what is chosen, the main button and the mascot's world.
+3. One number leads each screen. Anything already obvious from the title or the control is left out.
+4. Buttons and chips are pills. A page has one filled button.
 
 ## Tokens
 
@@ -39,17 +46,20 @@ All tokens live in [`src/ui/theme.ts`](../src/ui/theme.ts).
 | Positive / negative / warning | `#1A7341` / `#BC2F35` / `#A34700` | `#6FD396` / `#FF9A9A` / `#FFA868` |
 | Panel | `#FFE08A` | `#2C2410` |
 
-| Type (Nunito) | Size / line | Weight | Used for |
-|---|---|---|---|
-| hero | 40 / 48 | 800 | The one number that matters |
-| display | 28 / 34 | 800 | Tab titles |
-| title | 20 / 26 | 800 | Page titles |
-| heading | 17 / 23 | 700 | Sections and amounts |
-| body | 15 / 21 | 600 | Text |
-| label, small | 13 / 18 | 700, 600 | Controls, details |
-| tiny | 11 / 15 | 700 | Tab labels, axis labels |
+Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system. Apple licenses it for its own platforms only, so it is not bundled. Android and other browsers get Inter, which ships with the app. To change it, edit [`fonts.ts`](../src/ui/fonts.ts); San Francisco stays in [`fonts.ios.ts`](../src/ui/fonts.ios.ts).
 
-Spacing: 4, 8, 12, 16, 20, 28. Radius: 10, 14, 20, 28, pill. Smallest touch target: 44 points, with a few inline actions slightly smaller.
+| Type | Size / line | Weight | Used for |
+|---|---|---|---|
+| hero | 34 / 41 | 800 | The one number that matters |
+| display | 24 / 30 | 800 | Tab titles |
+| title | 17 / 23 | 700 | Page titles |
+| heading | 15 / 20 | 700 | Sections and amounts |
+| body | 14 / 20 | 400 | Text |
+| label | 12.5 / 17 | 600 | Controls |
+| small | 12 / 16 | 400 | Details |
+| tiny | 10.5 / 14 | 600 | Tab labels, axis labels |
+
+Spacing: 4, 8, 12, 16, 20, 28. Radius: 10, 16, 22, 28, pill. Smallest touch target: 44 points, with a few inline actions slightly smaller.
 
 ## Components
 
@@ -79,13 +89,13 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Calculator | Keypad in [`entry.tsx`](../src/app/entry.tsx) | Sums with a live result; hold delete to clear |
 | Choice list | `Select` | Opens a sheet with icons and a check mark |
 | Date | `DateField` | Calendar in a sheet, with a first and last allowed day; can be optional |
-| One of many | `Chip` | Outlined; filled when chosen |
+| One of many | `Chip` | Plain pill; yellow when chosen |
 | One of two to four | `Segmented` | Sunken track with a raised choice |
 | On or off | `Toggle` | Switch with an explanation |
 
 | Input state | Look |
 |---|---|
-| Normal | surface fill, 1.5 point line border, radius 14, 50 points high |
+| Normal | surface fill, or sunken when on a card, no border, radius 16, 50 points high |
 | Focused | primary border |
 | Error | negative border, with the message below read aloud |
 | Disabled | Faded |
@@ -94,9 +104,9 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 
 | Variant | Fill | Use |
 |---|---|---|
-| Standard | surface, radius 20, padding 16 | Grouped content |
-| List | surface, no padding | Rows with thin dividers |
-| Answer panel | hero, radius 28 | The one number at the top of a page |
+| Standard | surface, radius 22, padding 16 | Grouped content |
+| List | surface, no padding | Rows separated by space |
+| Answer | surface, radius 28 | The one number at the top of a page |
 | Account | glass tinted with one of 8 colors, white or dark text to suit, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
@@ -119,7 +129,9 @@ Round buttons to go back, delete, archive and edit; one large glass card that sw
 
 ### Mascot
 
-[`MascotBanner`](../src/ui/MascotBanner.tsx) places the mascot in the scene on Home and Accounts.
+[`MascotBanner`](../src/ui/MascotBanner.tsx) places the mascot in front of its background on Home and Accounts. Tapping it opens the [Mascot page](../src/app/mascot.tsx).
+
+People can dress it in one item each for the head, eyes and neck. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
 
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot), with shading, cheeks, feather strokes and a dotted scarf added on top. It never carries information alone: the message is always text.
 

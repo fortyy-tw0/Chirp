@@ -58,7 +58,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
       style={[{ flex: 1, borderRadius: radius.xl, padding: 14, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46, borderRadius: radius.lg } : { justifyContent: 'space-between' }]}>
       {list ? <>{face}<View style={{ flex: 1 }}><T v="heading" lines={1} style={ink}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount('heading')}{owes && <T v="tiny" style={ink}>Owed</T>}</View></> : (
         <>
-          <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 26, minHeight: 40 }}>{face}<T lines={2} style={[ink, { flex: 1, fontFamily: font.bold, lineHeight: 19 }, small && { fontSize: 13, lineHeight: 17 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 32 : 26, minHeight: 40 }}>{face}<T lines={2} style={[ink, { flex: 1, ...font.bold, lineHeight: 19 }, small && { fontSize: 13, lineHeight: 17 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 2 }}>
             <T v="tiny" lines={1} style={ink}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount('title')}

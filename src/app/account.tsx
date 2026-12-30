@@ -72,7 +72,7 @@ export default function AccountScreen() {
               {tile && <Tap label={`${tile.label}. Edit`} onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} style={{ alignSelf: 'flex-start', minWidth: '70%', backgroundColor: t.sunken, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 12, gap: 2 }}><T v="tiny" tone="ink3">{tile.label}</T>{tile.text ? <T v="heading" tone={tile.text === 'Not set' ? 'ink3' : 'ink'}>{tile.text}</T> : <Money value={a.minBalance!} code={a.currency} v="heading" hidden={hidden} />}</Tap>}
               {a.currency !== repo.base && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" tone="ink3">About</T><Money value={a.baseBalance} code={repo.base} v="small" hidden={hidden} /></View>}
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                {([['Statistics', 'stats-chart', 'stats'], ['QR code', 'qr-code', 'qr']] as [string, IconName, Open][]).map(([label, icon, to]) => <Tap key={label} label={label} onPress={() => setOpen(to)} style={{ flex: 1, minHeight: 50, borderRadius: radius.lg, backgroundColor: t.sunken, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={t.mark} /><T style={{ fontFamily: font.bold }}>{label}</T></Tap>)}
+                {([['Statistics', 'stats-chart', 'stats'], ['QR code', 'qr-code', 'qr']] as [string, IconName, Open][]).map(([label, icon, to]) => <Tap key={label} label={label} onPress={() => setOpen(to)} style={{ flex: 1, minHeight: 50, borderRadius: radius.lg, backgroundColor: t.sunken, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={t.mark} /><T style={{ ...font.bold }}>{label}</T></Tap>)}
               </View>
             </View>
 
@@ -176,7 +176,7 @@ function Entry({ x, a, hidden, onMenu }: { x: Tx; a: Account; hidden: boolean; o
       <Tap testID="tx-row" onPress={() => openEntry(x)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingVertical: 14 }}>
         <Badge icon={v.icon} color={slot(t, x.categoryColor)} size={46} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T lines={2} style={{ fontFamily: font.bold }}>{v.title}</T>
+          <T lines={2} style={{ ...font.bold }}>{v.title}</T>
           <T v="small" tone="ink3">{time12(clockAt(x.occurredAt, x.tzOffsetMin))}</T>
           {!!x.categoryName && x.categoryName !== v.title && <T v="small" tone="ink3" lines={1}>{x.categoryName}</T>}
         </View>
