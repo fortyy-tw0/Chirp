@@ -10,7 +10,7 @@ import { ACCOUNT_TYPES } from '../ui/shared';
 import { useTheme } from '../ui/theme';
 
 export const ColorPick = ({ value, onChange, colors }: { value: number; onChange: (n: number) => void; colors: string[] }) => {
-  const names = ['Blue', 'Orange', 'Teal', 'Yellow', 'Pink', 'Green', 'Violet', colors[7] === '#44575D' ? 'Grey' : 'Red'];
+  const names = ['Blue', 'Orange', 'Teal', 'Yellow', 'Pink', 'Green', 'Violet', colors[7] === '#534F3E' ? 'Grey' : 'Red'];
   const t = useTheme();
   return <FieldShell label="Color"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{colors.map((c, i) => <Tap key={c} role="radio" selected={i === value} label={names[i]} onPress={() => onChange(i)} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: i === value ? t.ink : 'transparent', padding: 4 }}><View style={{ flex: 1, borderRadius: 20, backgroundColor: c }} /></Tap>)}</View></FieldShell>;
 };
@@ -32,6 +32,8 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
   const [balance, setBalance] = useState(a ? show(wasOwing ? -a.balance : a.balance) : '');
   const [limit, setLimit] = useState(show(a?.creditLimit));
   const [due, setDue] = useState(a?.dueDay ? String(a.dueDay) : '');
+  const [min, setMin] = useState(show(a?.minBalance));
+  const keeps = !owes && type !== 'cash';
   const [rate, setRate] = useState(rates[code]?.rate ?? '');
   const [color, setColor] = useState(a?.color ?? n % 8);
   const save = () => submit(async () => {
@@ -42,6 +44,7 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
     return repo.saveAccount({
       name, type, currency: code, opening: a ? a.opening + (wanted - a.balance) : wanted, color,
       creditLimit: type === 'credit' && limit ? readAmount(() => parseAmount(limit, exp), 'creditLimit') : null,
+      minBalance: keeps && min ? readAmount(() => parseAmount(min, exp), 'minBalance') : null,
       dueDay: owes && due ? readAmount(() => { if (!/^\d{1,2}$/.test(due)) throw new Error('Use a day from 1 to 31'); return Number(due); }, 'dueDay') : null,
       rate: code === repo.base ? undefined : (() => { try { return normalizeRate(rate); } catch (e) { throw new ValidationError('rate', (e as Error).message); } })(),
     }, a?.id);
@@ -53,6 +56,7 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
       <Select label="Currency" value={code} onChange={(c) => { setCode(c); setRate(rates[c]?.rate ?? ''); }} options={CURRENCIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))} error={errors.currency} />
       {code !== repo.base && <Field label={`1 ${code} in ${repo.base}`} value={rate} onChangeText={setRate} inputMode="decimal" placeholder="For example, 56.25" error={errors.rate} hint="You set the rate, so it works offline. Change it any time in Settings." />}
       <AmountField symbol={symbolOf(code)} label={owes ? 'Amount you owe now' : a ? 'Current balance' : 'Balance now'} value={balance} onChange={setBalance} error={errors.opening} hint={a ? 'Changing this corrects the starting balance. It does not count as income or spending.' : undefined} />
+      {keeps && <AmountField symbol={symbolOf(code)} label="Maintaining balance" value={min} onChange={setMin} error={errors.minBalance} hint="Optional. The least your bank wants you to keep. Chirp leaves it out of what you can spend." />}
       {type === 'credit' && <AmountField symbol={symbolOf(code)} label="Credit limit" value={limit} onChange={setLimit} error={errors.creditLimit} hint="Optional" />}
       {owes && <Field label="Payment due day" value={due} onChangeText={setDue} inputMode="numeric" maxLength={2} placeholder="1 to 31" error={errors.dueDay} hint="Optional. Add a planned item if you want a reminder on Home." />}
       <ColorPick value={color} onChange={setColor} colors={t.cards} />

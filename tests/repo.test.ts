@@ -236,6 +236,42 @@ group('accounts and categories', () => {
     await repo.orderAccounts([bank, 'gone', cash, bank]);
     expect((await repo.accounts()).map((a) => a.id)).toEqual([bank, cash, late]);
   });
+  it('keeps a maintaining balance only where it makes sense', async () => {
+    const { repo } = await setup();
+    const base = { currency: 'PHP', opening: 500000, color: 0 };
+    const id = await repo.saveAccount({ ...base, name: 'Keeps', type: 'bank', minBalance: 300000 });
+    expect((await repo.accounts()).find((a) => a.id === id)!.minBalance).toBe(300000);
+    await repo.saveAccount({ ...base, name: 'Keeps', type: 'cash', minBalance: 300000 }, id);
+    expect((await repo.accounts()).find((a) => a.id === id)!.minBalance).toBeNull();
+    await expect(repo.saveAccount({ ...base, name: 'Bad', type: 'bank', minBalance: 0 })).rejects.toThrow('above zero');
+  });
+  it('stores a QR picture and refuses anything else', async () => {
+    const { repo, bank } = await setup();
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    await repo.setAccountQr(bank, png);
+    expect(await repo.accountQr(bank)).toBe(png);
+    expect((await repo.accounts()).find((a) => a.id === bank)!.hasQr).toBe(1);
+    await expect(repo.setAccountQr(bank, 'data:text/html;base64,AAAA')).rejects.toThrow('PNG');
+    await expect(repo.setAccountQr(bank, 'data:image/png;base64,' + 'A'.repeat(3_000_001))).rejects.toThrow('too large');
+    await repo.setAccountQr(bank, null);
+    expect(await repo.accountQr(bank)).toBeNull();
+  });
+  it('deletes an account without changing what the others hold', async () => {
+    const { repo, cash, bank } = await setup();
+    const day = '2026-03-10';
+    await repo.saveTx({ type: 'transfer', amount: 12345, accountId: bank, toAccountId: cash, note: '', date: day, time: '10:00' });
+    await repo.saveTx({ type: 'transfer', amount: 2300, accountId: cash, toAccountId: bank, note: '', date: day, time: '11:00' });
+    await repo.saveTx({ type: 'expense', amount: 500, accountId: cash, note: 'stays', date: day, time: '12:00' });
+    const gone = await repo.saveTx({ type: 'transfer', amount: 777, accountId: bank, toAccountId: cash, note: '', date: day, time: '13:00' });
+    await repo.deleteTx(gone);
+    const before = (await repo.accounts()).find((a) => a.id === cash)!.balance;
+    await repo.deleteAccount(bank);
+    const left = await repo.accounts();
+    expect(left.map((a) => a.id)).toEqual([cash]);
+    expect(left[0].balance).toBe(before);
+    expect((await repo.transactions()).map((x) => x.note)).toEqual(['stays']);
+    await expect(repo.deleteAccount(bank)).rejects.toThrow('no longer exists');
+  });
   it('reorders', async () => { const { repo, cash, bank } = await setup(); await repo.moveAccount(bank, -1); expect((await repo.accounts()).map((a) => a.id)).toEqual([bank, cash]); });
 });
 

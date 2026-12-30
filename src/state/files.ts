@@ -1,5 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 
 export const canAutoBackup = true;
@@ -19,6 +20,14 @@ export async function shareText(name: string, mime: string, text: string): Promi
 export async function pickText(): Promise<string | null> {
   const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', 'application/octet-stream'], copyToCacheDirectory: true });
   return r.canceled ? null : new File(r.assets[0].uri).text();
+}
+/** Opens the photo library and returns the picture as a data address. */
+export async function pickImage(): Promise<string | null> {
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 0.8, allowsEditing: true });
+  const a = r.canceled ? null : r.assets[0];
+  if (!a) return null;
+  if (!a.base64) throw new Error('That picture could not be read.');
+  return `data:${a.mimeType ?? 'image/jpeg'};base64,${a.base64}`;
 }
 export async function saveAutoBackup(day: string, text: string): Promise<void> {
   const f = new File(folder(), `chirp-${day}.json`);

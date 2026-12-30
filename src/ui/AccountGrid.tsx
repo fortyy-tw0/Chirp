@@ -5,7 +5,7 @@ import type { Account } from '../db/types';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
 import { Glass } from './Glass';
-import { radius, useTheme } from './theme';
+import { cardInk, radius, useTheme } from './theme';
 
 const GAP = 12;
 type Props = {
@@ -85,7 +85,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
             <Glass radius={list ? radius.lg : radius.xl} color={t.cards[a.color % 8]} />
             <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
-            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={t.ink} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
+            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={cardInk(a.color)} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
           </Cell>
         );
       })}

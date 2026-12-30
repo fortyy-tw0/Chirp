@@ -78,7 +78,7 @@ export default function Home() {
 
             <MascotBanner pose={say.pose} label={say.text} onPress={() => router.push(say.go as '/')}
               top={<View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ fontSize: 24, lineHeight: 31 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 24, lineHeight: 31, fontFamily: font.heavy }}>{d.user.displayName}</T>!</T></View>}>
-              <T v="heading" tone="primary">Chirp</T><T tone="ink2">{say.text}</T>
+              <T>{say.text}</T>
             </MascotBanner>
 
             <View style={{ flexDirection: 'row', gap: 12 }}>

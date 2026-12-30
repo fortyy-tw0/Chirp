@@ -97,7 +97,7 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Standard | surface, radius 20, padding 16 | Grouped content |
 | List | surface, no padding | Rows with thin dividers |
 | Answer panel | hero, radius 28 | The one number at the top of a page |
-| Account | glass tinted with one of 8 colors, main text color, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
+| Account | glass tinted with one of 8 colors, white or dark text to suit, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
 
@@ -107,17 +107,21 @@ All accounts sit in one grid with no groups, in the person's own order. [`Accoun
 
 ### Glass
 
-[`Glass`](../src/ui/Glass.tsx) sits behind account cards and the tab bar. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look: a tint, a sheen and a bright rim. Text on it measured at least 6:1 in both themes on the drawn version. The native version has not been checked on a device.
+[`Glass`](../src/ui/Glass.tsx) sits behind account cards and the tab bar. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look: a tint that is nearly solid, a sheen and a bright rim. Account colors are matched to the yellow accent and the mascot's green; the yellow card uses dark text, the others white. The native version has not been checked on a device.
 
 ### Home
 
 Top to bottom: logging streak and actions, the mascot scene, last 7 days beside spent so far, upcoming income, payments due, monthly forecast, and the three fullest budgets. Goals, debts and reports are in Plan; past entries are in Activity.
 
+### Account page
+
+Round buttons to go back, delete, archive and edit; one large glass card that swipes to the next account; a panel with net balance, spendable, maintaining balance, Statistics and QR code; then entries by day, each day collapsible with its total. A yellow button adds an entry to this account.
+
 ### Mascot
 
 [`MascotBanner`](../src/ui/MascotBanner.tsx) places the mascot in the scene on Home and Accounts.
 
-[`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
+[`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot), with shading, cheeks, feather strokes and a dotted scarf added on top. It never carries information alone: the message is always text.
 
 | Pose | Used for |
 |---|---|

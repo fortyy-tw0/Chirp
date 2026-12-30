@@ -4,7 +4,7 @@ import { clockAt, time12 } from '../core/dates';
 import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
 import { Badge, Icon, Money, type Option, Progress, Row, T, Tap } from './kit';
-import { font, radius, type Theme, useTheme } from './theme';
+import { cardInk, font, radius, type Theme, useTheme } from './theme';
 
 export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string }> = {
   cash: { label: 'Cash', icon: 'cash' },
@@ -45,13 +45,12 @@ export function TxRow({ x, first, accountId, hidden }: { x: Tx; first?: boolean;
 
 /** What an account card says. The grid sets its size and draws the glass behind and the options button on top. */
 export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }: { a: Account; small?: boolean; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
-  const t = useTheme();
   const meta = ACCOUNT_TYPES[a.type];
   const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;
   const used = Math.max(0, -a.balance);
   const pct = a.creditLimit ? percentOf(used, a.creditLimit) : 0;
-  const ink = { color: t.ink };
-  const face = <View style={{ width: small ? 26 : 34, height: small ? 26 : 34, borderRadius: small ? 9 : 11, backgroundColor: t.cards[a.color % 8], alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 15 : 20} color="#FFFFFF" /></View>;
+  const ink = { color: cardInk(a.color) };
+  const face = <View style={{ width: small ? 26 : 34, height: small ? 26 : 34, borderRadius: small ? 9 : 11, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 15 : 20} color={ink.color} /></View>;
   const kind = <T v="tiny" lines={1} style={ink}>{meta.label} • {a.currency}</T>;
   const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={ink} hidden={hidden} />;
   return (
@@ -63,7 +62,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
           <View style={{ gap: 2 }}>
             <T v="tiny" lines={1} style={ink}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount('title')}
-            {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: t.ink }} /></View>}
+            {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: ink.color }} /></View>}
           </View>
         </>
       )}

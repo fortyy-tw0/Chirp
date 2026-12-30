@@ -129,6 +129,10 @@ CREATE TABLE debt_payments (
 CREATE INDEX idx_debt_payments ON debt_payments(debt_id, local_date);
 CREATE INDEX idx_debt_payments_tx ON debt_payments(transaction_id);
 `,
+  `
+ALTER TABLE accounts ADD COLUMN min_balance_minor INTEGER CHECK (min_balance_minor IS NULL OR min_balance_minor > 0);
+ALTER TABLE accounts ADD COLUMN qr_image TEXT;
+`,
 ];
 
 export async function migrate(db: Db): Promise<void> {

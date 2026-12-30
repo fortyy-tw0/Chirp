@@ -104,7 +104,7 @@ export class Repo {
     const cut = opts.asOf ? 'AND local_date <= ?' : '';
     const p: Param[] = opts.asOf ? [opts.asOf] : [];
     return (await this.db.all<Omit<Account, 'baseBalance'>>(
-      `SELECT a.id, a.name, a.type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.color, a.archived_at archivedAt,
+      `SELECT a.id, a.name, a.type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.min_balance_minor minBalance, a.qr_image IS NOT NULL hasQr, a.color, a.archived_at archivedAt,
         a.opening_minor
         + COALESCE((SELECT SUM(CASE WHEN type IN ('income','debt_in') THEN amount_minor ELSE -amount_minor END) FROM transactions WHERE account_id = a.id AND deleted_at IS NULL ${cut}), 0)
         + COALESCE((SELECT SUM(to_amount_minor) FROM transactions WHERE to_account_id = a.id AND deleted_at IS NULL ${cut}), 0) balance
@@ -124,6 +124,7 @@ export class Repo {
     this.checkRange(input.opening, 'opening', true);
     if (input.creditLimit != null) need(Number.isSafeInteger(input.creditLimit) && input.creditLimit > 0, 'creditLimit', 'Enter a limit above zero');
     if (input.dueDay != null) need(Number.isInteger(input.dueDay) && input.dueDay >= 1 && input.dueDay <= 31, 'dueDay', 'Use a day from 1 to 31');
+    if (input.minBalance != null) need(Number.isSafeInteger(input.minBalance) && input.minBalance > 0, 'minBalance', 'Enter an amount above zero');
     const rate = input.rate && input.currency !== this.base ? normalizeRate(input.rate) : null;
     return this.write(async () => {
       if (rate) await this.putRate(input.currency, rate);
@@ -132,6 +133,7 @@ export class Repo {
       need(!dup, 'name', 'You already have an account with this name');
       const credit = input.type === 'credit' ? input.creditLimit ?? null : null;
       const due = isLiability(input.type) ? input.dueDay ?? null : null;
+      const min = isLiability(input.type) || input.type === 'cash' ? null : input.minBalance ?? null;
       if (id) {
         const old = await this.db.get<{ currency: string }>('SELECT currency FROM accounts WHERE id = ?', [id]);
         need(old, 'name', 'This account no longer exists');
@@ -139,14 +141,14 @@ export class Repo {
           const used = await this.db.get('SELECT 1 FROM transactions WHERE account_id = ? OR to_account_id = ? UNION SELECT 1 FROM recurring_rules WHERE account_id = ?', [id, id, id]);
           need(!used, 'currency', 'Currency is locked once an account has entries');
         }
-        await this.db.run('UPDATE accounts SET name=?, type=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, color=?, updated_at=? WHERE id=?',
-          [name, input.type, input.currency, input.opening, credit, due, input.color, this.at(), id]);
+        await this.db.run('UPDATE accounts SET name=?, type=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, min_balance_minor=?, color=?, updated_at=? WHERE id=?',
+          [name, input.type, input.currency, input.opening, credit, due, min, input.color, this.at(), id]);
         return id;
       }
       const nid = this.db.uuid();
-      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,currency,opening_minor,credit_limit_minor,due_day,color,sort_order,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
-        [nid, this.userId, name, input.type, input.currency, input.opening, credit, due, input.color, this.userId, this.at(), this.at()]);
+      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,currency,opening_minor,credit_limit_minor,due_day,min_balance_minor,color,sort_order,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
+        [nid, this.userId, name, input.type, input.currency, input.opening, credit, due, min, input.color, this.userId, this.at(), this.at()]);
       return nid;
     });
   }
@@ -165,6 +167,27 @@ export class Repo {
       if (i < 0 || !ids[i + delta]) return;
       [ids[i], ids[i + delta]] = [ids[i + delta], ids[i]];
       for (let n = 0; n < ids.length; n++) await this.db.run('UPDATE accounts SET sort_order = ? WHERE id = ?', [n, ids[n]]);
+    });
+  }
+  accountQr = async (id: string) => (await this.db.get<{ q: string | null }>('SELECT qr_image q FROM accounts WHERE id = ?', [id]))?.q ?? null;
+  /** Keeps a picture of the account's own QR code, as a data address, so it can be shown to a payer. */
+  async setAccountQr(id: string, image: string | null) {
+    if (image !== null) {
+      need(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image), 'account', 'Choose a PNG, JPEG or WebP picture');
+      need(image.length <= 3_000_000, 'account', 'That picture is too large. Crop it to the QR code and try again');
+    }
+    return this.write(() => this.db.run('UPDATE accounts SET qr_image = ?, updated_at = ? WHERE id = ?', [image, this.at(), id]));
+  }
+  /** Removes an account with its entries and planned items for good. The starting balances of other accounts absorb their side of its transfers, so what they hold does not change. */
+  deleteAccount(id: string) {
+    return this.write(async () => {
+      need(await this.db.get('SELECT 1 FROM accounts WHERE id = ? AND user_id = ?', [id, this.userId]), 'account', 'This account no longer exists');
+      await this.db.run(`UPDATE accounts SET opening_minor = opening_minor
+        + COALESCE((SELECT SUM(to_amount_minor) FROM transactions WHERE account_id = ? AND to_account_id = accounts.id AND deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(amount_minor) FROM transactions WHERE to_account_id = ? AND account_id = accounts.id AND deleted_at IS NULL), 0) WHERE id <> ?`, [id, id, id]);
+      await this.db.run('DELETE FROM transactions WHERE account_id = ? OR to_account_id = ?', [id, id]);
+      await this.db.run('DELETE FROM recurring_rules WHERE account_id = ?', [id]);
+      await this.db.run('DELETE FROM accounts WHERE id = ?', [id]);
     });
   }
   /** Archiving hides an account but keeps its history. It needs a zero balance so net worth never jumps silently. */

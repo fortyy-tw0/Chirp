@@ -8,9 +8,9 @@ Priorities: **P0** the app is not useful without it, **P1** needed to compete, *
 - **What it does:** Holds cash, e-wallet, bank, savings, credit card, loan and investment accounts.
 - **Why it exists:** Totals only help if they match real life.
 - **How people use it:** Accounts tab, **+**; tap a card for detail; hold and drag to rearrange; switch between grid and list; use the card's options to add an entry, edit or archive.
-- **Required inputs:** Name, type, currency, balance now. Optional credit limit, due day, color. A rate if the currency is not the main one.
-- **Expected outputs:** Balance, available credit, net worth, 12-week trend.
-- **Business rules:** Balance is always calculated from the opening amount and entries. Editing the balance adjusts the opening amount and is not income. Credit cards and loans are held as negative balances.
+- **Required inputs:** Name, type, currency, balance now. Optional credit limit, due day, maintaining balance, QR picture, color. A rate if the currency is not the main one.
+- **Expected outputs:** Balance, spendable amount, available credit, net worth, 12-week trend.
+- **Business rules:** Balance is always calculated from the opening amount and entries. Editing the balance adjusts the opening amount and is not income. Credit cards and loans are held as negative balances. Spendable is the balance minus the maintaining balance, never below zero. Deleting an account removes its entries and planned items for good; other accounts keep their balances.
 - **Data dependencies:** Exchange rates.
 - **Edge cases:** Archiving needs a zero balance and no planned item. Currency is locked after the first entry.
 - **Validation:** Name 1 to 40 characters; limit above zero; due day 1 to 31; rate above zero.

@@ -2,7 +2,7 @@
 
 A budget tracker that answers one question: how much can I spend today?
 
-![Home, accounts, new entry and budgets](docs/images/screens.png)
+![Home, accounts, one account and new entry](docs/images/screens.png)
 
 Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
 

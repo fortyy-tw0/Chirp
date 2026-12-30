@@ -20,6 +20,7 @@
       "expo-font",
       "expo-localization",
       "expo-sharing",
+      ["expo-image-picker", { "photosPermission": "Chirp opens your photos so you can save your own QR code.", "cameraPermission": false, "microphonePermission": false }],
       ["expo-splash-screen", { "backgroundColor": "#FFE59A", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
       ["expo-local-authentication", { "faceIDPermission": "Chirp uses Face ID to unlock your budget." }]
     ],

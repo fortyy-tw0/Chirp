@@ -276,20 +276,20 @@ export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; 
 }
 
 export function goBack() { if (router.canGoBack()) router.back(); else router.replace('/'); }
-export function Screen({ title, children, back, actions, footer, close, subtitle, scroll = true }: { scroll?: boolean; title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
+export function Screen({ title, children, back, actions, footer, close, subtitle, bare, floating, scroll = true }: { scroll?: boolean; /** Round buttons and no title, for a page whose first card names it. */ bare?: boolean; floating?: ReactNode; title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const nested = back || close;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       {nested && (
-        <View style={{ paddingTop: insets.top + 6, paddingHorizontal: space.sm, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
-          <IconButton icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
-          <T v="title" accessibilityRole="header" lines={1} style={{ flex: 1, marginLeft: 4 }}>{title ?? ''}</T>
-          {actions}
+        <View style={{ paddingTop: insets.top + 6, paddingHorizontal: bare ? space.lg : space.sm, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+          <IconButton soft={bare} icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
+          <T v="title" accessibilityRole="header" lines={1} style={{ flex: 1, marginLeft: 4 }}>{bare ? '' : title ?? ''}</T>
+          {bare ? <View style={{ flexDirection: 'row', gap: space.sm }}>{actions}</View> : actions}
         </View>
       )}
-      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + 32 : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         {!nested && title && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}><T v="display" accessibilityRole="header">{title}</T>{subtitle && <T tone="ink2">{subtitle}</T>}</View>
@@ -298,6 +298,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
         )}
         {children}
       </ScrollView>
+      {floating && <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 20, paddingHorizontal: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center', alignItems: 'flex-end' }}>{floating}</View>}
       {footer && <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), gap: space.sm, width: '100%', maxWidth: 640, alignSelf: 'center' }}>{footer}</View>}
     </KeyboardAvoidingView>
   );

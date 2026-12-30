@@ -5,8 +5,8 @@ import type { Frequency } from '../core/recurrence';
 export type User = { id: string; displayName: string; baseCurrency: string; createdAt: string };
 export type AccountType = 'cash' | 'ewallet' | 'bank' | 'savings' | 'credit' | 'loan' | 'investment';
 /** `balance` is negative when money is owed. `baseBalance` is the same value in the main currency. */
-export type Account = { id: string; name: string; type: AccountType; currency: string; opening: number; creditLimit: number | null; dueDay: number | null; color: number; archivedAt: string | null; balance: number; baseBalance: number };
-export type AccountInput = { name: string; type: AccountType; currency: string; opening: number; creditLimit?: number | null; dueDay?: number | null; color: number; rate?: string };
+export type Account = { id: string; name: string; type: AccountType; currency: string; opening: number; creditLimit: number | null; dueDay: number | null; minBalance: number | null; hasQr: number; color: number; archivedAt: string | null; balance: number; baseBalance: number };
+export type AccountInput = { name: string; type: AccountType; currency: string; opening: number; creditLimit?: number | null; dueDay?: number | null; minBalance?: number | null; color: number; rate?: string };
 export type Category = { id: string; name: string; kind: 'expense' | 'income'; icon: string; color: number; parentId: string | null; archivedAt: string | null };
 export type CategoryInput = { name: string; kind: 'expense' | 'income'; icon: string; color: number; parentId?: string | null };
 export type TxType = 'expense' | 'income' | 'transfer' | 'debt_in' | 'debt_out';

@@ -40,7 +40,7 @@ erDiagram
 | users | id, display_name, base_currency | | Main currency is fixed after setup |
 | preferences | user_id + key, value | | Composite primary key |
 | exchange_rates | user_id + currency, rate_to_base | | Composite primary key |
-| accounts | id, user_id, name, type, currency, opening_minor | credit_limit_minor, due_day, archived_at | Type list, limit above 0, day 1 to 31; index by owner and order |
+| accounts | id, user_id, name, type, currency, opening_minor | credit_limit_minor, due_day, min_balance_minor, qr_image, archived_at | Type list, limit above 0, day 1 to 31; index by owner and order |
 | categories | id, user_id, name, kind, icon, color | parent_id, archived_at | Unique active name per kind; not its own parent |
 | transactions | id, user_id, type, account_id, amount_minor, base_minor, fx_rate, occurred_at, local_date, tz_offset_min | to_account_id, to_amount_minor, category_id, deleted_at | Amount above 0; transfer fields required only for transfers; partial indexes by date, each account and category |
 | budgets | id, user_id, period, limit_minor, anchor_date, rollover | category_id (empty means all spending) | One active budget per category |
@@ -96,6 +96,8 @@ Read from the schema. *Required* means the database refuses an empty value. PK i
 | opening_minor | INTEGER | Yes |  |
 | credit_limit_minor | INTEGER | No |  |
 | due_day | INTEGER | No |  |
+| min_balance_minor | INTEGER | No | Maintaining balance, above zero (migration 2) |
+| qr_image | TEXT | No | Picture as a data address (migration 2) |
 | color | INTEGER | Yes |  |
 | sort_order | INTEGER | Yes |  |
 | created_at | TEXT | Yes |  |
