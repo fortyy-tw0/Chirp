@@ -29,7 +29,7 @@ Competitor prices and offline claims come from comparison articles found by sear
 
 ## What Tarsi does better today
 
-Widgets, voice and receipt entry, a watch app, cloud backup, shared accounts, statement import, several profiles, investments and bill splitting. It is also a proven app with real users.
+Reminders, widgets, voice and receipt entry, a watch app, cloud backup, shared accounts, statement import, several profiles, investments and bill splitting. It is also a proven app with real users.
 
 ## Suggested order for what comes next
 

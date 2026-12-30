@@ -8,7 +8,10 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 |---|---|
 | Color | Near-white background (~`#F8FAF9`), soft green primary (~`#508A59`), dark ink (~`#111827`), grey secondary text, red expenses (~`#F3424A`), pale green operator keys |
 | Type | A rounded sans-serif, heavy amounts, small spaced capitals for labels |
-| Shape | White cards without borders, large corner radius, pill navigation |
+| Font order | Very large amount, then bold titles, then grey details, then small capital labels |
+| Spacing | Generous: about 16 points at the edges and 12 to 16 between cards, judged by eye |
+| Border radius | Large, about 20 to 28 points on cards, full pills on navigation and chips, judged by eye |
+| Card surface | White, no border, little or no shadow |
 | Cards | Solid colored account cards in two columns |
 | Icons | Rounded tiles with category color |
 | Navigation | Floating pill with a separate round add button |
@@ -49,32 +52,95 @@ Spacing: 4, 8, 12, 16, 20, 28. Radius: 10, 14, 20, 28, pill. Smallest touch targ
 
 ## Components
 
-[`src/ui/kit.tsx`](../src/ui/kit.tsx):
+Defined in [`src/ui/kit.tsx`](../src/ui/kit.tsx) and [`src/ui/shared.tsx`](../src/ui/shared.tsx). All controls dim when pressed or disabled, show a focus ring in the browser, and have a spoken label.
 
-| Component | Variants and behavior |
+### Buttons
+
+| Variant | Fill / text | Use |
+|---|---|---|
+| Primary | primary / onPrimary | The main action, once on a screen |
+| Soft | primarySoft / primary | A second choice |
+| Ghost | none / primary | Cancel or skip |
+| Danger | negativeSoft / negative | Delete, archive, erase |
+| Icon, plain | none / primary | Page headers |
+| Icon, soft | surface circle / primary | Tab headers |
+| Add | accent circle, 62 points | Opens entry; hold for quick entry |
+
+Text buttons are 50 points high with radius 14. States: normal, pressed, busy (spinner, cannot be tapped twice), disabled.
+
+### Inputs
+
+| Variant | Component | Behavior |
+|---|---|---|
+| Text | `Field` | Label above; hint or error below |
+| Multi-line | `Field multiline` | Grows for quick entry |
+| Amount | `AmountField` | Currency in the label, number keyboard, only digits and separators |
+| Calculator | Keypad in [`entry.tsx`](../src/app/entry.tsx) | Sums with a live result; hold delete to clear |
+| Choice list | `Select` | Opens a sheet with icons and a check mark |
+| Date | `DateField` | Calendar in a sheet, with a first and last allowed day; can be optional |
+| One of many | `Chip` | Outlined; filled when chosen |
+| One of two to four | `Segmented` | Sunken track with a raised choice |
+| On or off | `Toggle` | Switch with an explanation |
+
+| Input state | Look |
 |---|---|
-| Button | primary, soft, ghost, danger; busy and disabled |
-| IconButton | plain, soft; always has a spoken label |
-| Card, Section, Row | padded or flush; row with icon, subtitle, value, arrow |
-| Chip, Segmented | one choice from many, one choice from two to four |
-| Field, AmountField | label, hint, error under the field |
-| Select, DateField | open a sheet; calendar with limits |
-| Toggle | label and one-line explanation |
-| Sheet, Confirm | slides up; a confirm names the result |
-| Progress | color, percent and spoken label |
-| Empty, Loading, ErrorState, Async | one wrapper gives every screen all three states |
-| Money | formats by currency, hides on request, spoken in full |
+| Normal | surface fill, 1.5 point line border, radius 14, 50 points high |
+| Focused | primary border |
+| Error | negative border, with the message below read aloud |
+| Disabled | Faded |
 
-[`src/ui/shared.tsx`](../src/ui/shared.tsx) holds TxRow, AccountCard and BudgetLine. Navigation is in [`src/app/(tabs)/_layout.tsx`](../src/app/%28tabs%29/_layout.tsx).
+### Cards
 
-## Charts
+| Variant | Fill | Use |
+|---|---|---|
+| Standard | surface, radius 20, padding 16 | Grouped content |
+| List | surface, no padding | Rows with thin dividers |
+| Answer panel | hero, radius 28 | The one number at the top of a page |
+| Account | one of 8 colors, white text | Name, type, balance; credit cards add a usage bar |
+| Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
+| Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
 
-[`src/ui/charts.tsx`](../src/ui/charts.tsx): Donut, BarChart, FlowBars, LineChart.
+### Navigation
+
+| Component | Definition |
+|---|---|
+| Tab bar | Floating pill, 4 tabs, icon and label. The active tab is filled and tinted |
+| Add button | Apart from the tabs, always at the right thumb |
+| Tab header | Large title, subtitle, soft icon buttons |
+| Page header | Back arrow, title, actions |
+| Form header | Close icon, title, actions |
+| Row link | Icon, title, subtitle, arrow |
+| Month stepper | Previous, name, next; next stops at the current month |
+
+### Dialogs and feedback
+
+| Component | Definition |
+|---|---|
+| Sheet | Slides up, radius 28 at the top, closes by button, backdrop or back |
+| Confirm | Sheet that names the result, with a danger button and Cancel |
+| Message | Short text above the tab bar, with Undo where the action can be reversed |
+| Empty | Icon, one sentence, one action |
+| Loading | Placeholder blocks |
+| Error | Plain message and Try again |
+
+## Chart components
+
+Defined in [`src/ui/charts.tsx`](../src/ui/charts.tsx).
+
+| Component | Shows | Inputs | Interaction | Where |
+|---|---|---|---|---|
+| `Donut` | Share of spending by category, total in the middle | slices, total, currency, size | Tap opens the report from Home; the list beside it holds every value | Home, Reports |
+| `BarChart` | Spending by day or month | bars, currency, label spacing | Tap a bar for its date and amount | Reports |
+| `FlowBars` | Income beside spending, 6 months | months, currency | Tap a month for both amounts | Reports |
+| `LineChart` | A balance over time; a stepped line for forecasts | points, currency, label | Drag to read any day | Account, Reports, Forecast |
+| `Progress` | Amount used of a limit | percent, color, label | None; the sentence below explains it | Budgets, Goals, Debts |
+
+Rules:
 
 - Category colors belong to the category, so filtering never repaints them.
 - Up to seven categories, then "Everything else".
-- One axis for each chart. Bars start at zero. The line chart does not, so it has no fill and prints its low and high.
-- Tapping a bar or point shows its exact value. Every chart sits next to the numbers in text.
+- One axis for each chart. Bars start at zero. The line does not, so it has no fill and prints its low and high.
+- Every chart sits next to its numbers in text and has a spoken summary.
 - Both color sets pass the automated color-vision checks. Four light-theme colors are below 3:1 against white, so they always appear with a label.
 
 ## Motion

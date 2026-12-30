@@ -52,6 +52,202 @@ erDiagram
 
 Deleting a user removes everything they own. Accounts and categories in use cannot be deleted, only archived.
 
+## Every field
+
+Read from the schema. *Required* means the database refuses an empty value. PK is a primary key and FK a foreign key.
+
+### users
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| display_name | TEXT | Yes |  |
+| base_currency | TEXT | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+
+### preferences
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| user_id | TEXT | Yes | PK; FK to users, on delete cascade |
+| key | TEXT | Yes | PK |
+| value | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+
+### exchange_rates
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| user_id | TEXT | Yes | PK; FK to users, on delete cascade |
+| currency | TEXT | Yes | PK |
+| rate_to_base | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+
+### accounts
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| name | TEXT | Yes |  |
+| type | TEXT | Yes |  |
+| currency | TEXT | Yes |  |
+| opening_minor | INTEGER | Yes |  |
+| credit_limit_minor | INTEGER | No |  |
+| due_day | INTEGER | No |  |
+| color | INTEGER | Yes |  |
+| sort_order | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### categories
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| parent_id | TEXT | No | FK to categories, on delete restrict |
+| name | TEXT | Yes |  |
+| kind | TEXT | Yes |  |
+| icon | TEXT | Yes |  |
+| color | INTEGER | Yes |  |
+| sort_order | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### recurring_rules
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| name | TEXT | Yes |  |
+| kind | TEXT | Yes |  |
+| amount_minor | INTEGER | Yes |  |
+| account_id | TEXT | Yes | FK to accounts, on delete restrict |
+| category_id | TEXT | No | FK to categories, on delete restrict |
+| frequency | TEXT | Yes |  |
+| interval | INTEGER | Yes |  |
+| anchor_date | TEXT | Yes |  |
+| active_from | TEXT | Yes |  |
+| end_date | TEXT | No |  |
+| auto_post | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### transactions
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| type | TEXT | Yes |  |
+| account_id | TEXT | Yes | FK to accounts, on delete restrict |
+| to_account_id | TEXT | No | FK to accounts, on delete restrict |
+| category_id | TEXT | No | FK to categories, on delete restrict |
+| amount_minor | INTEGER | Yes |  |
+| to_amount_minor | INTEGER | No |  |
+| base_minor | INTEGER | Yes |  |
+| fx_rate | TEXT | Yes |  |
+| note | TEXT | Yes |  |
+| occurred_at | TEXT | Yes |  |
+| local_date | TEXT | Yes |  |
+| tz_offset_min | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| deleted_at | TEXT | No |  |
+
+### recurring_occurrences
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| rule_id | TEXT | Yes | FK to recurring_rules, on delete cascade |
+| due_date | TEXT | Yes |  |
+| status | TEXT | Yes |  |
+| transaction_id | TEXT | No | FK to transactions, on delete set null |
+| created_at | TEXT | Yes |  |
+
+### budgets
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| category_id | TEXT | No | FK to categories, on delete restrict |
+| period | TEXT | Yes |  |
+| limit_minor | INTEGER | Yes |  |
+| anchor_date | TEXT | Yes |  |
+| rollover | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### budget_periods
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| budget_id | TEXT | Yes | FK to budgets, on delete cascade |
+| start_date | TEXT | Yes |  |
+| end_date | TEXT | Yes |  |
+| limit_minor | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+
+### goals
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| name | TEXT | Yes |  |
+| target_minor | INTEGER | Yes |  |
+| target_date | TEXT | No |  |
+| color | INTEGER | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### goal_entries
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| goal_id | TEXT | Yes | FK to goals, on delete cascade |
+| amount_minor | INTEGER | Yes |  |
+| local_date | TEXT | Yes |  |
+| created_at | TEXT | Yes |  |
+
+### debts
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| user_id | TEXT | Yes | FK to users, on delete cascade |
+| direction | TEXT | Yes |  |
+| person | TEXT | Yes |  |
+| principal_minor | INTEGER | Yes |  |
+| due_date | TEXT | No |  |
+| note | TEXT | Yes |  |
+| created_at | TEXT | Yes |  |
+| updated_at | TEXT | Yes |  |
+| archived_at | TEXT | No |  |
+
+### debt_payments
+
+| Field | Type | Required | Key |
+|---|---|---|---|
+| id | TEXT | Yes | PK |
+| debt_id | TEXT | Yes | FK to debts, on delete cascade |
+| amount_minor | INTEGER | Yes |  |
+| local_date | TEXT | Yes |  |
+| transaction_id | TEXT | No | FK to transactions, on delete set null |
+| created_at | TEXT | Yes |  |
+
 ## Items in the brief that are not separate tables
 
 | Item | Decision |
