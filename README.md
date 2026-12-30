@@ -2,10 +2,6 @@
 
 Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
 
-The mascot can wear hats, glasses and neckwear, and rest in front of six backgrounds.
-
-![The mascot dressed four ways](docs/images/mascot.png)
-
 It is inspired by what [Tarsi](https://www.tarsi.cloud/) does well, studied from public material only. The code and design are original, the mascot artwork was supplied by the project owner, and Chirp is not affiliated with Tarsi.
 
 ## Run it
