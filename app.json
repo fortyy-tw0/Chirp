@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Chirp",
+    "slug": "chirp",
+    "scheme": "chirp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#17666F",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.chirp.budget", "infoPlist": { "NSFaceIDUsageDescription": "Chirp uses Face ID to unlock your budget." } },
+    "android": {
+      "package": "app.chirp.budget",
+      "adaptiveIcon": { "backgroundColor": "#17666F", "foregroundImage": "./assets/android-icon-foreground.png", "monochromeImage": "./assets/android-icon-monochrome.png" }
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      ["expo-router", { "asyncRoutes": false }],
+      "expo-sqlite",
+      "expo-font",
+      "expo-localization",
+      "expo-sharing",
+      ["expo-splash-screen", { "backgroundColor": "#17666F", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
+      ["expo-local-authentication", { "faceIDPermission": "Chirp uses Face ID to unlock your budget." }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

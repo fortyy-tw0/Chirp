@@ -1,0 +1,308 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Switch, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, weekday } from '../core/dates';
+import { formatMoney } from '../core/money';
+import { font, radius, space, type, useTheme } from './theme';
+
+export type IconName = keyof typeof Ionicons.glyphMap;
+type Tone = 'ink' | 'ink2' | 'ink3' | 'primary' | 'positive' | 'negative' | 'warn' | 'onPrimary' | 'onHero' | 'onHero2';
+
+export function T({ v = 'body', tone = 'ink', style, children, center, lines, ...rest }: { v?: keyof typeof type; tone?: Tone; style?: StyleProp<TextStyle>; children: ReactNode; center?: boolean; lines?: number; accessibilityRole?: 'header' | 'text' | 'alert'; accessibilityLabel?: string }) {
+  const t = useTheme();
+  return <Text maxFontSizeMultiplier={1.6} numberOfLines={lines} style={[type[v], { color: t[tone] }, center && { textAlign: 'center' }, style]} {...rest}>{children}</Text>;
+}
+/** Amounts always use tabular figures and shrink rather than truncate. */
+export function Money({ value, code, v = 'body', tone = 'ink', sign, trim, style, hidden }: { value: number; code: string; v?: keyof typeof type; tone?: Tone; sign?: boolean; trim?: boolean; style?: StyleProp<TextStyle>; hidden?: boolean }) {
+  const t = useTheme();
+  const text = hidden ? '••••••' : formatMoney(value, code, { sign, trim });
+  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4} accessibilityLabel={hidden ? 'Hidden amount' : text} style={[type[v], { color: t[tone], fontFamily: v === 'body' || v === 'small' ? font.bold : type[v].fontFamily, fontVariant: ['tabular-nums'] }, style]}>{text}</Text>;
+}
+export function Icon({ name, size = 20, color }: { name: string; size?: number; color?: string }) {
+  const t = useTheme();
+  const safe = (name in Ionicons.glyphMap ? name : 'pricetag') as IconName;
+  return <Ionicons name={safe} size={size} color={color ?? t.ink2} accessible={false} importantForAccessibility="no" />;
+}
+export function Badge({ icon, color, size = 42 }: { icon: string; color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={size * 0.48} color={color} /></View>;
+}
+
+export function Tap({ onPress, onLongPress, label, children, style, disabled, role = 'button', selected, hint, testID }: { onPress?: () => void; onLongPress?: () => void; label?: string; children: ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; role?: 'button' | 'tab' | 'radio' | 'link' | 'checkbox'; selected?: boolean; hint?: string; testID?: string }) {
+  const t = useTheme();
+  const [focus, setFocus] = useState(false);
+  const state = role === 'radio' || role === 'checkbox' ? { checked: !!selected, disabled } : { selected, disabled };
+  return (
+    <Pressable testID={testID} onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
+      onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+      style={({ pressed }) => [style, pressed && { opacity: 0.65 }, disabled && { opacity: 0.45 }, Platform.OS === 'web' && focus && ({ outlineStyle: 'solid', outlineWidth: 2, outlineColor: t.primary, outlineOffset: 2 } as object)]}>
+      {children}
+    </Pressable>
+  );
+}
+
+export function Button({ title, onPress, kind = 'primary', icon, busy, disabled, style, testID }: { title: string; onPress: () => void; kind?: 'primary' | 'soft' | 'danger' | 'ghost'; icon?: IconName; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const t = useTheme();
+  const [bg, fg] = { primary: [t.primary, t.onPrimary], soft: [t.primarySoft, t.primary], danger: [t.negativeSoft, t.negative], ghost: ['transparent', t.primary] }[kind];
+  return (
+    <Tap testID={testID} onPress={onPress} label={title} disabled={disabled || busy} style={[{ minHeight: 50, borderRadius: radius.md, backgroundColor: bg, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' }, style]}>
+      {busy ? <ActivityIndicator color={fg} /> : <>{icon && <Icon name={icon} size={18} color={fg} />}<Text maxFontSizeMultiplier={1.4} style={[type.heading, { color: fg, fontSize: 16 }]}>{title}</Text></>}
+    </Tap>
+  );
+}
+export function IconButton({ icon, label, onPress, color, soft, disabled }: { icon: IconName; label: string; onPress: () => void; color?: string; soft?: boolean; disabled?: boolean }) {
+  const t = useTheme();
+  return <Tap onPress={onPress} label={label} disabled={disabled} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: soft ? t.surface : 'transparent' }}><Icon name={icon} size={21} color={color ?? t.primary} /></Tap>;
+}
+export function Card({ children, style, pad = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: boolean }) {
+  const t = useTheme();
+  return <View style={[{ backgroundColor: t.surface, borderRadius: radius.lg, padding: pad ? space.lg : 0, overflow: 'hidden' }, style]}>{children}</View>;
+}
+export function Section({ title, action, onAction, children }: { title: string; action?: string; onAction?: () => void; children: ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 32 }}>
+        <T v="heading" accessibilityRole="header">{title}</T>
+        {action && onAction && <Tap onPress={onAction} label={`${action}: ${title}`} style={{ paddingVertical: 6, paddingLeft: 12 }}><T v="label" tone="primary">{action}</T></Tap>}
+      </View>
+      {children}
+    </View>
+  );
+}
+export function Row({ left, title, subtitle, right, onPress, first, chevron, label, testID, option, selected }: { option?: boolean; selected?: boolean; left?: ReactNode; title: string; subtitle?: string | null; right?: ReactNode; onPress?: () => void; first?: boolean; chevron?: boolean; label?: string; testID?: string }) {
+  const t = useTheme();
+  const body = (
+    <>
+      {left}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T lines={2} style={{ fontFamily: font.bold }}>{title}</T>
+        {!!subtitle && <T v="small" tone="ink3" lines={2}>{subtitle}</T>}
+      </View>
+      {right}
+      {chevron && <Icon name="chevron-forward" size={18} color={t.ink3} />}
+    </>
+  );
+  const style: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: t.line };
+  return onPress ? <Tap testID={testID} onPress={onPress} label={label ?? (option ? title : undefined)} role={option ? 'radio' : undefined} selected={selected} style={style}>{body}</Tap> : <View style={style}>{body}</View>;
+}
+export function Chip({ title, on, onPress, icon, color }: { title: string; on?: boolean; onPress: () => void; icon?: string; color?: string }) {
+  const t = useTheme();
+  return (
+    <Tap onPress={onPress} label={title} role="radio" selected={!!on} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: on ? t.primary : t.line, backgroundColor: on ? t.primarySoft : t.surface }}>
+      {icon && <Icon name={icon} size={16} color={color ?? t.ink2} />}
+      <T v="label" tone={on ? 'primary' : 'ink'}>{title}</T>
+    </Tap>
+  );
+}
+export function Segmented<V extends string>({ options, value, onChange, label }: { options: { value: V; label: string }[]; value: V; onChange: (v: V) => void; label: string }) {
+  const t = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: t.sunken, borderRadius: radius.md, padding: 4 }}>
+      {options.map((o) => (
+        <Tap key={o.value} role="radio" selected={o.value === value} label={o.label} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: o.value === value ? t.surface : 'transparent' }}>
+          <T v="label" tone={o.value === value ? 'primary' : 'ink2'} lines={1}>{o.label}</T>
+        </Tap>
+      ))}
+    </View>
+  );
+}
+
+export function FieldShell({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <T v="label" tone="ink2">{label}</T>
+      {children}
+      {error ? <T v="small" tone="negative" accessibilityRole="alert">{error}</T> : hint ? <T v="small" tone="ink3">{hint}</T> : null}
+    </View>
+  );
+}
+export function Field({ label, error, hint, style, ...p }: { label: string; error?: string; hint?: string } & TextInputProps) {
+  const t = useTheme();
+  const [focus, setFocus] = useState(false);
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      <TextInput {...p} accessibilityLabel={label} placeholderTextColor={t.ink3} maxFontSizeMultiplier={1.5}
+        onFocus={(e) => { setFocus(true); p.onFocus?.(e); }} onBlur={(e) => { setFocus(false); p.onBlur?.(e); }}
+        style={[type.body, { color: t.ink, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? t.negative : focus ? t.primary : t.line, paddingHorizontal: 14, paddingVertical: 12, minHeight: 50 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style]} />
+    </FieldShell>
+  );
+}
+/** Free decimal text. The form parses it with parseAmount, so nothing passes through a float. */
+export function AmountField({ symbol, value, onChange, ...p }: { label: string; error?: string; hint?: string; symbol: string; value: string; onChange: (v: string) => void; testID?: string }) {
+  return <Field {...p} label={`${p.label} (${symbol.trim()})`} value={value} onChangeText={(v) => onChange(v.replace(/[^\d.,-]/g, ''))} inputMode="decimal" placeholder="0" />;
+}
+export function Toggle({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.55 : 1 }}>
+      <View style={{ flex: 1 }}><T style={{ fontFamily: font.bold }}>{label}</T>{hint && <T v="small" tone="ink3">{hint}</T>}</View>
+      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.primary, false: t.line }} thumbColor="#FFFFFF" {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})} />
+    </View>
+  );
+}
+
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable onPress={onClose} accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }]} />
+        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: Math.max(insets.bottom, space.lg) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.xl, paddingRight: space.sm, paddingTop: space.md }}>
+            <T v="title" accessibilityRole="header">{title}</T><IconButton icon="close" label="Close" onPress={onClose} />
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.md, gap: space.lg }}>{children}</ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+export function Confirm({ open, title, message, action, onConfirm, onClose }: { open: boolean; title: string; message: string; action: string; onConfirm: () => void; onClose: () => void }) {
+  return <Sheet open={open} onClose={onClose} title={title}><T tone="ink2">{message}</T><Button kind="danger" title={action} onPress={() => { onClose(); onConfirm(); }} /><Button kind="ghost" title="Cancel" onPress={onClose} /></Sheet>;
+}
+
+export type Option<V> = { value: V; label: string; detail?: string; icon?: string; color?: string };
+function PickerFace({ text, icon, color, onPress, label, error, testID }: { text: string; icon?: string; color?: string; onPress: () => void; label: string; error?: string; testID?: string }) {
+  const t = useTheme();
+  return (
+    <Tap testID={testID} onPress={onPress} label={`${label}: ${text}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? t.negative : t.line, paddingHorizontal: 14, minHeight: 50 }}>
+      {icon && <Icon name={icon} size={18} color={color} />}
+      <T style={{ flex: 1 }} lines={1}>{text}</T><Icon name="chevron-down" size={16} />
+    </Tap>
+  );
+}
+export function Select<V extends string | null>({ label, value, options, onChange, error, hint, placeholder = 'Choose', testID }: { label: string; value: V; options: Option<V>[]; onChange: (v: V) => void; error?: string; hint?: string; placeholder?: string; testID?: string }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.value === value);
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      <PickerFace testID={testID} label={label} error={error} text={cur?.label ?? placeholder} icon={cur?.icon} color={cur?.color} onPress={() => setOpen(true)} />
+      <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+        <Card pad={false}>
+          {options.map((o, i) => <Row key={String(o.value)} option selected={o.value === value} first={i === 0} title={o.label} subtitle={o.detail} left={o.icon ? <Icon name={o.icon} color={o.color} /> : undefined}
+            right={o.value === value ? <Icon name="checkmark" color={t.primary} /> : undefined} onPress={() => { onChange(o.value); setOpen(false); }} />)}
+        </Card>
+      </Sheet>
+    </FieldShell>
+  );
+}
+
+export function DateField({ label, value, onChange, today, error, hint, min, max, optional, testID }: { label: string; value: Day | null; onChange: (d: Day | null) => void; today: Day; error?: string; hint?: string; min?: Day; max?: Day; optional?: boolean; testID?: string }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(monthStart(value ?? today));
+  const n = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)));
+  const cells = [...Array(weekday(month)).fill(null), ...Array.from({ length: n }, (_, i) => month.slice(0, 8) + String(i + 1).padStart(2, '0'))] as (Day | null)[];
+  while (cells.length % 7) cells.push(null);
+  const pick = (d: Day | null) => { onChange(d); setOpen(false); };
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      <PickerFace testID={testID} label={label} error={error} icon="calendar-outline" text={value && isDay(value) ? relativeDay(value, today) : 'No date'} onPress={() => { setMonth(monthStart(value ?? today)); setOpen(true); }} />
+      <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <IconButton icon="chevron-back" label="Previous month" onPress={() => setMonth(addMonths(month, -1))} />
+          <T v="heading">{monthYear(month)}</T>
+          <IconButton icon="chevron-forward" label="Next month" onPress={() => setMonth(addMonths(month, 1))} />
+        </View>
+        <View>
+          <View style={{ flexDirection: 'row' }}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <T key={i} v="tiny" tone="ink3" center style={{ flex: 1, paddingBottom: 6 }}>{d}</T>)}</View>
+          {Array.from({ length: cells.length / 7 }, (_, w) => (
+            <View key={w} style={{ flexDirection: 'row' }}>
+              {cells.slice(w * 7, w * 7 + 7).map((d, i) => d ? (
+                <Tap key={i} role="radio" selected={d === value} label={relativeDay(d, today)} disabled={(!!min && d < min) || (!!max && d > max)} onPress={() => pick(d)} style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: d === value ? t.primary : d === today ? t.primarySoft : 'transparent' }}>
+                  <T tone={d === value ? 'onPrimary' : d === today ? 'primary' : 'ink'}>{Number(d.slice(8))}</T>
+                </Tap>
+              ) : <View key={i} style={{ flex: 1 }} />)}
+            </View>
+          ))}
+        </View>
+        {(!min || min <= today) && (!max || max >= today) && value !== today && <Button kind="soft" title="Today" onPress={() => pick(today)} />}
+        {optional && value && <Button kind="ghost" title="No date" onPress={() => pick(null)} />}
+      </Sheet>
+    </FieldShell>
+  );
+}
+
+export function Progress({ percent, color, label, height = 8 }: { percent: number; color: string; label: string; height?: number }) {
+  const t = useTheme();
+  const w = useRef(new Animated.Value(0)).current;
+  const to = Math.max(0, Math.min(100, percent));
+  useEffect(() => { Animated.timing(w, { toValue: to, duration: 450, useNativeDriver: false }).start(); }, [to, w]);
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: to }} style={{ height, borderRadius: height, backgroundColor: t.sunken, overflow: 'hidden' }}>
+      <Animated.View style={{ height, borderRadius: height, backgroundColor: color, width: w.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }} />
+    </View>
+  );
+}
+
+export function Empty({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+  const t = useTheme();
+  return (
+    <Card style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xxl }}>
+      <Badge icon={icon} color={t.primary} size={56} />
+      <T v="heading" center>{title}</T><T tone="ink2" center style={{ maxWidth: 300 }}>{body}</T>
+      {action && onAction && <Button title={action} onPress={onAction} style={{ marginTop: space.sm }} />}
+    </Card>
+  );
+}
+export function Loading({ rows = 4 }: { rows?: number }) {
+  const t = useTheme();
+  const o = useRef(new Animated.Value(0.5)).current;
+  useEffect(() => {
+    const a = Animated.loop(Animated.sequence([Animated.timing(o, { toValue: 1, duration: 600, useNativeDriver: false }), Animated.timing(o, { toValue: 0.5, duration: 600, useNativeDriver: false })]));
+    a.start();
+    return () => a.stop();
+  }, [o]);
+  return <Animated.View accessibilityLabel="Loading" style={{ opacity: o, gap: space.md }}>{Array.from({ length: rows }, (_, i) => <View key={i} style={{ height: i === 0 ? 120 : 64, borderRadius: radius.lg, backgroundColor: t.sunken }} />)}</Animated.View>;
+}
+export function ErrorState({ error, retry }: { error: Error; retry: () => void }) {
+  return (
+    <Card style={{ gap: space.md }}>
+      <T v="heading" accessibilityRole="alert">This could not load</T>
+      <T tone="ink2">Your saved data has not been changed. {error.message}</T>
+      <Button kind="soft" title="Try again" onPress={retry} />
+    </Card>
+  );
+}
+/** Chooses between loading, error and content so every screen handles all three the same way. */
+export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; reload: () => void }; children: (d: D) => ReactNode; rows?: number }) {
+  if (q.data !== undefined) return <>{children(q.data)}</>;
+  return q.error ? <ErrorState error={q.error} retry={q.reload} /> : <Loading rows={rows} />;
+}
+
+export function goBack() { if (router.canGoBack()) router.back(); else router.replace('/'); }
+export function Screen({ title, children, back, actions, footer, close, subtitle }: { title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const nested = back || close;
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
+      {nested && (
+        <View style={{ paddingTop: insets.top + 6, paddingHorizontal: space.sm, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+          <IconButton icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
+          <T v="title" accessibilityRole="header" lines={1} style={{ flex: 1, marginLeft: 4 }}>{title ?? ''}</T>
+          {actions}
+        </View>
+      )}
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + 32 : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+        {!nested && title && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}><T v="display" accessibilityRole="header">{title}</T>{subtitle && <T tone="ink2">{subtitle}</T>}</View>
+            <View style={{ flexDirection: 'row', gap: space.sm }}>{actions}</View>
+          </View>
+        )}
+        {children}
+      </ScrollView>
+      {footer && <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), gap: space.sm, width: '100%', maxWidth: 640, alignSelf: 'center' }}>{footer}</View>}
+    </KeyboardAvoidingView>
+  );
+}
+export const dueLabel = (d: Day, today: Day) => {
+  const n = diffDays(today, d);
+  return n < 0 ? `${-n} ${n === -1 ? 'day' : 'days'} overdue` : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `In ${n} days`;
+};

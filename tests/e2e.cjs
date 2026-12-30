@@ -1,0 +1,257 @@
+// Drives the built web app the way a person would. Run `npm run build:web` first.
+const { chromium } = require('playwright');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const root = path.join(__dirname, '..', 'dist');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
+if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('Build first: npm run build:web'); process.exit(1); }
+const server = http.createServer((q, r) => {
+  let f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(root, 'index.html');
+  r.setHeader('content-type', types[path.extname(f)] ?? 'application/octet-stream');
+  fs.createReadStream(f).pipe(r);
+});
+
+const problems = [];
+let failed = 0;
+(async () => {
+  await new Promise((ok) => server.listen(0, ok));
+  const url = `http://localhost:${server.address().port}`;
+  const browser = await chromium.launch();
+  const open = async (opts = {}) => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-PH', timezoneId: 'Asia/Manila', acceptDownloads: true, ...opts });
+    const p = await c.newPage();
+    p.setDefaultTimeout(8000);
+    p.on('pageerror', (e) => problems.push(String(e)));
+    p.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) problems.push(m.text()); });
+    return p;
+  };
+  const test = async (name, fn) => {
+    try { await fn(); console.log(`ok    ${name}`); } catch (e) { failed += 1; console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fail-${failed}.png` }); }
+  };
+  const page = await open();
+  const btn = (n, exact = true) => page.getByRole('button', { name: n, exact }).filter({ visible: true }).last();
+  const chip = (n) => page.getByRole('radio', { name: n, exact: true }).filter({ visible: true }).last();
+  const see = (t, exact = false) => page.getByText(t, { exact }).filter({ visible: true }).last().waitFor();
+  const gone = async (t) => { await page.waitForTimeout(300); assert.equal(await page.getByText(t).filter({ visible: true }).count(), 0, `"${t}" should not be visible`); };
+  const box = (l) => page.getByLabel(l, { exact: true }).filter({ visible: true }).last();
+  const keys = async (s) => { for (const k of s) await page.getByTestId(`key-${k}`).last().click(); };
+  const go = async (to) => { await page.goto(url + to); };
+  const pick = async (id, option) => { await page.getByTestId(id).filter({ visible: true }).last().click(); await page.getByRole('radio', { name: option }).filter({ visible: true }).last().click(); };
+  const balance = async (name) => (await page.getByTestId('account-card').filter({ hasText: name }).last().innerText()).match(/₱[\d,.]+/)[0];
+
+  await test('onboarding checks input, then creates accounts and a budget', async () => {
+    await go('/');
+    await btn('Get started').click();
+    await box('What should we call you?').fill('Sam');
+    await btn('Continue').click();
+    await chip('Bank account').click();
+    await box('Cash balance (₱)').fill('1000');
+    await box('Bank account balance (₱)').fill('20000.50');
+    await btn('Continue').click();
+    await box('Monthly spending limit (₱)').fill('abc');
+    await btn('Finish without a budget').click();
+    await see('Sam');
+  });
+  await test('a new profile shows helpful empty states', async () => {
+    await see('Log your first expense');
+    await go('/budgets'); await see('No budgets yet');
+    await go('/goals'); await see('No goals yet');
+    await go('/reports'); await see('Nothing to report yet');
+    await go('/forecast'); await see('Nothing to forecast yet');
+  });
+  await test('an entry needs an amount', async () => {
+    await go('/entry');
+    await page.getByTestId('save-entry').click();
+    await see(/enter an amount/i);
+  });
+  await test('an expense from the keypad does the sum and moves the balance', async () => {
+    await keys('120+45.5');
+    await see('₱165.50');
+    await chip('Food').click();
+    await box('Note').fill('Lunch');
+    await pick('account', /^Cash/);
+    await page.getByTestId('save-entry').click();
+    await see('₱165.50 spent');
+    await go('/accounts');
+    await see('₱834.50');
+  });
+  await test('editing an entry corrects the balance', async () => {
+    await go('/activity');
+    await page.getByTestId('tx-row').first().click();
+    await see('Edit entry');
+    await page.getByTestId('key-back').last().click();
+    await keys('9');
+    await page.getByTestId('save-entry').click();
+    await see('Saved');
+    await go('/accounts');
+    assert.notEqual(await balance('Cash'), '₱834.50');
+  });
+  await test('deleting asks first, and undo brings the entry back', async () => {
+    const before = await balance('Cash');
+    await go('/activity');
+    await page.getByTestId('tx-row').first().click();
+    await btn('Delete entry').click();
+    await see('Delete this entry?');
+    await btn('Delete entry').click();
+    await see('Entry deleted');
+    await gone('Lunch');
+    await btn('Undo').click();
+    await see('Lunch');
+    await go('/accounts');
+    await see(before);
+  });
+  await test('income and transfers', async () => {
+    await go('/entry?type=income');
+    await keys('30000');
+    await chip('Salary').click();
+    await pick('account', /^Bank account/);
+    await page.getByTestId('save-entry').click(); await see('received');
+    await go('/accounts'); await see('₱50,000.50');
+    await go('/entry?type=transfer');
+    await keys('5000');
+    await pick('account', /^Bank account/);
+    await page.getByTestId('save-entry').click();
+    await see('Choose where it goes');
+    await pick('to-account', /^Cash/);
+    await page.getByTestId('save-entry').click(); await see('moved');
+    await go('/accounts'); await see('₱45,000.50');
+    await go('/reports'); await see('₱30,000'); // the transfer is not income
+  });
+  await test('quick entry reads several lines and saves them together', async () => {
+    await go('/quick');
+    await page.getByRole('textbox').last().fill('coffee 120\nnonsense\ngroceries 1,450 yesterday');
+    await see('nonsense');
+    assert.equal(await page.getByTestId('quick-save').last().getAttribute('aria-disabled'), 'true');
+    await page.getByRole('textbox').last().fill('coffee 120\ngroceries 1,450 yesterday');
+    await btn('Save 2 entries').click(); await see('Saved 2 entries');
+    await go('/activity'); await see(/coffee/i); await see(/groceries/i);
+  });
+  await test('a budget warns when it is over', async () => {
+    await go('/budget-edit');
+    await page.getByTestId('save-budget').click();
+    await see(/enter an amount/i);
+    await page.getByTestId('limit').last().fill('1000');
+    await page.getByTestId('save-budget').click(); await see('Budget created');
+    await go('/budgets'); await see('Over by');
+    await page.getByTestId('budget-card').first().click();
+    await page.getByTestId('limit').last().fill('10000');
+    await page.getByTestId('save-budget').click(); await see('Budget saved');
+    await go('/budgets'); await see('left this month'); await gone('Over by');
+  });
+  await test('planned items can be paid once, undone and skipped', async () => {
+    await go('/planned-edit');
+    await box('Name').fill('Internet');
+    await page.getByTestId('amount').last().fill('1699');
+    await page.getByTestId('save-rule').click(); await see('Planned item added');
+    await go('/planned');
+    await btn('Mark as paid').click();
+    await see('Internet added');
+    await gone('Needs your attention');
+    await btn('Undo').click();
+    await see('Needs your attention');
+    await btn('Skip').click();
+    await gone('Needs your attention');
+    await go('/activity'); await gone('Internet');
+  });
+  await test('goals and debts keep their own totals', async () => {
+    await go('/goals');
+    await btn('Create a goal').click();
+    await box('What are you saving for?').fill('Trip');
+    await box('Target (₱)').fill('10000');
+    await btn('Create goal').click();
+    await btn('Add or take out').click();
+    await box('Amount (₱)').fill('2500');
+    await btn('Add to goal').click();
+    await see('25%');
+    await go('/debts');
+    await btn('Add what I owe').click();
+    await box('Who?').fill('Alex');
+    await box('Full amount (₱)').fill('500');
+    await btn('Add debt').click();
+    await btn('Record a payment').click();
+    await page.getByTestId('debt-amount').last().fill('900');
+    await btn('Record payment').click();
+    await see(/more than/i);
+    await page.getByTestId('debt-amount').last().fill('200');
+    await btn('Record payment').click();
+    await see('₱300');
+  });
+  let backup;
+  await test('data survives a reload, a backup, an erase and a restore', async () => {
+    await go('/accounts');
+    const before = await balance('Bank account');
+    await page.reload(); await see(before);
+    await go('/settings');
+    const down = page.waitForEvent('download');
+    await btn('Save a full backup', false).click();
+    backup = await (await down).path();
+    const csvDown = page.waitForEvent('download');
+    await btn('Export all entries', false).click();
+    const csv = fs.readFileSync(await (await csvDown).path(), 'utf8');
+    assert.match(csv, /Lunch/); assert.match(csv, /30000\.00/);
+    await btn('Erase everything').click();
+    await box('Type ERASE to confirm').fill('erase');
+    await btn('Erase everything').click();
+    await see('Get started');
+    const chooser = page.waitForEvent('filechooser');
+    await btn('Restore a backup').click();
+    await (await chooser).setFiles(backup);
+    await see('Sam');
+    await go('/accounts'); await see(before);
+  });
+  await test('a damaged backup is refused and changes nothing', async () => {
+    const bad = path.join(require('node:os').tmpdir(), `chirp-bad-${process.pid}.json`);
+    fs.writeFileSync(bad, '{"app":"chirp","tables":{}}');
+    await go('/settings');
+    const chooser = page.waitForEvent('filechooser');
+    await btn('Restore from a file', false).click();
+    await (await chooser).setFiles(bad);
+    await see(/backup/i);
+    fs.unlinkSync(bad);
+    await gone('Replace what is here?');
+    await go('/accounts'); await see('Bank account');
+  });
+  await test('entries can be added with no connection', async () => {
+    await go('/'); await see('Sam');
+    await page.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).length > 5);
+    await page.context().setOffline(true);
+    await page.reload(); await see('Sam');
+    await page.getByTestId('add-entry').last().click();
+    await keys('77');
+    await page.getByTestId('save-entry').click();
+    await see('₱77 spent');
+    await page.context().setOffline(false);
+    await go('/activity'); await see('−₱77');
+  });
+  await test('the tab bar, theme and hidden amounts work', async () => {
+    await page.context().setOffline(false);
+    await go('/'); await see('Sam');
+    for (const [tab, text] of [['Accounts', 'Net worth'], ['Plan', 'Look ahead'], ['Activity', 'Search'], ['Home', 'Sam']]) { await page.getByRole('tab', { name: tab }).last().click(); await see(text); }
+    await btn('Hide amounts').click(); await see('••••'); await btn('Show amounts').click();
+    await go('/settings');
+    await page.getByText('Dark', { exact: true }).last().click();
+    const light = () => page.waitForFunction(() => { const e = [...document.querySelectorAll('[role=heading]')].find((x) => x.textContent === 'Look and feel'); return e && /rgb\(2\d\d/.test(getComputedStyle(e).color); });
+    await light();
+    await page.reload();
+    await light(); // light text means the dark theme was remembered
+  });
+  const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit'];
+  for (const [w, h] of [[320, 568], [390, 844], [820, 1180], [1280, 800]]) {
+    await test(`no screen overflows sideways at ${w} by ${h}`, async () => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const p of paths) {
+        await go(p); await page.waitForTimeout(700);
+        const wide = await page.evaluate(() => [...document.querySelectorAll('[role=button],[role=radio],[role=tab],input')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1) return false; for (let n = e.parentElement; n; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth) return false; return true; }).map((e) => e.getAttribute('aria-label') || e.textContent));
+        assert.deepEqual(wide, [], p);
+      }
+    });
+  }
+  await test('no errors were logged by the app', async () => assert.deepEqual(problems, []));
+  await browser.close(); server.close();
+  console.log(failed ? `\n${failed} failed` : '\nAll passed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

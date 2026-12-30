@@ -1,0 +1,36 @@
+# Chirp
+
+A budget tracker that answers one question: how much can I spend today?
+
+![Home, new entry, budgets and reports](docs/images/screens.png)
+
+Chirp keeps accounts, entries, budgets, bills, goals and debts on your device. There is no sign-up and it works offline. It runs on iPhone, Android and the web from one codebase.
+
+It is inspired by what [Tarsi](https://www.tarsi.cloud/) does well, studied from public material only. The code, bird and design are original, and Chirp is not affiliated with Tarsi.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm start
+```
+
+Then press `w` for the browser, or scan the code with a phone. Choose **Explore with sample data** to look around.
+
+## Status
+
+The browser version is tested from end to end. The iPhone and Android versions build their code bundles but have **not been run on a phone yet**. See [what is and is not tested](docs/07-testing.md).
+
+## Documents
+
+1. [How Tarsi works, screen by screen](docs/01-tarsi-study.md)
+2. [Feature specification](docs/02-feature-spec.md)
+3. [Design system](docs/03-design-system.md)
+4. [Data architecture](docs/04-data-architecture.md)
+5. [Business logic](docs/05-business-logic.md)
+6. [Technical architecture](docs/06-architecture.md)
+7. [Testing](docs/07-testing.md)
+8. [Competitive analysis](docs/08-competitive-analysis.md)

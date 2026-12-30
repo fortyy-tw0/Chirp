@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { type LayoutChangeEvent, Pressable, View } from 'react-native';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import { type Day, monthName, shortDate } from '../core/dates';
+import { formatCompact } from '../core/money';
+import { Money, T } from './kit';
+import { space, useTheme } from './theme';
+
+/** Charts receive integers and only turn them into pixels here. */
+function useWidth(): [number, (e: LayoutChangeEvent) => void] {
+  const [w, set] = useState(0);
+  return [w, (e) => set(Math.round(e.nativeEvent.layout.width))];
+}
+const topRounded = (x: number, y: number, w: number, h: number) => {
+  const r = Math.min(4, w / 2, h);
+  return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
+};
+
+export type DonutSlice = { key: string; label: string; value: number; share: number; color: string };
+export function Donut({ slices, size = 132, code, total }: { slices: DonutSlice[]; size?: number; code: string; total: number }) {
+  const t = useTheme();
+  const stroke = 16;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const sum = slices.reduce((a, s) => a + s.value, 0) || 1;
+  let at = 0;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={`Spending by category. ${slices.map((s) => `${s.label} ${s.share}%`).join(', ')}`} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.sunken} strokeWidth={stroke} fill="none" />
+        <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
+          {slices.map((s) => {
+            const len = (s.value / sum) * c;
+            const gap = slices.length > 1 ? 2 : 0;
+            const el = <Circle key={s.key} cx={size / 2} cy={size / 2} r={r} stroke={s.color} strokeWidth={stroke} fill="none" strokeDasharray={`${Math.max(1, len - gap)} ${c}`} strokeDashoffset={-at} />;
+            at += len;
+            return el;
+          })}
+        </G>
+      </Svg>
+      <T v="tiny" tone="ink3">Spent</T>
+      <Money value={total} code={code} trim v="heading" style={{ maxWidth: size - stroke * 2 - 12 }} />
+    </View>
+  );
+}
+
+export type Bar = { key: string; label: string; full: string; value: number };
+/** One series, so it needs no legend. Tap or hover a bar to read it. */
+export function BarChart({ bars, code, height = 120, highlight, every = 1 }: { bars: Bar[]; code: string; height?: number; highlight?: string; every?: number }) {
+  const t = useTheme();
+  const [w, onLayout] = useWidth();
+  const [sel, setSel] = useState<string | null>(null);
+  const max = Math.max(...bars.map((b) => b.value), 1);
+  const slot = w / Math.max(1, bars.length);
+  const bw = Math.max(3, Math.min(26, slot - Math.max(2, slot * 0.35)));
+  const cur = bars.find((b) => b.key === (sel ?? highlight));
+  return (
+    <View onLayout={onLayout} style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 20 }}>
+        <T v="small" tone="ink2">{cur?.full ?? 'Tap a bar for details'}</T>{cur && <Money value={cur.value} code={code} v="small" />}
+      </View>
+      {w > 0 && (
+        <View style={{ height, flexDirection: 'row' }}>
+          <Svg width={w} height={height} style={{ position: 'absolute' }}>
+            <Line x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} stroke={t.line} />
+            {bars.map((b, i) => {
+              const h = b.value > 0 ? Math.max(2, (b.value / max) * (height - 6)) : 0;
+              return h ? <Path key={b.key} d={topRounded(i * slot + (slot - bw) / 2, height - h, bw, h)} fill={b.key === cur?.key ? t.primary : t.scheme === 'dark' ? '#3B6E73' : '#9CC7CA'} /> : null;
+            })}
+          </Svg>
+          {bars.map((b) => <Pressable key={b.key} onPress={() => setSel(b.key)} onHoverIn={() => setSel(b.key)} accessibilityRole="button" accessibilityLabel={`${b.full}, ${formatCompact(b.value, code)}`} style={{ flex: 1 }} />)}
+        </View>
+      )}
+      <View style={{ flexDirection: 'row' }}>{bars.map((b, i) => <View key={b.key} style={{ flex: 1, alignItems: 'center' }}>{i % every === 0 && <View style={{ width: 44, alignItems: 'center' }}><T v="tiny" tone="ink3" lines={1}>{b.label}</T></View>}</View>)}</View>
+    </View>
+  );
+}
+
+export function FlowBars({ months, code }: { months: { month: Day; income: number; expense: number; net: number }[]; code: string }) {
+  const t = useTheme();
+  const [w, onLayout] = useWidth();
+  const [sel, setSel] = useState(months.length - 1);
+  const height = 140;
+  const max = Math.max(...months.flatMap((m) => [m.income, m.expense]), 1);
+  const slot = w / months.length;
+  const bw = Math.min(16, slot / 2 - 4);
+  const cur = months[Math.min(sel, months.length - 1)];
+  const inColor = t.series[0], outColor = t.series[1];
+  return (
+    <View onLayout={onLayout} style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
+        {([['Income', inColor, cur.income], ['Spending', outColor, cur.expense]] as const).map(([l, c, v]) => (
+          <View key={l} style={{ gap: 2 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: c }} /><T v="small" tone="ink2">{l}, {monthName(cur.month, true)}</T></View><Money value={v} code={code} trim /></View>
+        ))}
+      </View>
+      {w > 0 && (
+        <View style={{ height, flexDirection: 'row' }}>
+          <Svg width={w} height={height} style={{ position: 'absolute' }}>
+            {months.map((m, i) => {
+              const x = i * slot + slot / 2;
+              const h = (v: number) => (v > 0 ? Math.max(2, (v / max) * (height - 6)) : 0);
+              return <G key={m.month} opacity={i === sel ? 1 : 0.5}>{m.income > 0 && <Path d={topRounded(x - bw - 1, height - h(m.income), bw, h(m.income))} fill={inColor} />}{m.expense > 0 && <Path d={topRounded(x + 1, height - h(m.expense), bw, h(m.expense))} fill={outColor} />}</G>;
+            })}
+            <Line x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} stroke={t.line} />
+          </Svg>
+          {months.map((m, i) => <Pressable key={m.month} onPress={() => setSel(i)} onHoverIn={() => setSel(i)} accessibilityRole="button" accessibilityLabel={`${monthName(m.month)}: income ${formatCompact(m.income, code)}, spending ${formatCompact(m.expense, code)}`} style={{ flex: 1 }} />)}
+        </View>
+      )}
+      <View style={{ flexDirection: 'row' }}>{months.map((m, i) => <View key={m.month} style={{ flex: 1, alignItems: 'center' }}><T v="tiny" tone={i === sel ? 'ink' : 'ink3'}>{monthName(m.month, true)}</T></View>)}</View>
+    </View>
+  );
+}
+
+/** Line with a zero baseline when the balance dips below it. Drag or tap to read a day. */
+export function LineChart({ points, code, label, height = 150, step }: { points: { date: Day; value: number }[]; code: string; label: string; height?: number; step?: boolean }) {
+  const t = useTheme();
+  const [w, onLayout] = useWidth();
+  const [sel, setSel] = useState<number | null>(null);
+  if (points.length < 2) return <T tone="ink2">Not enough history yet.</T>;
+  const vals = points.map((p) => p.value);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo < 0 && hi < 0) hi = 0;
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const x = (i: number) => 6 + (i / (points.length - 1)) * (w - 12);
+  const y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * (height - 16);
+  const line = points.map((p, i) => (i === 0 ? `M${x(0)} ${y(p.value)}` : step ? `H${x(i)}V${y(p.value)}` : `L${x(i)} ${y(p.value)}`)).join('');
+  const i = sel ?? points.length - 1;
+  const cur = points[Math.min(i, points.length - 1)];
+  const move = (px: number) => setSel(Math.max(0, Math.min(points.length - 1, Math.round(((px - 6) / (w - 12)) * (points.length - 1)))));
+  return (
+    <View onLayout={onLayout} style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="small" tone="ink2">{shortDate(cur.date)}, {cur.date.slice(0, 4)}</T><Money value={cur.value} code={code} v="small" /></View>
+      {w > 0 && (
+        <View accessible accessibilityRole="image" accessibilityLabel={`${label}. From ${formatCompact(vals[0], code)} to ${formatCompact(vals[vals.length - 1], code)}. Lowest ${formatCompact(Math.min(...vals), code)}.`}
+          onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={(e) => move(e.nativeEvent.locationX)} onResponderMove={(e) => move(e.nativeEvent.locationX)}>
+          <View pointerEvents="none">
+            <Svg width={w} height={height}>
+              {lo < 0 && <Line x1={0} x2={w} y1={y(0)} y2={y(0)} stroke={t.negative} strokeDasharray="4 4" />}
+              <Path d={line} stroke={t.primary} strokeWidth={2} fill="none" strokeLinejoin="round" />
+              <Rect x={x(i) - 0.5} y={0} width={1} height={height} fill={t.line} />
+              <Circle cx={x(i)} cy={y(cur.value)} r={5} fill={t.primary} stroke={t.surface} strokeWidth={2} />
+            </Svg>
+          </View>
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="tiny" tone="ink3">{shortDate(points[0].date)}</T><T v="tiny" tone="ink3">Low {formatCompact(Math.min(...vals), code)}, high {formatCompact(Math.max(...vals), code)}</T><T v="tiny" tone="ink3">{shortDate(points[points.length - 1].date)}</T></View>
+    </View>
+  );
+}
