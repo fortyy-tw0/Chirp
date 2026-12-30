@@ -1,19 +1,19 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { clockAt, time12 } from '../core/dates';
-import { formatMoney } from '../core/money';
+import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
 import { Badge, Icon, Money, type Option, Progress, Row, T, Tap } from './kit';
-import { radius, type Theme, useTheme } from './theme';
+import { font, radius, type Theme, useTheme } from './theme';
 
-export const ACCOUNT_TYPES: Record<AccountType, { label: string; group: string; icon: string }> = {
-  cash: { label: 'Cash', group: 'Cash', icon: 'cash' },
-  ewallet: { label: 'E-wallet', group: 'E-wallets', icon: 'phone-portrait' },
-  bank: { label: 'Bank account', group: 'Bank accounts', icon: 'business' },
-  savings: { label: 'Savings', group: 'Savings', icon: 'leaf' },
-  credit: { label: 'Credit card', group: 'Credit cards', icon: 'card' },
-  loan: { label: 'Loan', group: 'Loans', icon: 'document-text' },
-  investment: { label: 'Investment', group: 'Investments', icon: 'trending-up' },
+export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string }> = {
+  cash: { label: 'Cash', icon: 'cash' },
+  ewallet: { label: 'E-wallet', icon: 'phone-portrait' },
+  bank: { label: 'Bank account', icon: 'business' },
+  savings: { label: 'Savings', icon: 'leaf' },
+  credit: { label: 'Credit card', icon: 'card' },
+  loan: { label: 'Loan', icon: 'document-text' },
+  investment: { label: 'Investment', icon: 'trending-up' },
 };
 export const slot = (t: Theme, i: number | null | undefined) => (i == null || i < 0 ? t.other : t.series[i % 8]);
 export const accountOptions = (list: Account[], t: Theme): Option<string>[] => list.map((a) => ({ value: a.id, label: a.name, detail: `${ACCOUNT_TYPES[a.type].label}, ${a.currency}`, icon: ACCOUNT_TYPES[a.type].icon, color: slot(t, a.color) }));
@@ -43,24 +43,30 @@ export function TxRow({ x, first, accountId, hidden }: { x: Tx; first?: boolean;
     left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
 }
 
-export function AccountCard({ a, onPress, hidden }: { a: Account; onPress: () => void; hidden?: boolean }) {
+/** A solid colored card. The grid sets its size and draws the options button on top. */
+export function AccountCard({ a, list, onPress, onHold, onLetGo, hidden }: { a: Account; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
   const t = useTheme();
   const meta = ACCOUNT_TYPES[a.type];
-  const owes = a.type === 'credit' || a.type === 'loan';
-  const used = owes ? Math.max(0, -a.balance) : 0;
-  const pct = a.creditLimit ? Number((BigInt(used) * 100n) / BigInt(a.creditLimit)) : 0;
+  const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;
+  const used = Math.max(0, -a.balance);
+  const pct = a.creditLimit ? percentOf(used, a.creditLimit) : 0;
   const white = { color: '#FFFFFF' };
+  const face = <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={20} color="#FFFFFF" /></View>;
+  const kind = <T v="tiny" lines={1} style={white}>{meta.label} • {a.currency}</T>;
+  const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={white} hidden={hidden} />;
   return (
-    <Tap testID="account-card" onPress={onPress} label={`${a.name}, ${meta.label}`} style={{ flexBasis: '47%', flexGrow: 1, minHeight: 116, borderRadius: radius.lg, backgroundColor: t.cards[a.color % 8], padding: 14, justifyContent: 'space-between', gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <Icon name={meta.icon} size={20} color="#FFFFFF" />
-        <View style={{ flex: 1 }}><T v="label" lines={1} style={white}>{a.name}</T><T v="tiny" lines={1} style={white}>{meta.label}{a.dueDay ? `, due day ${a.dueDay}` : ''}</T></View>
-      </View>
-      <View style={{ gap: 4 }}>
-        {!!a.creditLimit && <><View accessibilityLabel={`${pct}% of limit used`} style={{ height: 6, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.3)' }}><View style={{ height: 6, borderRadius: 6, width: `${Math.min(100, pct)}%`, backgroundColor: '#FFFFFF' }} /></View></>}
-        <T v="tiny" style={white}>{owes && a.balance <= 0 ? (a.creditLimit ? `Owed, ${pct}% used` : 'Owed') : 'Balance'}</T>
-        <Money value={owes && a.balance <= 0 ? used : a.balance} code={a.currency} v="heading" style={white} hidden={hidden} />
-      </View>
+    <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
+      style={[{ flex: 1, borderRadius: radius.xl, backgroundColor: t.cards[a.color % 8], padding: 14, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46, borderRadius: radius.lg } : { justifyContent: 'space-between' }]}>
+      {list ? <>{face}<View style={{ flex: 1 }}><T v="heading" lines={1} style={white}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount('heading')}{owes && <T v="tiny" style={white}>Owed</T>}</View></> : (
+        <>
+          <View style={{ gap: 6 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 26, minHeight: 40 }}>{face}<T lines={2} style={[white, { flex: 1, fontFamily: font.bold, lineHeight: 19 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 2 }}>
+            <T v="tiny" lines={1} style={white}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
+            {amount('title')}
+            {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(255,255,255,0.3)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: '#FFFFFF' }} /></View>}
+          </View>
+        </>
+      )}
     </Tap>
   );
 }

@@ -5,7 +5,7 @@ import { byCategory, change, comparableRanges, inRange, streak, totals } from '.
 import { addDays, addMonths, longDate, monthEnd, monthName, monthStart, shortDate, weekStart } from '../../core/dates';
 import { formatMoney } from '../../core/money';
 import { useApp, useQuery, useSubmit } from '../../state/app';
-import { Bird } from '../../ui/Bird';
+import { Bird, type Pose } from '../../ui/Bird';
 import { Donut } from '../../ui/charts';
 import { Async, Badge, Button, Card, dueLabel, Empty, Icon, IconButton, type IconName, Money, Row, Screen, Section, Segmented, T, Tap } from '../../ui/kit';
 import { BudgetLine, slot, TxRow } from '../../ui/shared';
@@ -51,17 +51,17 @@ export default function Home() {
         const late = d.due.filter((x) => x.date <= today);
         const cmp = comparableRanges(today);
         const diff = change(month.expense, totals(inRange(d.rows, ...cmp.previous)).expense);
-        const say: { text: string; go: string } = !d.accounts.length ? { text: 'Start by adding the account you use most.', go: '/account-edit' }
-          : over.length ? { text: `${over[0].name} is ${hidden ? '' : formatMoney(-over[0].status.remaining, base, { trim: true }) + ' '}over budget.${over.length > 1 ? ` ${over.length - 1} more ${over.length === 2 ? 'budget is' : 'budgets are'} over too.` : ''}`, go: '/budgets' }
-            : late.length ? { text: `${late.length === 1 ? `${late[0].rule.name} is` : `${late.length} planned items are`} waiting for you.`, go: '/planned' }
-              : near.length ? { text: `${near[0].name} has used ${near[0].status.percent}% of its budget.`, go: '/budgets' }
-                : diff !== null && diff <= -5 ? { text: `You have spent ${-diff}% less than by this day last month.`, go: '/reports' }
-                  : diff !== null && diff >= 10 ? { text: `Spending is ${diff}% higher than by this day last month.`, go: '/reports' }
-                    : d.recent.length ? { text: 'Everything is on track.', go: '/reports' } : { text: 'Log your first expense with the yellow button.', go: '/entry' };
+        const say: { text: string; go: string; pose: Pose } = !d.accounts.length ? { text: 'Start by adding the account you use most.', go: '/account-edit', pose: 'wave' }
+          : over.length ? { text: `${over[0].name} is ${hidden ? '' : formatMoney(-over[0].status.remaining, base, { trim: true }) + ' '}over budget.${over.length > 1 ? ` ${over.length - 1} more ${over.length === 2 ? 'budget is' : 'budgets are'} over too.` : ''}`, go: '/budgets', pose: 'think' }
+            : late.length ? { text: `${late.length === 1 ? `${late[0].rule.name} is` : `${late.length} planned items are`} waiting for you.`, go: '/planned', pose: 'think' }
+              : near.length ? { text: `${near[0].name} has used ${near[0].status.percent}% of its budget.`, go: '/budgets', pose: 'think' }
+                : diff !== null && diff <= -5 ? { text: `You have spent ${-diff}% less than by this day last month.`, go: '/reports', pose: 'cheer' }
+                  : diff !== null && diff >= 10 ? { text: `Spending is ${diff}% higher than by this day last month.`, go: '/reports', pose: 'think' }
+                    : d.recent.length ? { text: 'Everything is on track.', go: '/reports', pose: 'smile' } : { text: 'Log your first expense with the yellow button.', go: '/entry', pose: 'wave' };
         const main = d.budgets.find((b) => !b.categoryId);
         return (
           <>
-            <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20, gap: 14 }}>
+            <View style={{ backgroundColor: t.hero, borderRadius: radius.xl, padding: 20, gap: 14, overflow: 'hidden' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ flex: 1 }}><T v="small" tone="onHero2">{longDate(today)}</T><T v="title" tone="onHero" accessibilityRole="header">{hello}, {d.user.displayName}</T></View>
                 <IconButton icon={hidden ? 'eye-off-outline' : 'eye-outline'} color="#FFFFFF" label={hidden ? 'Show amounts' : 'Hide amounts'} onPress={() => void setPref('hide', hidden ? '0' : '1')} />
@@ -72,9 +72,10 @@ export default function Home() {
               ) : (
                 <View><T v="small" tone="onHero2">Spent in {monthName(today)}</T><Money value={month.expense} code={base} v="hero" tone="onHero" trim hidden={hidden} /></View>
               )}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Bird size={62} mood={over.length ? 'alert' : 'happy'} />
-                <Tap onPress={() => router.push(say.go as '/')} label={say.text} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: radius.md, padding: 12 }}><T v="small" tone="onHero">{say.text}</T></Tap>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: -20 }}>
+                <Bird size={132} pose={say.pose} />
+                <View style={{ width: 0, height: 0, borderTopWidth: 8, borderBottomWidth: 8, borderRightWidth: 10, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderRightColor: t.surface }} />
+                <Tap onPress={() => router.push(say.go as '/')} label={say.text} style={{ flex: 1, marginLeft: -4, marginBottom: 20, backgroundColor: t.surface, borderRadius: radius.lg, padding: 14, gap: 2 }}><T v="label" tone="primary">Chirp</T><T v="small" tone="ink2">{say.text}</T></Tap>
               </View>
             </View>
 

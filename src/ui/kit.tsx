@@ -31,12 +31,12 @@ export function Badge({ icon, color, size = 42 }: { icon: string; color: string;
   return <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={size * 0.48} color={color} /></View>;
 }
 
-export function Tap({ onPress, onLongPress, label, children, style, disabled, role = 'button', selected, hint, testID }: { onPress?: () => void; onLongPress?: () => void; label?: string; children: ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; role?: 'button' | 'tab' | 'radio' | 'link' | 'checkbox'; selected?: boolean; hint?: string; testID?: string }) {
+export function Tap({ onPress, onLongPress, onPressOut, label, children, style, disabled, role = 'button', selected, hint, testID }: { onPress?: () => void; onLongPress?: () => void; onPressOut?: () => void; label?: string; children: ReactNode; style?: StyleProp<ViewStyle>; disabled?: boolean; role?: 'button' | 'tab' | 'radio' | 'link' | 'checkbox'; selected?: boolean; hint?: string; testID?: string }) {
   const t = useTheme();
   const [focus, setFocus] = useState(false);
   const state = role === 'radio' || role === 'checkbox' ? { checked: !!selected, disabled } : { selected, disabled };
   return (
-    <Pressable testID={testID} onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
+    <Pressable testID={testID} onPress={onPress} onLongPress={onLongPress} onPressOut={onPressOut} disabled={disabled} accessibilityRole={role} accessibilityLabel={label} accessibilityHint={hint} accessibilityState={state}
       onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
       style={({ pressed }) => [style, pressed && { opacity: 0.65 }, disabled && { opacity: 0.45 }, Platform.OS === 'web' && focus && ({ outlineStyle: 'solid', outlineWidth: 2, outlineColor: t.primary, outlineOffset: 2 } as object)]}>
       {children}
@@ -276,7 +276,7 @@ export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; 
 }
 
 export function goBack() { if (router.canGoBack()) router.back(); else router.replace('/'); }
-export function Screen({ title, children, back, actions, footer, close, subtitle }: { title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
+export function Screen({ title, children, back, actions, footer, close, subtitle, scroll = true }: { scroll?: boolean; title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const nested = back || close;
@@ -289,7 +289,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
           {actions}
         </View>
       )}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + 32 : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + 32 : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         {!nested && title && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}><T v="display" accessibilityRole="header">{title}</T>{subtitle && <T tone="ink2">{subtitle}</T>}</View>

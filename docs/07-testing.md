@@ -29,7 +29,7 @@ npm run test:e2e
 | Categories | `repo.test.ts` | Unique names, subcategories, learning from notes |
 | Persistence | `repo.test.ts`, `e2e.cjs` | Reopen the file, reload the page, identical restore, refused bad backup |
 | Offline | `e2e.cjs` | Reload and add an entry with no connection |
-| Navigation and forms | `e2e.cjs` | Tabs, sheets, field errors, empty states |
+| Navigation and forms | `e2e.cjs` | Dragging accounts, tabs, sheets, field errors, empty states |
 | Layouts | `e2e.cjs` | 17 screens at 320, 390, 820 and 1280 pixels wide |
 | Time zones | `test:tz` | New York, Manila and Kiritimati |
 
@@ -42,8 +42,8 @@ npm run test:e2e
 
 ## Results on 30 December 2026
 
-- 68 unit and database tests passed, in the default time zone and in each of the three others.
-- All 20 browser tests passed.
+- 69 unit and database tests passed, in the default time zone and in each of the three others.
+- All 21 browser tests passed.
 - The iPhone and Android code bundles built.
 - `npm audit` reports 7 advisories (2 high). The one traced comes through Expo's own tooling, and the offered fix is a downgrade to Expo 52, so it was not applied.
 

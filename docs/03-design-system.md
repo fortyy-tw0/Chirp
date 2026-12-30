@@ -23,7 +23,7 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 
 Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation with a separate add button, calculator keypad, chips, one mascot with one message.
 
-Changed: teal and marigold instead of green, an original bird, a dark "answer" panel at the top of each key screen, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
+Changed: teal and marigold instead of green, the project's own mascot, a dark "answer" panel at the top of each key screen, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
 
 ## Tokens
 
@@ -96,9 +96,25 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Standard | surface, radius 20, padding 16 | Grouped content |
 | List | surface, no padding | Rows with thin dividers |
 | Answer panel | hero, radius 28 | The one number at the top of a page |
-| Account | one of 8 colors, white text | Name, type, balance; credit cards add a usage bar |
+| Account | one of 8 colors, white text, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
+
+### Account grid
+
+All accounts sit in one grid with no groups, in the person's own order. [`AccountGrid`](../src/ui/AccountGrid.tsx) shows two columns on phones, three on wide screens, or one as a list. Press and hold a card, then drag it. The options button has Move earlier and Move later for anyone who cannot drag.
+
+### Mascot
+
+[`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
+
+| Pose | Used for |
+|---|---|
+| `logo` (official) | App icon, splash, welcome and lock screens |
+| `wave` | A new person on Home |
+| `think` | Over budget, something due, or a problem |
+| `smile` | Everything on track, and Accounts |
+| `cheer` | Spending less than last month |
 
 ### Navigation
 

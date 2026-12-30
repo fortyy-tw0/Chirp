@@ -121,6 +121,29 @@ let failed = 0;
     await go('/accounts'); await see('₱45,000.50');
     await go('/reports'); await see('₱30,000'); // the transfer is not income
   });
+  await test('accounts sit in one grid that can be dragged, listed and reordered from the menu', async () => {
+    await go('/accounts'); await see('Net worth');
+    const names = async () => { await page.waitForTimeout(700); const c = await page.getByTestId('account-card').filter({ visible: true }).all(); const l = await Promise.all(c.map(async (x) => ({ b: await x.boundingBox(), n: (await x.getAttribute('aria-label')).split(',')[0] }))); return l.sort((a, b) => a.b.y - b.b.y || a.b.x - b.b.x).map((x) => x.n); };
+    assert.deepEqual(await names(), ['Cash', 'Bank account']);
+    await gone('Bank accounts');
+    const a = await page.getByTestId('account-card').first().boundingBox();
+    await page.mouse.move(a.x + 60, a.y + 90); await page.mouse.down(); await page.waitForTimeout(700);
+    await page.mouse.move(a.x + 120, a.y + 95, { steps: 4 }); await page.mouse.move(a.x + 260, a.y + 95, { steps: 8 }); await page.mouse.up();
+    assert.deepEqual(await names(), ['Bank account', 'Cash']);
+    assert.match(page.url(), /accounts$/); // letting go must not open the card
+    await page.reload(); await see('Net worth');
+    assert.deepEqual(await names(), ['Bank account', 'Cash']);
+    await btn('Options for Cash').click(); await btn('Move earlier', false).click();
+    assert.deepEqual(await names(), ['Cash', 'Bank account']);
+    await page.getByRole('radio', { name: 'List view' }).click();
+    await page.waitForTimeout(700);
+    assert.ok((await page.getByTestId('account-card').first().boundingBox()).width > 300);
+    await page.getByRole('radio', { name: 'Grid view' }).click();
+    await btn('Options for Cash').click(); await btn('Archive', false).click();
+    await see('balance to zero');
+    await page.getByTestId('account-card').first().click({ position: { x: 40, y: 100 } });
+    await see('Last 12 weeks');
+  });
   await test('quick entry reads several lines and saves them together', async () => {
     await go('/quick');
     await page.getByRole('textbox').last().fill('coffee 120\nnonsense\ngroceries 1,450 yesterday');
@@ -240,16 +263,19 @@ let failed = 0;
     await light(); // light text means the dark theme was remembered
   });
   const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit'];
-  for (const [w, h] of [[320, 568], [390, 844], [820, 1180], [1280, 800]]) {
-    await test(`no screen overflows sideways at ${w} by ${h}`, async () => {
-      await page.setViewportSize({ width: w, height: h });
-      for (const p of paths) {
-        await go(p); await page.waitForTimeout(700);
-        const wide = await page.evaluate(() => [...document.querySelectorAll('[role=button],[role=radio],[role=tab],input')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1) return false; for (let n = e.parentElement; n; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth) return false; return true; }).map((e) => e.getAttribute('aria-label') || e.textContent));
-        assert.deepEqual(wide, [], p);
-      }
-    });
-  }
+  // Each size gets its own browser profile, so they can run side by side.
+  await Promise.all([[320, 568], [390, 844], [820, 1180], [1280, 800]].map(([w, h]) => test(`no screen overflows sideways at ${w} by ${h}`, async () => {
+    const p = await open({ viewport: { width: w, height: h } });
+    await p.goto(url);
+    await p.getByText('Explore with sample data').click();
+    await p.getByText('Coming up').waitFor();
+    for (const to of paths) {
+      await p.goto(url + to); await p.waitForTimeout(900);
+      const wide = await p.evaluate(() => [...document.querySelectorAll('[role=button],[role=radio],[role=tab],input')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= innerWidth + 1) return false; for (let n = e.parentElement; n; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth) return false; return true; }).map((e) => e.getAttribute('aria-label') || e.textContent));
+      assert.deepEqual(wide, [], to);
+    }
+    await p.context().close();
+  })));
   await test('no errors were logged by the app', async () => assert.deepEqual(problems, []));
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} failed` : '\nAll passed');

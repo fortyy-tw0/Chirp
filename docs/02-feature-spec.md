@@ -7,7 +7,7 @@ Priorities: **P0** the app is not useful without it, **P1** needed to compete, *
 ### Accounts (wallets)
 - **What it does:** Holds cash, e-wallet, bank, savings, credit card, loan and investment accounts.
 - **Why it exists:** Totals only help if they match real life.
-- **How people use it:** Accounts tab, **+**; tap a card for detail; reorder, edit or archive.
+- **How people use it:** Accounts tab, **+**; tap a card for detail; hold and drag to rearrange; switch between grid and list; use the card's options to add an entry, edit or archive.
 - **Required inputs:** Name, type, currency, balance now. Optional credit limit, due day, color. A rate if the currency is not the main one.
 - **Expected outputs:** Balance, available credit, net worth, 12-week trend.
 - **Business rules:** Balance is always calculated from the opening amount and entries. Editing the balance adjusts the opening amount and is not income. Credit cards and loans are held as negative balances.

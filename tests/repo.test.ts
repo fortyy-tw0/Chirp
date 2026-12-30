@@ -230,6 +230,12 @@ group('accounts and categories', () => {
     await expect(repo.saveCategory({ ...c, name: 'Iced', parentId: sub })).rejects.toMatchObject({ field: 'parentId' });
     await expect(repo.saveCategory({ ...c, name: 'Food', parentId: cats.Fun }, cats.Food)).rejects.toMatchObject({ field: 'parentId' });
   });
+  it('saves a dragged order, ignoring strangers and keeping newcomers', async () => {
+    const { repo, cash, bank } = await setup();
+    const late = await repo.saveAccount({ name: 'Late', type: 'cash', currency: 'PHP', opening: 0, color: 0 });
+    await repo.orderAccounts([bank, 'gone', cash, bank]);
+    expect((await repo.accounts()).map((a) => a.id)).toEqual([bank, cash, late]);
+  });
   it('reorders', async () => { const { repo, cash, bank } = await setup(); await repo.moveAccount(bank, -1); expect((await repo.accounts()).map((a) => a.id)).toEqual([bank, cash]); });
 });
 

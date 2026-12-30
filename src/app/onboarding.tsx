@@ -56,7 +56,7 @@ export default function Onboarding() {
   if (step === 0) {
     return (
       <Screen footer={<><Button title="Get started" onPress={() => go(1)} /><Button kind="soft" title="Explore with sample data" busy={busy} onPress={() => finish(true)} /><Button kind="ghost" title="Restore a backup" disabled={busy} onPress={restore} /></>}>
-        <View style={{ alignItems: 'center', gap: 14, paddingTop: 40 }}><Bird size={132} /><T v="display" center accessibilityRole="header">Know what you can spend today</T><T tone="ink2" center style={{ maxWidth: 320 }}>Chirp keeps your accounts, budgets and bills in one place, on this device.</T></View>
+        <View style={{ alignItems: 'center', gap: 14, paddingTop: 24 }}><Bird size={190} /><T v="display" center accessibilityRole="header">Know what you can spend today</T><T tone="ink2" center style={{ maxWidth: 320 }}>Chirp keeps your accounts, budgets and bills in one place, on this device.</T></View>
         <View style={{ gap: 16, alignSelf: 'center', maxWidth: 340 }}>
           {([['flash-outline', 'Type “coffee 120” and it is logged'], ['pie-chart-outline', 'Budgets that turn into a daily amount'], ['lock-closed-outline', 'No sign-up, no ads, works offline']] as const).map(([i, s]) => <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Icon name={i} color={t.primary} size={24} /><T style={{ flex: 1 }}>{s}</T></View>)}
         </View>

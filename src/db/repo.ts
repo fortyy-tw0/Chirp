@@ -150,6 +150,14 @@ export class Repo {
       return nid;
     });
   }
+  /** Saves the order after a drag. An account missing from `ids`, such as one added meanwhile, goes last. */
+  orderAccounts(ids: string[]) {
+    return this.write(async () => {
+      const now = (await this.accounts()).map((a) => a.id);
+      const next = [...new Set(ids)].filter((id) => now.includes(id)).concat(now.filter((id) => !ids.includes(id)));
+      for (let n = 0; n < next.length; n++) await this.db.run('UPDATE accounts SET sort_order = ? WHERE id = ?', [n, next[n]]);
+    });
+  }
   moveAccount(id: string, delta: -1 | 1) {
     return this.write(async () => {
       const ids = (await this.accounts()).map((a) => a.id);

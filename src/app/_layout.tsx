@@ -30,11 +30,11 @@ function Gate() {
   useEffect(() => { if (status !== 'loading') { void SplashScreen.hideAsync(); prepareOffline().catch(() => {}); } }, [status]);
   useEffect(() => { if (locked && status === 'ready') void unlock(); }, [locked, status, unlock]);
   const full = { flex: 1, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 } as const;
-  if (status === 'loading') return <View style={full}><Bird size={96} /></View>;
-  if (status === 'failed') return <View style={full}><Bird size={96} mood="alert" /><T v="title" tone="onHero" center>Chirp could not open your data</T><T tone="onHero2" center>{failure?.message}</T><Button kind="soft" title="Try again" onPress={retry} /></View>;
+  if (status === 'loading') return <View style={full}><Bird size={150} /></View>;
+  if (status === 'failed') return <View style={full}><Bird size={150} pose="think" /><T v="title" tone="onHero" center>Chirp could not open your data</T><T tone="onHero2" center>{failure?.message}</T><Button kind="soft" title="Try again" onPress={retry} /></View>;
   const ready = status === 'ready';
   // Unmounting the screens keeps open sheets from showing above the lock.
-  if (locked && ready) return <View style={full}><Bird size={96} /><T v="title" tone="onHero">Chirp is locked</T><Button kind="soft" icon="lock-open" title="Unlock" onPress={unlock} /></View>;
+  if (locked && ready) return <View style={full}><Bird size={150} /><T v="title" tone="onHero">Chirp is locked</T><Button kind="soft" icon="lock-open" title="Unlock" onPress={unlock} /></View>;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
