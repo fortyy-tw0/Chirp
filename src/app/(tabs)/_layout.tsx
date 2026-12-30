@@ -15,8 +15,9 @@ function OnlyWhenShown({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1, display: shown || Platform.OS !== 'web' ? 'flex' : 'none' }}><Page shown={shown}>{children}</Page></View>;
 }
 export default function TabsLayout() {
+  const t = useTheme();
   return (
-    <Tabs screenLayout={({ children }) => <OnlyWhenShown>{children}</OnlyWhenShown>} screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade' }} tabBar={(p) => <Bar routes={p.state.routes.map((r) => r.name)} index={p.state.index} go={(n) => router.navigate(n === 'index' ? '/' : `/${n}`)} />}>
+    <Tabs screenLayout={({ children }) => <OnlyWhenShown>{children}</OnlyWhenShown>} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: t.bg }, animation: Platform.OS === 'web' ? 'none' : 'fade' }} tabBar={(p) => <Bar routes={p.state.routes.map((r) => r.name)} index={p.state.index} go={(n) => router.navigate(n === 'index' ? '/' : `/${n}`)} />}>
       {Object.keys(TABS).map((n) => <Tabs.Screen key={n} name={n} />)}
     </Tabs>
   );

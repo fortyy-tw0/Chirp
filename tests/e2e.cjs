@@ -308,6 +308,24 @@ let failed = 0;
     await page.reload();
     await light(); // light text means the dark theme was remembered
   });
+  await test('changing tabs in the dark theme never flashes a light page', async () => {
+    const p = await open({ colorScheme: 'dark' });
+    await p.goto(url); await p.getByText('Explore with sample data').click(); await p.getByText('Last 7 days').waitFor();
+    // Every full size layer, because the page itself is still see-through while it fades in.
+    const light = await p.evaluate(async () => {
+      const found = new Set();
+      for (const name of ['Accounts', 'Plan', 'Activity', 'Home']) {
+        [...document.querySelectorAll('[role=tab]')].find((e) => e.textContent.includes(name)).click();
+        for (let i = 0; i < 20; i++) {
+          await new Promise(requestAnimationFrame);
+          for (const e of document.querySelectorAll('div')) if (e.clientWidth >= innerWidth && e.clientHeight >= innerHeight && /^rgb\(2\d\d, 2/.test(getComputedStyle(e).backgroundColor)) found.add(name + ' ' + getComputedStyle(e).backgroundColor);
+        }
+      }
+      return [...found];
+    });
+    assert.deepEqual(light, []);
+    await p.context().close();
+  });
   const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit', '/mascot'];
   // Each size gets its own browser profile, so they can run side by side.
   await Promise.all([[320, 568], [390, 844], [820, 1180], [1280, 800]].map(([w, h]) => test(`no screen overflows sideways at ${w} by ${h}`, async () => {

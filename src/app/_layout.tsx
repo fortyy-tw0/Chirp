@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -35,6 +35,8 @@ function Gate() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
+      {/* The navigator paints its own background behind every page, so it must match the theme. */}
+      <ThemeProvider value={{ ...DefaultTheme, dark: t.scheme === 'dark', colors: { ...DefaultTheme.colors, background: t.bg, card: t.bg } }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Protected guard={!ready}><Stack.Screen name="onboarding" /></Stack.Protected>
         <Stack.Protected guard={ready}>
@@ -43,6 +45,7 @@ function Gate() {
           {['account', 'budgets', 'planned', 'goals', 'debts', 'reports', 'categories', 'settings', 'forecast', 'mascot'].map((n) => <Stack.Screen key={n} name={n} />)}
         </Stack.Protected>
       </Stack>
+      </ThemeProvider>
     </View>
   );
 }
