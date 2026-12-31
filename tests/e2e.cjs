@@ -202,13 +202,14 @@ let failed = 0;
     assert.equal(await page.getByTestId('quick-save').last().getAttribute('aria-disabled'), 'true');
     await page.getByRole('textbox').last().fill('coffee 120\ngroceries 1,450 yesterday');
     await btn('Save 2 entries').click(); await see('Saved 2 entries');
-    await go('/activity'); await see(/coffee/i); await see(/groceries/i);
+    // On the first of a month, yesterday is in the month before.
+    await go('/activity'); await see(/coffee/i); await box('Search').fill('groceries'); await see(/groceries/i);
   });
   await test('a budget warns when it is over', async () => {
     await go('/budget-edit');
     await page.getByTestId('save-budget').click();
     await see(/enter an amount/i);
-    await page.getByTestId('limit').last().fill('1000');
+    await page.getByTestId('limit').last().fill('100');
     await page.getByTestId('save-budget').click(); await see('Budget created');
     await go('/budgets'); await see('Over by');
     await page.getByTestId('budget-card').first().click();
@@ -381,8 +382,24 @@ let failed = 0;
       for (const i of [1, 2]) assert.ok(b[i].y - b[i - 1].y - b[i - 1].height > 20, 'a gap with the time in it');
       const all = await bars(); assert.ok(all.length && all.every((x) => x === 'none'), all.join());
     }
-    await p.goto(url + '/accounts'); await p.getByLabel('Options for Logo project').first().click(); await p.getByText('Delete', { exact: true }).click(); await p.getByText('Entry deleted').waitFor();
-    await p.getByText('Undo').click(); await p.getByText('Logo project').first().waitFor();
+    await p.goto(url + '/accounts'); const first = p.getByTestId('tx-row').filter({ visible: true }).first(); await first.waitFor(); const was = await first.innerText();
+    await first.locator('xpath=following-sibling::*[1]').click(); await p.getByText('Delete', { exact: true }).click(); await p.getByText('Entry deleted').waitFor();
+    await p.getByText('Undo').click(); await p.waitForFunction((x) => [...document.querySelectorAll('[data-testid=tx-row]')].find((e) => e.offsetParent)?.innerText === x, was);
+    await p.context().close();
+  });
+  await test('activity scrolls from anywhere on a wide screen and keeps its filters in view', async () => {
+    const p = await open({ viewport: { width: 1440, height: 800 } });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    await p.goto(url + '/activity'); await p.getByTestId('tx-row').filter({ visible: true }).first().waitFor();
+    // This month can be nearly empty on its first days.
+    await p.getByLabel('Previous month').filter({ visible: true }).first().click(); await p.getByTestId('tx-row').filter({ visible: true }).nth(20).waitFor(); await p.waitForTimeout(500);
+    const page = p.getByTestId('page-scroll').filter({ visible: true }).last(); const top = () => page.evaluate((e) => e.scrollTop);
+    for (const x of [600, 200, 20, 1420, 1200]) { await page.evaluate((e) => { e.scrollTop = 1000; }); await p.mouse.move(x, 500); await p.mouse.wheel(0, 300); await p.waitForTimeout(250); assert.equal(await top(), 1300, 'pointer at ' + x); }
+    for (const height of [1100, 800, 500]) {
+      await p.setViewportSize({ width: 1440, height }); await page.evaluate((e) => { e.scrollTop = 2000; }); await p.waitForTimeout(300);
+      const b = await p.getByTestId('activity-side').boundingBox();
+      assert.ok(b.height < height - 80 ? Math.abs(b.y - 40) < 2 : Math.abs(b.y + b.height - (height - 40)) < 2, `the filters stay in view at ${height}: ${JSON.stringify(b)}`);
+    }
     await p.context().close();
   });
   await test('Chirp opens and saves in a second tab, even when the first one is frozen in the background', async () => {
@@ -406,8 +423,10 @@ let failed = 0;
       const rows = p.getByTestId('tx-row').filter({ visible: true }), btn = (name) => p.getByLabel(name, { exact: true }).filter({ visible: true }).last();
       await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
       await p.goto(url + '/activity'); await rows.first().waitFor();
-      const all = await rows.count();
-      await p.getByLabel(/^Today, .* hide entries$/).click(); await p.getByLabel(/^Today, .* show entries$/).click(); await p.waitForTimeout(300); assert.equal(await rows.count(), all);
+      const now = await rows.count();
+      await p.getByLabel(/^Today, .* hide entries$/).click(); await p.getByLabel(/^Today, .* show entries$/).click(); await p.waitForTimeout(300); assert.equal(await rows.count(), now);
+      // A whole month has income in it, whatever today's date is.
+      await btn('Previous month').click(); await rows.nth(20).waitFor(); await p.waitForTimeout(400); const all = await rows.count();
       await btn('Select items').click(); await rows.nth(0).click(); await rows.nth(1).click(); await p.getByText('2 selected').waitFor();
       await btn('Delete selected').click(); await p.getByText('2 entries deleted').waitFor(); await p.waitForTimeout(400); assert.equal(await rows.count(), all - 2);
       await btn('Recently deleted').click(); await p.getByText('Restore', { exact: true }).first().click(); await p.getByText('Entry restored').waitFor();
@@ -417,7 +436,7 @@ let failed = 0;
       if (!wide) await p.getByText('Show results').click();
       await p.waitForTimeout(400); assert.ok((await rows.count()) < 6);
       await btn('Clear filters').click(); await p.waitForTimeout(400); assert.equal(await rows.count(), all - 1);
-      await btn('Calendar').click(); await btn('Previous month').click(); await p.getByLabel(/November 15|Nov 15/).or(p.getByRole('radio').filter({ hasText: /^15$/ })).first().click();
+      await btn('Calendar').click(); await btn('Previous month').click(); await p.locator('[aria-modal=true]').getByText('15', { exact: true }).click();
       await p.waitForTimeout(500); assert.equal(await p.getByLabel(/hide entries$/).filter({ visible: true }).count() <= 1, true);
       await p.context().close();
     }

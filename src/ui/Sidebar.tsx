@@ -23,6 +23,14 @@ const INSIDE: Record<string, string> = { '/account': '/accounts', '/budgets': '/
 /** Pages with something typed into them. One stray key must not throw that away. */
 const FORMS = ['/entry', '/quick', '/account-edit', '/budget-edit', '/planned-edit'];
 
+/** The page keeps scrolling with the pointer over the sidebar or the empty margins, as on any website. */
+function onWheel(e: WheelEvent) {
+  if (e.ctrlKey || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
+  for (let el = e.target as Element | null; el; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+  const page = [...document.querySelectorAll<HTMLElement>('[data-testid="page-scroll"]')].filter((x) => x.offsetParent).pop();
+  page?.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1) });
+}
+
 export function Sidebar() {
   const t = useTheme();
   const path = usePathname();
@@ -50,7 +58,8 @@ export function Sidebar() {
       if (live.current(e.key.toLowerCase())) e.preventDefault();
     };
     window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => { window.removeEventListener('keydown', on); window.removeEventListener('wheel', onWheel); };
   }, []);
 
   const cap = (k: string) => Platform.OS === 'web' && <View aria-hidden style={{ width: 20, height: 20, borderRadius: 6, backgroundColor: t.sunken, alignItems: 'center', justifyContent: 'center' }}><T v="tiny" tone="ink3">{k}</T></View>;

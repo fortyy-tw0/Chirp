@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { addMonths, type Day, monthEnd, monthStart, monthYear, shortDate } from '../../core/dates';
 import { formatMoney, sum } from '../../core/money';
 import type { Tx, TxFilter } from '../../db/types';
@@ -11,6 +11,8 @@ import { useWide } from '../../ui/Sidebar';
 import { radius, useTheme } from '../../ui/theme';
 
 const PAGE = 200;
+/** Search and filters stay in view beside a long list. A panel taller than the window moves up until its end shows, then stays. */
+const stay = (height: number) => ({ position: 'sticky', top: `min(40px, calc(100vh - ${Math.ceil(height) + 40}px))` });
 const TYPES = [[undefined, 'All'], ['expense', 'Expenses'], ['income', 'Income'], ['transfer', 'Transfers'], ['debt', 'Debt payments']] as const;
 type Range = { from: Day | null; to: Day | null };
 const whole = (d: Day): Range => ({ from: monthStart(d), to: monthEnd(d) });
@@ -29,6 +31,7 @@ export default function Activity() {
   const [categoryId, setCategory] = useState<string | null>(null);
   const [open, setOpen] = useState<'filters' | 'calendar' | 'deleted' | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const [side, setSide] = useState(0);
   const [closed, setClosed] = useState<Day[]>([]);
   const [picked, setPicked] = useState<string[] | null>(null);
   const { submit, busy } = useSubmit();
@@ -123,7 +126,7 @@ export default function Activity() {
       {wide ? (
         <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
           <View style={{ flex: 1, minWidth: 0, gap: 20 }}>{body}</View>
-          <View style={{ width: 320, gap: 16 }}>
+          <View testID="activity-side" onLayout={(e) => setSide(e.nativeEvent.layout.height)} style={[{ width: 320, gap: 16 }, Platform.OS === 'web' && (stay(side) as object)]}>
             {searchBox}
             <Card style={{ padding: 8, gap: 8 }}>{actions.map(([l, icon, go], i) => <Tap key={l} label={l} onPress={go} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: t.sunken }}><Icon name={icon} size={18} color={t.mark} /><T v="heading" style={{ flex: 1 }}>{l}</T>{i !== 1 && <Icon name="chevron-forward" size={15} color={t.ink3} />}</Tap>)}</Card>
             <Card style={{ gap: 16 }}><View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 24 }}><T v="heading" style={{ flex: 1 }}>Filters</T>{filters > 0 && <Tap label="Clear filters" onPress={clear}><T v="label" tone="primary">Clear</T></Tap>}</View>{panel}</Card>
