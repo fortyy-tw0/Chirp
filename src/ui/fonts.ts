@@ -9,5 +9,7 @@ export type Faces = Record<'regular' | 'semi' | 'bold' | 'heavy', Face>;
 /** Apple devices already have San Francisco. Apple does not license it for others, so Android and other browsers get Inter. */
 const apple = Platform.OS === 'web' && typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
 export const files: Record<string, number | string> = apple ? {} : { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold };
-const face = (fontFamily: string, fontWeight: TextStyle['fontWeight']): Face => (apple ? { fontFamily: '-apple-system, system-ui', fontWeight } : { fontFamily });
+const face = (fontFamily: string, fontWeight: TextStyle['fontWeight']): Face => (apple ? { fontFamily: '"SF Pro Text", -apple-system, system-ui', fontWeight } : { fontFamily });
 export const font: Faces = { regular: face('Inter_400Regular', '400'), semi: face('Inter_500Medium', '500'), bold: face('Inter_600SemiBold', '600'), heavy: face('Inter_700Bold', '700') };
+/** The same weight in SF Pro Display, for large headings and balances. The system font holds both cuts and turns to Display from 20 points up; `opsz` asks for it at any size. Inter has one cut, so nothing changes there. */
+export const big = (f: Face): Face => (apple ? { ...f, fontFamily: '"SF Pro Display", -apple-system, system-ui', fontVariationSettings: '"opsz" 28' } as Face : f);

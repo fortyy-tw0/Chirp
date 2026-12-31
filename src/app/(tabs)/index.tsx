@@ -13,7 +13,7 @@ import { MascotBanner } from '../../ui/MascotBanner';
 import { Flicker, Grow } from '../../ui/motion';
 import { useWide } from '../../ui/Sidebar';
 import { BudgetLine, EntryCard, slot, useEntryMenu } from '../../ui/shared';
-import { font, radius, space, useTheme } from '../../ui/theme';
+import { big, font, radius, space, useTheme } from '../../ui/theme';
 
 export default function Home() {
   const { repo, today, prefs, setPref, toast } = useApp();
@@ -58,7 +58,7 @@ export default function Home() {
           today, code: base, hidden, streak: d.streak, hasEntries: d.recent.length > 0, rows: d.rows, categories: d.categories, budgets: d.budgets, accounts: d.accounts, goals: d.goals,
           planned: next.map((x) => ({ name: x.rule.name, income: x.rule.kind === 'income', date: x.date, amount: Math.abs(d.flow.find((f) => f.ruleId === x.rule.id && f.date === x.date)?.amount ?? 0) })),
         });
-        const hi = <View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ fontSize: 21, lineHeight: 27 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 21, lineHeight: 27, ...font.heavy }}>{d.user.displayName}</T>!</T></View>;
+        const hi = <View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ ...big(font.regular), fontSize: 21, lineHeight: 27 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 21, lineHeight: 27, ...big(font.heavy) }}>{d.user.displayName}</T>!</T></View>;
         const weekCard = (
               <Tap label={hidden ? 'Last 7 days' : `Last 7 days, ${formatMoney(sum(week.map((x) => x.total)), base, { trim: true })} spent. Open reports`} onPress={() => router.push('/reports')} style={{ flex: 1, backgroundColor: t.surface, borderRadius: radius.xl, padding: 16, justifyContent: 'space-between', gap: 12 }}>
                 <T v="label" tone="ink3">Last 7 days</T>

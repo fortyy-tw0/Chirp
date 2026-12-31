@@ -10,7 +10,7 @@ import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
 import { ACCOUNT_TYPES, BigCard, DayHead, EntryCard, txView, useEntryMenu } from '../ui/shared';
-import { font, radius, useTheme } from '../ui/theme';
+import { big, font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
 type Open = 'stats' | 'qr' | 'help' | 'delete' | null;
@@ -63,7 +63,7 @@ export default function AccountScreen() {
 
             <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 18, gap: 16 }}>
               <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={{ flex: 1, gap: 4 }}><View style={{ minHeight: 28, justifyContent: 'center' }}><T v="label" tone="ink3">{owes ? 'You owe' : 'Net balance'}</T></View><Money value={owes ? -a.balance : a.balance} code={a.currency} v="title" style={font.heavy} hidden={hidden} /></View>
+                <View style={{ flex: 1, gap: 4 }}><View style={{ minHeight: 28, justifyContent: 'center' }}><T v="label" tone="ink3">{owes ? 'You owe' : 'Net balance'}</T></View><Money value={owes ? -a.balance : a.balance} code={a.currency} v="title" style={big(font.heavy)} hidden={hidden} /></View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={{ minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 6 }}><T v="label" tone="ink3" lines={1}>{second.label}</T><Tap label={`What ${second.label.toLowerCase()} means`} onPress={() => setOpen('help')} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: t.sunken }}><Icon name="help" size={15} color={t.ink2} /></Tap></View>
                   {second.value === null ? <T v="title" tone="ink3">No limit set</T> : <Money value={second.value} code={a.currency} v="title" hidden={hidden} />}

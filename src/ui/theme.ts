@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
-import { font } from './fonts';
+import { big, font } from './fonts';
 
-export { font };
+export { big, font };
 
 const light = {
   scheme: 'light' as 'light' | 'dark',
@@ -36,9 +36,9 @@ export const useTheme = () => useContext(ThemeContext);
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 export const type = {
-  hero: { ...font.heavy, fontSize: 34, lineHeight: 41 },
-  display: { ...font.heavy, fontSize: 24, lineHeight: 30 },
-  title: { ...font.bold, fontSize: 18, lineHeight: 24 },
+  hero: { ...big(font.heavy), fontSize: 34, lineHeight: 41 },
+  display: { ...big(font.heavy), fontSize: 24, lineHeight: 30 },
+  title: { ...big(font.bold), fontSize: 20, lineHeight: 26 },
   heading: { ...font.bold, fontSize: 16, lineHeight: 22 },
   body: { ...font.regular, fontSize: 16, lineHeight: 22 },
   label: { ...font.semi, fontSize: 12.5, lineHeight: 17 },

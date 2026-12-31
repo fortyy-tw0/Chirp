@@ -48,13 +48,13 @@ All tokens live in [`src/ui/theme.ts`](../src/ui/theme.ts).
 
 The dark theme is neutral black and grey with no tint. The rice fields behind the mascot turn charcoal at night to match.
 
-Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system. Apple licenses it for its own platforms only, so it is not bundled. Android and other browsers get Inter, which ships with the app. To change it, edit [`fonts.ts`](../src/ui/fonts.ts); San Francisco stays in [`fonts.ios.ts`](../src/ui/fonts.ios.ts).
+Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system: SF Pro Text for body text, and SF Pro Display for large headings (hero, display, title) and balances (`big` in `fonts.ts`). Apple licenses it for its own platforms only, so it is not bundled. Android and other browsers get Inter, which ships with the app. To change it, edit [`fonts.ts`](../src/ui/fonts.ts); San Francisco stays in [`fonts.ios.ts`](../src/ui/fonts.ios.ts).
 
 | Type | Size / line | Weight | Used for |
 |---|---|---|---|
 | hero | 34 / 41 | 800 | The one number that matters |
 | display | 24 / 30 | 800 | Tab titles |
-| title | 18 / 24 | 700 | Page titles |
+| title | 20 / 26 | 700 | Page titles |
 | heading | 16 / 22 | 700 | Sections and amounts |
 | body | 16 / 22 | 400 | Text |
 | label | 12.5 / 17 | 600 | Controls |

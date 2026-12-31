@@ -8,7 +8,7 @@ import { useApp, useSubmit } from '../state/app';
 import { Badge, Card, Icon, IconButton, Money, type Option, Progress, Row, Sheet, T, Tap } from './kit';
 import { hexOf, isPicked, visibleOn } from '../core/colors';
 import { BrandMark, CardFill, cardLook } from './BrandMark';
-import { font, radius, type Theme, useTheme } from './theme';
+import { big, font, radius, type Theme, useTheme } from './theme';
 
 /** Listed in this order when choosing one. */
 export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string; about: string }> = {
@@ -146,7 +146,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const face = look.brand ? <BrandMark brand={look.brand} size={tile} /> : <View style={{ width: tile, height: tile, borderRadius: tile * 0.3, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 13 : 15} color={ink.color} /></View>;
   const tiny = [ink, { fontSize: 9.5, lineHeight: 13 }];
   const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
-  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...font.heavy, fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.heavy), fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>

@@ -19,12 +19,14 @@ export function T({ v = 'body', tone = 'ink', style, children, center, lines, ..
   const t = useTheme();
   return <Text maxFontSizeMultiplier={1.6} numberOfLines={lines} style={[type[v], { color: t[tone] }, center && { textAlign: 'center' }, style]} {...rest}>{children}</Text>;
 }
+/** Browsers cannot shrink an amount to fit, so there it starts a little smaller than a title. */
+const TIGHT = Platform.OS === 'web' ? { fontSize: 18, lineHeight: 24 } : null;
 /** Amounts always use tabular figures and shrink rather than truncate. */
 export function Money({ value, code, v = 'body', tone = 'ink', sign, trim, style, hidden, count = false }: { /** Counts up to the amount. For the one figure a card is about. */ count?: boolean; value: number; code: string; v?: keyof typeof type; tone?: Tone; sign?: boolean; trim?: boolean; style?: StyleProp<TextStyle>; hidden?: boolean }) {
   const t = useTheme();
   const now = useCount(value, count && !hidden);
   const text = hidden ? '••••••' : formatMoney(value, code, { sign, trim });
-  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4} accessibilityLabel={hidden ? 'Hidden amount' : text} style={[type[v], { color: t[tone], ...(v === 'body' || v === 'small' ? font.bold : {}), fontVariant: ['tabular-nums'] }, style]}>{now === value ? text : hidden ? text : formatMoney(now, code, { sign, trim })}</Text>;
+  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4} accessibilityLabel={hidden ? 'Hidden amount' : text} style={[type[v], { color: t[tone], ...(v === 'body' || v === 'small' ? font.bold : {}), fontVariant: ['tabular-nums'] }, v === 'title' && TIGHT, style]}>{now === value ? text : hidden ? text : formatMoney(now, code, { sign, trim })}</Text>;
 }
 export function Icon({ name, size = 20, color }: { name: string; size?: number; color?: string }) {
   const t = useTheme();
