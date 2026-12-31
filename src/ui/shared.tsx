@@ -147,7 +147,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const tiny = [ink, { fontSize: 8.5, lineHeight: 12, letterSpacing: 0.2 }];
   const above = [...tiny, !owes && { textTransform: 'uppercase' as const, letterSpacing: 0.8 }];
   const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
-  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.black), ...(small && Math.abs(a.balance) >= 1e8 ? { fontSize: 13.5, lineHeight: 20 } : { fontSize: 17, lineHeight: 22 }) }]} hidden={hidden} />;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.black), ...(small && Math.abs(a.balance) >= 1e8 ? { fontSize: 13, lineHeight: 19 } : { fontSize: 15, lineHeight: 20 }) }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>
