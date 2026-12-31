@@ -75,7 +75,7 @@ Read from the schema. *Required* means the database refuses an empty value. PK i
 | value | TEXT | Yes |  |
 | updated_at | TEXT | Yes |  |
 
-The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNeck` and `scene`. Neck items are switched off for now, so `wearNeck` is kept but not used. `said` holds the last insight the mascot gave and a running count.
+The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNeck` and `scene`. Neck items are switched off for now, so `wearNeck` is kept but not used. `said` holds the last insight the mascot gave and a running count, and `saidBalance` does the same for the insight on Accounts.
 
 ### exchange_rates
 

@@ -131,7 +131,7 @@ Top to bottom: logging streak and actions, the mascot scene, last 7 days beside 
 
 From 1024 pixels the bottom bar gives way to [`Sidebar`](../src/ui/Sidebar.tsx), which stays on every page after setup: the four main pages, four ways to add an entry, then Hide amounts and Settings. A deeper page keeps its parent marked, so Budgets marks Plan. Each item shows its shortcut key. Keys do nothing in a text field, on a form or behind an open sheet, so a stray key never throws away an entry.
 
-Home becomes a dashboard: the mascot beside eight shortcuts; last 7 days, spending by category and spent so far in one row; then two columns, with income, payments and budgets on the left and money owed to you, the forecast and recent entries on the right. Forms and detail pages keep their 640 pixel column.
+Home becomes a dashboard: the mascot beside eight shortcuts; last 7 days, spending by category and spent so far in one row; then two columns, with income, payments and budgets on the left and money owed to you, the forecast and recent entries on the right. Accounts puts its heading inside the mascot's scene, beside an insight about the balances and net worth at the end of each of the last seven days, measured from zero. Days before the first entry show no figure. Forms and detail pages keep their 640 pixel column.
 
 ### Account page
 

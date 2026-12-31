@@ -5,7 +5,7 @@ import * as D from '../src/core/dates';
 import { nextOccurrence, occurrence, occurrencesBetween, type Schedule } from '../src/core/recurrence';
 import { budgetStatus, carryForward, periodFor } from '../src/core/budget';
 import * as A from '../src/core/analytics';
-import { type InsightInput, insights, nextSaid, readSaid, type Said, textOf, writeSaid } from '../src/core/insights';
+import { type BalanceInput, balanceInsights, type InsightInput, insights, nextSaid, readSaid, type Said, textOf, writeSaid } from '../src/core/insights';
 import { parseEntries, parseLine, type ParseContext } from '../src/core/parser';
 
 group('money', () => {
@@ -244,5 +244,24 @@ group('insights', () => {
     expect(readSaid(undefined)).toBeNull();
     expect(readSaid('junk')).toBeNull();
     expect(nextSaid(list, { id: 'gone', n: 3 }).id).toBe(list[0].id);
+  });
+});
+
+group('balance insights', () => {
+  const acct = (name: string, type: string, balance: number, more = {}) => ({ name, type, balance, baseBalance: balance, creditLimit: null, minBalance: null, currency: 'PHP', ...more });
+  const base: BalanceInput = {
+    today: '2026-12-10', code: 'PHP', hidden: false, until: '2027-01-31', spent30: 300000,
+    accounts: [acct('Bank', 'bank', 600000, { minBalance: 1000000 }), acct('Cash', 'cash', 200000), acct('Card', 'credit', -80000, { creditLimit: 100000 })],
+    history: [{ date: '2026-12-08', value: null }, { date: '2026-12-09', value: 700000 }, { date: '2026-12-10', value: 720000 }],
+    flow: [{ date: '2026-12-15', amount: -500000, name: 'Rent', ruleId: 'r' }, { date: '2026-12-20', amount: 900000, name: 'Pay', ruleId: 'p' }],
+  };
+  const said = (d: BalanceInput) => balanceInsights(d).flatMap((x) => x.texts);
+  it('states facts that match the balances', () => expect(said(base)).toEqual([
+    'Bank is ₱4,000 below its maintaining balance.', 'Planned items bring your spendable money to its lowest on Dec 15, at ₱3,000.', 'Your net worth is up ₱200 since Dec 9.', 'Bank holds 75% of what you own.',
+    'At the pace of the last 30 days, your spendable money would last about 2 months.', 'What you owe comes to 10% of what you own.', 'Card is at 80% of its limit.']));
+  it('warns before planned items run the money out', () => expect(said({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] })).toContain('Planned items would take your spendable money below zero on Dec 15.'));
+  it('keeps hidden amounts hidden and invents nothing', () => {
+    expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);
+    expect(balanceInsights({ ...base, accounts: [acct('Cash', 'cash', 0)], history: base.history.slice(-1), flow: [], spent30: null }).map((x) => x.id)).toEqual(['new']);
   });
 });

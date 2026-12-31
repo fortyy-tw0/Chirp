@@ -1,12 +1,13 @@
 import { router, useIsFocused } from 'expo-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { View } from 'react-native';
 import { byCategory, type DailyRow, dailySeries, forecast, inRange, LIQUID, streak, totals } from '../../core/analytics';
 import { addDays, addMonths, diffDays, longDate, monthEnd, monthName, monthStart, shortDate, WEEKDAYS, weekday, weekStart } from '../../core/dates';
-import { type Insight, insights, nextSaid, readSaid, textOf, writeSaid } from '../../core/insights';
+import { type Insight, insights } from '../../core/insights';
 import { formatMoney, sum } from '../../core/money';
 import type { Category, DueItem } from '../../db/types';
 import { useApp, useQuery, useSubmit } from '../../state/app';
+import { useInsight } from '../../state/said';
 import { Async, Badge, Card, dueLabel, Empty, Icon, IconButton, Money, Screen, Section, Segmented, T, Tap } from '../../ui/kit';
 import { MascotBanner } from '../../ui/MascotBanner';
 import { Flicker, Grow } from '../../ui/motion';
@@ -177,25 +178,8 @@ export default function Home() {
   );
 }
 
-/** The mascot and what it says. Each visit to Home, and each return to the app, brings the next insight. */
 function Greeter({ list, top, card }: { list: Insight[]; top?: ReactNode; card?: boolean }) {
-  const { repo, prefs } = useApp();
-  const shown = useIsFocused();
-  const [said, setSaid] = useState(() => nextSaid(list, readSaid(prefs.said)));
-  const live = useRef({ list, shown });
-  live.current = { list, shown };
-  const away = useRef(false);
-  useEffect(() => {
-    if (!shown) { away.current = true; return; }
-    const back = () => { if (away.current && live.current.shown) { away.current = false; setSaid((s) => nextSaid(live.current.list, s)); } };
-    back();
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'background') away.current = true; else if (s === 'active') back(); });
-    return () => sub.remove();
-  }, [shown]);
-  const key = writeSaid(said);
-  // Only a memory of where the list got to, so a failed save is harmless.
-  useEffect(() => { repo.setPref('said', key).catch(() => {}); }, [repo, key]);
-  const say = textOf(list, said);
+  const say = useInsight(list, 'said');
   return <MascotBanner card={card} pose={say.pose} label={say.text} onPress={() => router.push(say.go as '/')} top={top}><T>{say.text}</T></MascotBanner>;
 }
 

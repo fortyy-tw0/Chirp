@@ -1,4 +1,4 @@
-import { byCategory, change, comparableRanges, type DailyRow, dailySeries, inRange, totals } from './analytics';
+import { byCategory, change, comparableRanges, type DailyRow, dailySeries, type FlowItem, forecast, inRange, LIQUID, totals } from './analytics';
 import type { BudgetStatus } from './budget';
 import { addDays, type Day, diffDays, monthStart, shortDate } from './dates';
 import { formatMoney, mulDiv, percentOf, sum } from './money';
@@ -103,6 +103,52 @@ export function insights(d: InsightInput): Insight[] {
   tight.slice(1).forEach(budget);
 
   if (!out.length) say('fine', '/budgets', 'smile', 'Everything is on track.', 'Nothing needs your attention today.');
+  return out;
+}
+
+export type BalanceInput = {
+  today: Day; code: string; hidden: boolean;
+  accounts: { name: string; type: string; balance: number; baseBalance: number; creditLimit: number | null; minBalance: number | null; currency: string }[];
+  /** Net worth at the end of each recent day, oldest first. Null before the first entry. */
+  history: { date: Day; value: number | null }[];
+  flow: FlowItem[]; /** The last day of `flow`. */ until: Day;
+  /** Spending in the last 30 days, or null when the records do not go back that far. */
+  spent30: number | null;
+};
+/** What stands out about the balances, for the Accounts page. */
+export function balanceInsights(d: BalanceInput): Insight[] {
+  const out: Insight[] = [];
+  const say = (id: string, go: string, pose: Mood, ...texts: string[]) => out.push({ id, go, pose, texts });
+  const m = (v: number, code = d.code) => formatMoney(v, code, { trim: true });
+  const own = sum(d.accounts.filter((a) => a.baseBalance > 0).map((a) => a.baseBalance));
+  const owe = -sum(d.accounts.filter((a) => a.baseBalance < 0).map((a) => a.baseBalance));
+
+  for (const a of d.accounts) if (a.minBalance && a.balance < a.minBalance) say(`min:${a.name}`, '/accounts', 'think', `${a.name} is ${d.hidden ? '' : `${m(a.minBalance - a.balance, a.currency)} `}below its maintaining balance.`);
+
+  const liquid = sum(d.accounts.filter((a) => LIQUID.includes(a.type)).map((a) => a.baseBalance));
+  if (d.flow.length) {
+    const low = forecast(liquid, d.flow, d.today, diffDays(d.today, d.until)).lowest;
+    if (low.balance < 0) say('low', '/forecast', 'think', `Planned items would take your spendable money below zero on ${shortDate(low.date)}.`);
+    else if (low.date > d.today && !d.hidden) say('low', '/forecast', 'smile', `Planned items bring your spendable money to its lowest on ${shortDate(low.date)}, at ${m(low.balance)}.`);
+  }
+
+  const known = d.history.filter((h) => h.value !== null) as { date: Day; value: number }[];
+  if (known.length > 1) {
+    const first = known[0], move = known[known.length - 1].value - first.value;
+    const pct = change(known[known.length - 1].value, first.value);
+    if (move && (!d.hidden || pct)) say('move', '/reports', move > 0 ? 'cheer' : 'think', `Your net worth is ${move > 0 ? 'up' : 'down'} ${d.hidden ? `${Math.abs(pct!)}%` : m(Math.abs(move))} since ${shortDate(first.date)}.`);
+    else if (!move) say('move', '/reports', 'smile', `Your net worth has not changed since ${shortDate(first.date)}.`);
+  }
+
+  const held = d.accounts.filter((a) => a.baseBalance > 0).sort((a, b) => b.baseBalance - a.baseBalance);
+  if (held.length > 1) say('most', '/accounts', 'smile', `${held[0].name} holds ${percentOf(held[0].baseBalance, own)}% of what you own.`);
+  if (d.spent30 && liquid > 0) {
+    const days = Math.floor((liquid * 30) / d.spent30);
+    say('last', '/forecast', 'smile', `At the pace of the last 30 days, your spendable money would last about ${days < 60 ? `${days} ${days === 1 ? 'day' : 'days'}` : days < 730 ? `${Math.floor(days / 30)} months` : `${Math.floor(days / 365)} years`}.`);
+  }
+  if (owe > 0 && own > 0) say('owe', '/accounts', owe > own ? 'think' : 'smile', owe > own ? 'You owe more than you own right now.' : `What you owe comes to ${percentOf(owe, own)}% of what you own.`);
+  for (const a of d.accounts) if (a.type === 'credit' && a.creditLimit && a.balance < 0 && percentOf(-a.balance, a.creditLimit) >= 30) say(`card:${a.name}`, '/accounts', 'think', `${a.name} is at ${percentOf(-a.balance, a.creditLimit)}% of its limit.`);
+  if (!out.length) say('new', '/entry', 'wave', 'Log a few entries and I can show how your balance moves.');
   return out;
 }
 

@@ -26,7 +26,7 @@ export function MascotBanner({ pose, top, children, onPress, label, still, card 
   return (
     <View style={[{ overflow: 'hidden' }, card ? { borderRadius: radius.xl, flex: 1, justifyContent: 'flex-end' } : { marginHorizontal: -16 }]}>
       <Scene id={prefs.scene} live />
-      {!card && <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" aria-hidden>
+      {(!card || !!top) && <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" aria-hidden>
         <Defs><LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={t.bg} /><Stop offset="0.12" stopColor={t.bg} stopOpacity={0.88} /><Stop offset="0.5" stopColor={t.bg} stopOpacity={0} /></LinearGradient></Defs>
         <Rect width="100%" height="100%" fill="url(#fade)" />
       </Svg>}
