@@ -28,27 +28,29 @@ export default function TabsLayout() {
 function Bar({ routes, index, go }: { routes: string[]; index: number; go: (n: string) => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  // Darker than the usual primary in the light theme, because a card's color can be behind it.
+  const chosen = t.scheme === 'dark' ? t.primary : '#5A3C00';
   const item = { flex: 1, height: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', gap: 2 } as const;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12), alignItems: 'center', paddingHorizontal: 16 }}>
       <View style={{ flexDirection: 'row', width: '100%', maxWidth: 480, padding: 5 }}>
         <Glass radius={32} />
         <View accessibilityRole="tablist" style={{ flex: 4, flexDirection: 'row' }}>
-          <Marker index={index} count={routes.length} color={t.primarySoft} radius={radius.pill} height={54} />
+          <Marker index={index} count={routes.length} color={t.scheme === 'dark' ? 'rgba(255,255,255,0.11)' : 'rgba(255,214,102,0.5)'} radius={radius.pill} height={54} />
           {routes.map((r, i) => {
             const [label, icon] = TABS[r as keyof typeof TABS] ?? [r, 'ellipse'];
             const on = i === index;
             return (
               <Tap key={r} role="tab" selected={on} label={label} onPress={() => go(r)} style={item}>
-                <Pop on={on}><Icon name={on ? icon : `${icon}-outline`} size={22} color={on ? t.primary : t.ink2} /></Pop>
-                <T v="tiny" tone={on ? 'primary' : 'ink2'} lines={1}>{label}</T>
+                <Pop on={on}><Icon name={on ? icon : `${icon}-outline`} size={22} color={on ? chosen : t.ink} /></Pop>
+                <T v="tiny" lines={1} style={on && { color: chosen }}>{label}</T>
               </Tap>
             );
           })}
         </View>
         <Tap testID="add-entry" label="Add entry" hint="Hold for quick entry by text" onPress={() => router.push('/entry')} onLongPress={() => router.push('/quick')} style={item}>
           <View style={{ width: 40, height: 24, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="add" size={20} color={t.onAccent} /></View>
-          <T v="tiny" tone="ink2">Add</T>
+          <T v="tiny">Add</T>
         </Tap>
       </View>
     </View>

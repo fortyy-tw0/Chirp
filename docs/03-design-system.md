@@ -122,7 +122,7 @@ All accounts sit in one grid with no groups, in the person's own order. [`Accoun
 
 ### Glass
 
-[`Glass`](../src/ui/Glass.tsx) sits behind the tab bar only. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look with a frosted fill, a sheen and a bright rim. The native version has not been checked on a device.
+[`Glass`](../src/ui/Glass.tsx) sits behind the tab bar only. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look with a tint, a sheen and a thin rim. On the web the tint is about half clear with a light blur, so the cards' colors show through; Android and older iOS cannot blur what is behind, so their tint is more solid. The native version has not been checked on a device.
 
 An account named after a bank or e-wallet in the Philippines takes that brand's main color and logo. The person can choose another from a searchable list, or none. Any account, category or goal can take any color from a wheel; a bank's card can go back to its own. The catalog is `src/core/brands.ts`. Colors are deepened slightly where white text would be hard to read, and brands with no logo on file show their initials. Logos run edge to edge with no frame; a white tile is only there where white is part of the logo itself. Names and logos belong to their owners and only identify the account.
 
