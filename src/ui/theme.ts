@@ -38,9 +38,9 @@ export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 export const type = {
   hero: { ...font.heavy, fontSize: 34, lineHeight: 41 },
   display: { ...font.heavy, fontSize: 24, lineHeight: 30 },
-  title: { ...font.bold, fontSize: 17, lineHeight: 23 },
-  heading: { ...font.bold, fontSize: 15, lineHeight: 20 },
-  body: { ...font.regular, fontSize: 14, lineHeight: 20 },
+  title: { ...font.bold, fontSize: 18, lineHeight: 24 },
+  heading: { ...font.bold, fontSize: 16, lineHeight: 22 },
+  body: { ...font.regular, fontSize: 16, lineHeight: 22 },
   label: { ...font.semi, fontSize: 12.5, lineHeight: 17 },
   small: { ...font.regular, fontSize: 12, lineHeight: 16 },
   tiny: { ...font.semi, fontSize: 10.5, lineHeight: 14 },

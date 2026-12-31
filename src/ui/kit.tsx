@@ -336,7 +336,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
       {nested && (
         <View style={{ paddingTop: insets.top + (wide ? 40 : 6), paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <IconButton soft icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
-          <T v="title" accessibilityRole="header" lines={1} center={centered} style={{ flex: 1, marginHorizontal: space.md }}>{bare ? '' : title ?? ''}</T>
+          <T v="title" accessibilityRole="header" lines={2} center={centered} style={{ flex: 1, marginHorizontal: space.md }}>{bare ? '' : title ?? ''}</T>
           <Header.Provider value><View style={{ flexDirection: 'row', gap: space.sm, minWidth: centered ? 44 : 0 }}>{actions}</View></Header.Provider>
         </View>
       )}

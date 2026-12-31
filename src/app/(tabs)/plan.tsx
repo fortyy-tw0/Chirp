@@ -40,7 +40,7 @@ export default function Plan() {
             ))}
             {[TILES.slice(0, 2), TILES.slice(2)].map((pair, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 10 }}>{pair.map(([title, icon, to]) => (
-                <Tap key={title} label={title} onPress={() => router.push(to)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 54, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+                <Tap key={title} label={title} onPress={() => router.push(to)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: narrow ? 8 : 11, minHeight: 54, paddingHorizontal: narrow ? 12 : 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
                   <Icon name={icon} size={18} color={t.mark} /><T lines={1} style={[font.bold, { flex: 1 }]}>{title}</T>{!narrow && <Icon name="chevron-forward" size={15} color={t.ink3} />}
                 </Tap>
               ))}</View>

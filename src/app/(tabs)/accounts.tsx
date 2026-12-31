@@ -142,7 +142,7 @@ function Insights({ list, compact }: { list: Insight[]; compact: boolean }) {
         <T v="heading" tone="primary" accessibilityRole="header">Insight</T>
         <Tap label="Forecast cash flow" onPress={() => router.push('/forecast')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6 }}><T v="small" tone="ink2">{compact ? 'Forecast' : 'Forecast cash flow'}</T><Icon name="chevron-forward" size={14} color={t.ink3} /></Tap>
       </View>
-      <View testID="balance-insight"><T style={compact && { fontSize: 13, lineHeight: 18 }}>{say.text}</T></View>
+      <View testID="balance-insight"><T>{say.text}</T></View>
     </View>
   );
 }

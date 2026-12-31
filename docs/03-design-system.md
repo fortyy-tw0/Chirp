@@ -54,9 +54,9 @@ Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system. 
 |---|---|---|---|
 | hero | 34 / 41 | 800 | The one number that matters |
 | display | 24 / 30 | 800 | Tab titles |
-| title | 17 / 23 | 700 | Page titles |
-| heading | 15 / 20 | 700 | Sections and amounts |
-| body | 14 / 20 | 400 | Text |
+| title | 18 / 24 | 700 | Page titles |
+| heading | 16 / 22 | 700 | Sections and amounts |
+| body | 16 / 22 | 400 | Text |
 | label | 12.5 / 17 | 600 | Controls |
 | small | 12 / 16 | 400 | Details |
 | tiny | 10.5 / 14 | 600 | Tab labels, axis labels |

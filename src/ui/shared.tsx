@@ -126,7 +126,7 @@ export function BigCard({ a, hidden, header }: { a: Account; hidden?: boolean; /
       <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {look.brand ? <BrandMark brand={look.brand} size={44} /> : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>}
-          <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1 }]}>{a.name}</T>
+          <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1, ...font.heavy }]}>{a.name}</T>
           <T v="label" style={ink}>{ACCOUNT_TYPES[a.type].label}</T>
         </View>
         <View><T v="label" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
@@ -146,13 +146,13 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const face = look.brand ? <BrandMark brand={look.brand} size={tile} /> : <View style={{ width: tile, height: tile, borderRadius: tile * 0.3, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 13 : 15} color={ink.color} /></View>;
   const tiny = [ink, { fontSize: 9.5, lineHeight: 13 }];
   const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
-  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...font.heavy, fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>
-      {list ? <>{face}<View style={{ flex: 1 }}><T v="label" lines={1} style={[ink, font.bold]}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount}{owes && <T v="tiny" style={tiny}>Owed</T>}</View></> : (
+      {list ? <>{face}<View style={{ flex: 1 }}><T v="label" lines={1} style={[ink, font.heavy]}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount}{owes && <T v="tiny" style={tiny}>Owed</T>}</View></> : (
         <>
-          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.bold, lineHeight: 15 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.heavy, lineHeight: 15 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 1 }}>
             <T v="tiny" lines={1} style={tiny}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount}
@@ -177,7 +177,7 @@ export function BudgetLine({ b, code, hidden }: { b: Budget; code: string; hidde
     <View style={{ gap: 7 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name={b.icon} size={18} color={b.categoryId ? slot(t, b.color) : t.primary} />
-        <T style={{ flex: 1 }} lines={1}>{b.name}</T>
+        <T style={{ flex: 1 }} lines={2}>{b.name}</T>
         <T v="heading" lines={1}>{m(s.spent)}<T v="small" tone="ink3"> of {m(s.allocated)}</T></T>
       </View>
       <Progress percent={s.percent} color={color} label={`${b.name}: ${s.percent}% used`} />

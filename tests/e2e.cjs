@@ -450,10 +450,10 @@ let failed = 0;
     assert.equal(await code().inputValue(), '#80FF00');
     await save('Add account'); assert.equal(await fill('Travel'), 'rgb(128, 255, 0)');
     // A bank keeps its own color until another is picked, and can have it back.
-    await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).fill('PNB'); await save('Add account'); assert.equal(await fill('PNB'), 'rgb(255, 255, 255)');
+    await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).fill('PNB'); await save('Add account'); assert.equal(await fill('PNB'), 'rgb(114, 118, 124)');
     const edit = async () => { await p.getByLabel('Options for PNB', { exact: true }).click(); await p.getByText('Edit account', { exact: true }).filter({ visible: true }).click(); await p.getByLabel(/^Color, #/).waitFor(); };
     await edit(); await p.getByLabel(/^Color, #/).click(); await code().fill('#8a3fd1'); await save('Save changes'); assert.equal(await fill('PNB'), 'rgb(138, 63, 209)');
-    await edit(); await p.getByText('Use PNB’s color').click(); await save('Save changes'); assert.equal(await fill('PNB'), 'rgb(255, 255, 255)');
+    await edit(); await p.getByText('Use PNB’s color').click(); await save('Save changes'); assert.equal(await fill('PNB'), 'rgb(114, 118, 124)');
     await p.context().close();
   });
   await test('a wallet takes the color and logo of its bank, which can be chosen or turned off', async () => {
