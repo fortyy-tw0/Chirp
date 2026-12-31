@@ -385,6 +385,21 @@ let failed = 0;
     await p.getByText('Undo').click(); await p.getByText('Logo project').first().waitFor();
     await p.context().close();
   });
+  await test('Chirp opens and saves in a second tab, even when the first one is frozen in the background', async () => {
+    const a = await open(); const ready = (p) => p.getByText('Last 7 days', { exact: true }).waitFor();
+    const add = async (p, note) => { await p.goto(url + '/quick'); await p.getByRole('textbox').filter({ visible: true }).first().fill(note + ' 45'); await p.getByText(/^Save/).filter({ visible: true }).last().click(); await p.getByText(/^Saved 1 entry/).waitFor(); };
+    await a.goto(url); await a.getByText('Explore with sample').click(); await ready(a);
+    const b = await a.context().newPage(); b.setDefaultTimeout(8000); await b.goto(url); await ready(b);
+    await add(b, 'Pancit'); await add(a, 'Halo halo'); await add(b, 'Turon');
+    await a.goto(url + '/activity'); for (const n of ['Pancit', 'Halo halo', 'Turon']) await a.getByText(n, { exact: true }).first().waitFor();
+    await a.context().close();
+    // With no way to ask the first tab, it must have let go by itself when it went to the background.
+    const c = await open(); await c.context().addInitScript(() => { delete globalThis.BroadcastChannel; });
+    await c.goto(url); await c.getByText('Explore with sample').click(); await ready(c); await c.waitForTimeout(500);
+    await c.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const d = await c.context().newPage(); d.setDefaultTimeout(8000); await d.goto(url); await ready(d);
+    await c.context().close();
+  });
   await test('the history folds days, filters, selects, and brings back what was deleted', async () => {
     for (const width of [1440, 393]) {
       const p = await open({ viewport: { width, height: 900 } }); const wide = width > 1000;

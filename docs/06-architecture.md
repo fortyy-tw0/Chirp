@@ -40,3 +40,5 @@ Dependencies point one way: `app → ui, state → db → core`.
 ## The browser version
 
 It stores data in the browser and works offline after the first visit. Clearing site data erases it, and the app says so in Settings. It also has no phone lock and no automatic copies.
+
+A browser lets only one tab have the records open at a time. [`database.web.ts`](../src/state/database.web.ts) gives them up when a tab goes to the background or another tab asks, never in the middle of a save, and opens them again with the next read or write.

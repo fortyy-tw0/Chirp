@@ -58,6 +58,19 @@ function takeDate(text: string, today: Day): { text: string; date: Day } {
   );
 }
 
+/** Every match that does not directly follow something in `after`. A regular expression can say this itself, but iPhones before iOS 16.4 cannot read one that does, and would open a blank page. */
+function* findAll(text: string, re: RegExp, after: RegExp) {
+  for (let from = 0; from <= text.length;) {
+    re.lastIndex = from;
+    const m = re.exec(text);
+    if (!m) return;
+    const blocked = after.test(text.slice(0, m.index));
+    if (!blocked) yield m;
+    from = blocked ? m.index + (text.codePointAt(m.index)! > 0xffff ? 2 : 1) : m.index + Math.max(1, m[0].length);
+  }
+}
+const wholeWord = (text: string, word: string) => findAll(text, new RegExp(`${esc(word)}(?![\\p{L}\\p{N}])`, 'giu'), /[\p{L}\p{N}]$/u).next().value ?? null;
+
 /** Longest name wins, so "BPI Savings" is not mistaken for "BPI". */
 function findAccounts(text: string, accounts: ParseContext['accounts']) {
   const hits: { id: string; index: number; length: number }[] = [];
@@ -67,7 +80,7 @@ function findAccounts(text: string, accounts: ParseContext['accounts']) {
     return [{ id: a.id, key: a.name }, ...(unique && first !== a.name ? [{ id: a.id, key: first }] : [])];
   }).sort((a, b) => b.key.length - a.key.length);
   for (const { id, key } of keys) {
-    const m = new RegExp(`(?<![\\p{L}\\p{N}])${esc(key)}(?![\\p{L}\\p{N}])`, 'iu').exec(text);
+    const m = wholeWord(text, key);
     if (!m || hits.some((h) => h.id === id || (m.index < h.index + h.length && h.index < m.index + key.length))) continue;
     hits.push({ id, index: m.index, length: key.length });
   }
@@ -83,7 +96,7 @@ export function parseLine(line: string, ctx: ParseContext): ParseResult {
   const hits = findAccounts(rest, ctx.accounts);
   let masked = rest;
   for (const h of hits) masked = masked.slice(0, h.index) + ' '.repeat(h.length) + masked.slice(h.index + h.length);
-  const amounts = [...masked.matchAll(/(?<![\p{L}\p{N}.])(?:₱|\$|€|£|¥|php\s?|p(?=\d))?(\d[\d,]*(?:\.\d+)?)\s?(k|m)?(?![\p{L}\p{N}])/giu)];
+  const amounts = [...findAll(masked, /(?:₱|\$|€|£|¥|php\s?|p(?=\d))?(\d[\d,]*(?:\.\d+)?)\s?(k|m)?(?![\p{L}\p{N}])/giu, /[\p{L}\p{N}.]$/u)];
   if (amounts.length === 0) return fail('Add an amount, for example "lunch 250"');
   if (amounts.length > 1) return fail('Found more than one amount. Put each entry on its own line');
 
@@ -122,7 +135,7 @@ export function parseLine(line: string, ctx: ParseContext): ParseResult {
   if (type !== 'transfer') {
     const pool = ctx.categories.filter((c) => c.kind === type);
     const named = [...pool].sort((a, b) => b.name.length - a.name.length)
-      .find((c) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(c.name)}(?![\\p{L}\\p{N}])`, 'iu').test(masked));
+      .find((c) => wholeWord(masked, c.name));
     const past = ctx.history?.[note.toLowerCase()];
     const hint = HINTS.filter(([re]) => re.test(masked)).map(([, n]) => pool.find((c) => c.name === n)).find(Boolean);
     categoryId = (past && pool.some((c) => c.id === past) ? past : null) ?? named?.id ?? hint?.id ?? null;
