@@ -129,7 +129,7 @@ function ToastView({ toast, onDone, onRefresh, onError }: { toast: Toast; onDone
   }, [a, toast.undo]);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 96, alignItems: 'center' }}>
-      <Animated.View accessibilityLiveRegion="polite" style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }], backgroundColor: toast.error ? '#8E2328' : '#12262B', borderRadius: radius.md, paddingLeft: 16, paddingRight: 6, minHeight: 50, flexDirection: 'row', alignItems: 'center', maxWidth: 480 }}>
+      <Animated.View accessibilityLiveRegion="polite" style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }], backgroundColor: toast.error ? '#8E2328' : '#2B2B2B', borderRadius: radius.md, paddingLeft: 16, paddingRight: 6, minHeight: 50, flexDirection: 'row', alignItems: 'center', maxWidth: 480 }}>
         <T style={{ color: '#FFFFFF', flexShrink: 1, paddingVertical: 12 }}>{toast.message}</T>
         {toast.undo ? <Tap label="Undo" onPress={() => { onDone(); toast.undo!().then(onRefresh, (e: Error) => onError(e.message)); }} style={{ padding: 12 }}><T v="label" style={{ color: '#F5B83D' }}>Undo</T></Tap> : <View style={{ width: 10 }} />}
       </Animated.View>

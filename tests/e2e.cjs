@@ -146,17 +146,19 @@ let failed = 0;
   await test('accounts sit in one grid that can be dragged, listed and reordered from the menu', async () => {
     await go('/accounts'); await see('Net worth');
     const names = async () => { await page.waitForTimeout(700); const c = await page.getByTestId('account-card').filter({ visible: true }).all(); const l = await Promise.all(c.map(async (x) => ({ b: await x.boundingBox(), n: (await x.getAttribute('aria-label')).split(',')[0] }))); return l.sort((a, b) => a.b.y - b.b.y || a.b.x - b.b.x).map((x) => x.n); };
-    assert.deepEqual(await names(), ['Cash', 'Bank account']);
+    // Waits for the cards to stop moving. A wrong final order still fails.
+    const inOrder = async (want) => { let got; for (let i = 0; i < 8; i++) { got = await names(); if (got.join() === want.join()) return; } assert.deepEqual(got, want); };
+    await inOrder(['Cash', 'Bank account']);
     await gone('Bank accounts');
     const a = await page.getByTestId('account-card').first().boundingBox();
     await page.mouse.move(a.x + 60, a.y + 90); await page.mouse.down(); await page.waitForTimeout(700);
     await page.mouse.move(a.x + 120, a.y + 95, { steps: 4 }); await page.mouse.move(a.x + 260, a.y + 95, { steps: 8 }); await page.mouse.up();
-    assert.deepEqual(await names(), ['Bank account', 'Cash']);
+    await inOrder(['Bank account', 'Cash']);
     assert.match(page.url(), /accounts$/); // letting go must not open the card
     await page.reload(); await see('Net worth');
-    assert.deepEqual(await names(), ['Bank account', 'Cash']);
+    await inOrder(['Bank account', 'Cash']);
     await btn('Options for Cash').click(); await btn('Move earlier', false).click();
-    assert.deepEqual(await names(), ['Cash', 'Bank account']);
+    await inOrder(['Cash', 'Bank account']);
     await page.getByRole('radio', { name: 'List view' }).click();
     await page.waitForTimeout(700);
     assert.ok((await page.getByTestId('account-card').first().boundingBox()).width > 300);
