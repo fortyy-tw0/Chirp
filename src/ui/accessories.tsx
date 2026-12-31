@@ -17,7 +17,7 @@ export const FITS: Record<Pose, Fit> = {
   cheer: { width: 84.9, flip: true, top: [40, 9.5], brim: [40, 17], tilt: -13, scale: 1, near: [34.9, 32, 6.8], far: [54.9, 28.8, 5.9], temple: [18.2, 31.5], knot: [47.5, 56] },
 };
 
-const INK = '#3B2415';
+const INK = '#4A2F1D';
 const line = { stroke: INK, strokeWidth: 1.4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const petals = (n: number, r: number, draw: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => <G key={i} transform={`rotate(${(360 / n) * i}) translate(0 ${-r})`}>{draw(i)}</G>);
 

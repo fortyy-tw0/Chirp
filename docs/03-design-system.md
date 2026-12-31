@@ -145,6 +145,12 @@ Round buttons to go back, delete, archive and edit; one large card in the accoun
 
 It wears nothing by default, so every item sits straight on its head and eyes. People can dress it in one item for each. Neck items are drawn but switched off in `SLOTS`. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
 
+The scene fades on every edge into what surrounds it: the card's surface on wide screens, the page on phones. The bottom fade lies in front of the mascot, so its body melts into the ground instead of being cut. The bubble keeps a gap from the mascot, and on a card it is one step lighter than the card.
+
+Outlines are warm espresso (`#4A2F1D`), never black, with a faint gold rim on the side the sun is on.
+
+[`Avatar`](../src/ui/Avatar.tsx) is the simplified mascot for small sizes such as the sidebar: hat, glasses and beak in flat shapes. From about 72 px up, use `Bird`.
+
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
 
 On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out.

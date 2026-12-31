@@ -75,6 +75,16 @@ let failed = 0;
     assert.ok(mid > words.y + 20 && mid < words.y + words.height - 20, 'the pointer is clear of the rounded corners');
     assert.ok(words.y + words.height / 2 < bird.y + bird.height * 0.62, 'the bubble is level with the face');
   });
+  await test('the bubble keeps clear of the mascot, whose feet fade into the card', async () => {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); const p = await c.newPage();
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    await p.getByRole('tab', { name: 'Accounts' }).click(); await p.getByText('Net worth').waitFor(); await p.waitForTimeout(600);
+    const at = (l) => l.filter({ visible: true }).last().boundingBox();
+    const bird = await at(p.getByRole('button', { name: 'Dress up the mascot' })), tip = await at(p.getByTestId('pointer')), fade = await at(p.getByTestId('fade-bottom'));
+    assert.ok(tip.x >= bird.x + bird.width + 8, 'a gap between the mascot and the bubble');
+    assert.ok(fade.y + fade.height >= bird.y + bird.height && fade.x <= bird.x && fade.height >= 40, 'the fade covers the cut');
+    await c.close();
+  });
   await test('the mascot moves, and keeps still when the device asks for less motion', async () => {
     const moves = async (reducedMotion) => {
       const p = await open({ reducedMotion });
