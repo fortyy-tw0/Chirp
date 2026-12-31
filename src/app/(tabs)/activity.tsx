@@ -13,7 +13,7 @@ const PAGE = 200;
 export default function Activity() {
   const { repo, today, prefs } = useApp();
   const t = useTheme();
-  const params = useLocalSearchParams<{ categoryId?: string; month?: string }>();
+  const params = useLocalSearchParams<{ categoryId?: string; month?: string; type?: 'income' }>();
   const [month, setMonth] = useState<Day | null>(monthStart(today));
   const [search, setSearch] = useState('');
   const [type, setType] = useState<TxFilter['type']>();
@@ -22,6 +22,7 @@ export default function Activity() {
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   useEffect(() => { if (params.categoryId) { setCategory(params.categoryId); if (params.month) setMonth(params.month); } }, [params.categoryId, params.month]);
+  useEffect(() => { if (params.type) { setType(params.type); setMonth(null); } }, [params.type]);
   const hidden = prefs.hide === '1';
   const searching = search.trim().length > 0;
   const q = useQuery(async (r) => ({
@@ -30,13 +31,13 @@ export default function Activity() {
     accounts: await r.accounts(), cats: await r.categories(),
   }), [month, search, type, accountId, categoryId, limit]);
   const filters = Number(!!accountId) + Number(!!categoryId);
-  const clear = () => { setSearch(''); setType(undefined); setAccount(null); setCategory(null); router.setParams({ categoryId: undefined, month: undefined }); };
+  const clear = () => { setSearch(''); setType(undefined); setAccount(null); setCategory(null); router.setParams({ categoryId: undefined, month: undefined, type: undefined }); };
   return (
     <Screen title="Activity" actions={<IconButton soft icon={filters ? 'funnel' : 'funnel-outline'} label={filters ? `Filters, ${filters} on` : 'Filters'} onPress={() => setOpen(true)} />}>
       <View style={{ gap: 12 }}>
         <Field quiet label="Search" value={search} onChangeText={setSearch} placeholder="Search note, category or account" returnKeyType="search" autoCorrect={false} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {([[undefined, 'All'], ['expense', 'Expenses'], ['income', 'Income'], ['transfer', 'Transfers'], ['debt', 'Debt payments']] as const).map(([v, l]) => <Chip key={l} title={l} on={type === v} onPress={() => setType(v)} />)}
+          {([[undefined, 'All'], ['expense', 'Expenses'], ['income', 'Income'], ['transfer', 'Transfers'], ['debt', 'Debt payments']] as const).map(([v, l]) => <Chip key={l} title={l} on={type === v} onPress={() => { setType(v); router.setParams({ type: undefined }); }} />)}
         </View>
         {!searching && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

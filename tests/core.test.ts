@@ -260,7 +260,7 @@ group('balance insights', () => {
   const said = (d: BalanceInput) => balanceInsights(d).flatMap((x) => x.texts);
   it('states facts that match the balances', () => expect(said(base)).toEqual([
     'Bank is ₱4,000 below its maintaining balance.', 'Planned items bring your spendable money to its lowest on Dec 15, at ₱3,000.', 'Your net worth is up ₱200 since Dec 9.', 'Bank holds 75% of what you own.',
-    'At the pace of the last 30 days, your spendable money would last about 2 months.', 'What you owe comes to 10% of what you own.', 'Card is at 80% of its limit.']));
+    'At the pace of the last 30 days, your spendable money would last about 2 months.', 'What you owe comes to 10% of what you own.', 'You own ₱8,000 and owe ₱800.', 'Card is at 80% of its limit.']));
   it('warns before planned items run the money out', () => expect(said({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] })).toContain('Planned items would take your spendable money below zero on Dec 15.'));
   it('keeps hidden amounts hidden and invents nothing', () => {
     expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);

@@ -78,7 +78,7 @@ let failed = 0;
   await test('the bubble keeps clear of the mascot, whose feet fade into the card', async () => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); const p = await c.newPage();
     await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
-    await p.getByRole('tab', { name: 'Accounts' }).click(); await p.getByText('Net worth').waitFor(); await p.waitForTimeout(600);
+    await p.getByRole('tab', { name: 'Accounts' }).click(); await p.getByText('Net worth', { exact: true }).waitFor(); await p.waitForTimeout(600);
     const at = (l) => l.filter({ visible: true }).last().boundingBox();
     const bird = await at(p.getByRole('button', { name: 'Dress up the mascot' })), tip = await at(p.getByTestId('pointer')), fade = await at(p.getByTestId('fade-bottom'));
     assert.ok(tip.x >= bird.x + bird.width + 8, 'a gap between the mascot and the bubble');
@@ -327,12 +327,12 @@ let failed = 0;
     const words = async () => { await p.waitForTimeout(700); return (await p.getByTestId('bubble').filter({ visible: true }).last().innerText()).trim(); };
     const heard = [await words()];
     const tab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true }).last().click();
-    for (let i = 0; i < 4; i++) { await tab('Accounts'); await p.getByText('Net worth').waitFor(); await tab('Home'); heard.push(await words()); }
+    for (let i = 0; i < 4; i++) { await tab('Accounts'); await p.getByText('Net worth', { exact: true }).waitFor(); await tab('Home'); heard.push(await words()); }
     await p.reload(); await p.getByText('Last 7 days', { exact: true }).waitFor(); heard.push(await words());
     // Any pose may come up next, so all of them must be saved for a visit with no connection.
     await p.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).filter((r) => r.url.includes('/mascot/')).length === 11);
     assert.equal(new Set(heard).size, heard.length, heard.join(' / '));
-    await tab('Accounts'); await p.getByText('Net worth').waitFor();
+    await tab('Accounts'); await p.getByText('Net worth', { exact: true }).waitFor();
     await p.getByTestId('account-fill').nth(4).waitFor();
     const fills = await p.getByTestId('account-fill').evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.boxShadow, e.childElementCount].join('|'); }));
     assert.ok(fills.length >= 5);
@@ -385,7 +385,7 @@ let failed = 0;
     const days = p.getByTestId('daily-balance').getByRole('radio');
     assert.equal(await days.count(), 7);
     await p.waitForTimeout(1200);
-    assert.match(await days.last().getAttribute('aria-label'), new RegExp((await p.getByText('Net worth').filter({ visible: true }).locator('..').innerText()).match(/₱[\d,.]+/)[0].replace(/\./g, '\\.')), 'today matches net worth');
+    assert.match(await days.last().getAttribute('aria-label'), new RegExp((await p.getByTestId('net-worth').filter({ visible: true }).innerText()).match(/₱[\d,.]+/)[0].replace(/\./g, '\\.')), 'today matches net worth');
     // Nothing may lie over the buttons above the scene.
     for (const n of ['Add account', 'Hide amounts']) assert.ok(await p.getByLabel(n, { exact: true }).filter({ visible: true }).last().evaluate((e) => { const r = e.getBoundingClientRect(); return [0.15, 0.5, 0.85].every((y) => e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height * y))); }), n + ' is covered');
     await days.first().click(); await p.waitForFunction(() => document.querySelector('[data-testid=daily-balance] [role=radio]').getAttribute('aria-checked') === 'true');
@@ -425,6 +425,21 @@ let failed = 0;
   });
   const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit', '/mascot'];
   // Each size gets its own browser profile, so they can run side by side.
+  await Promise.all([[390, 844], [320, 568], [820, 1180]].map(([w, h]) => test(`Accounts has the same parts, in the same order, at ${w} by ${h}`, async () => {
+    const p = await open({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    await p.goto(url + '/accounts'); await p.getByText('Recent income').waitFor(); await p.waitForTimeout(500);
+    const at = async (l) => { const b = await l.filter({ visible: true }).last().boundingBox(); assert.ok(b); return b; };
+    const add = await at(p.getByLabel('Add account', { exact: true })), title = await at(p.getByRole('heading', { name: 'Accounts' })), net = await at(p.getByTestId('net-worth'));
+    const say = await at(p.getByTestId('balance-insight')), days = await at(p.getByTestId('daily-balance')), cards = await at(p.getByRole('radio', { name: 'Grid view' })), income = await at(p.getByRole('heading', { name: 'Recent income' }));
+    const tops = [add, title, net, days, cards, income].map((b) => b.y);
+    assert.deepEqual(tops, [...tops].sort((x, y) => x - y));
+    assert.ok(say.x + say.width < days.x && say.y > days.y && say.y + say.height <= days.y + days.height, 'the insight is beside the daily balance');
+    await p.getByLabel('Hide amounts', { exact: true }).filter({ visible: true }).last().click(); await p.getByTestId('net-worth').getByText('••••').waitFor(); await p.getByLabel('Show amounts', { exact: true }).filter({ visible: true }).last().click();
+    await p.getByRole('button', { name: 'View all: Recent income' }).click(); await p.getByText('All time').waitFor();
+    assert.equal(await p.getByRole('radio', { name: 'Income' }).filter({ visible: true }).last().getAttribute('aria-checked'), 'true');
+    await p.context().close();
+  })));
   // Heights are what is left between the bars of a phone's browser.
   await Promise.all([[393, 681], [390, 664], [375, 553], [320, 568]].map(([w, h]) => test(`the welcome page fits without scrolling at ${w} by ${h}`, async () => {
     const p = await open({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });

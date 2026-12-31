@@ -30,7 +30,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
 
   const cols = list ? 1 : width >= 860 ? 4 : width >= 560 ? 3 : 2;
   const w = (width - GAP * (cols - 1)) / cols;
-  const h = Math.round((list ? 76 : 148) * Math.min(1.5, Math.max(1, fontScale)));
+  const h = Math.round((list ? 76 : 156) * Math.min(1.5, Math.max(1, fontScale)));
   const place = (i: number) => ({ x: (i % cols) * (w + GAP), y: Math.floor(i / cols) * (h + GAP) });
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const ids = order.filter((id) => byId.has(id));

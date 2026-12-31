@@ -146,7 +146,7 @@ export function balanceInsights(d: BalanceInput): Insight[] {
     const days = Math.floor((liquid * 30) / d.spent30);
     say('last', '/forecast', 'smile', `At the pace of the last 30 days, your spendable money would last about ${days < 60 ? `${days} ${days === 1 ? 'day' : 'days'}` : days < 730 ? `${Math.floor(days / 30)} months` : `${Math.floor(days / 365)} years`}.`);
   }
-  if (owe > 0 && own > 0) say('owe', '/accounts', owe > own ? 'tired' : 'smile', owe > own ? 'You owe more than you own right now.' : `What you owe comes to ${percentOf(owe, own)}% of what you own.`);
+  if (owe > 0 && own > 0) say('owe', '/accounts', owe > own ? 'tired' : 'smile', owe > own ? 'You owe more than you own right now.' : `What you owe comes to ${percentOf(owe, own)}% of what you own.`, ...(d.hidden ? [] : [`You own ${m(own)} and owe ${m(owe)}.`]));
   for (const a of d.accounts) if (a.type === 'credit' && a.creditLimit && a.balance < 0 && percentOf(-a.balance, a.creditLimit) >= 30) say(`card:${a.name}`, '/accounts', 'think', `${a.name} is at ${percentOf(-a.balance, a.creditLimit)}% of its limit.`);
   if (!out.length) say('new', '/entry', 'wave', 'Log a few entries and I can show how your balance moves.');
   return out;

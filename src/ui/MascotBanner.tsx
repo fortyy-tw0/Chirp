@@ -36,7 +36,10 @@ export function MascotBanner({ pose, top, children, onPress, label, still, card,
   const t = useTheme();
   const { prefs } = useApp();
   const hat = !!useWear().head;
-  const small = useWindowDimensions().width < 350;
+  const screen = useWindowDimensions().width;
+  const small = screen < 350;
+  // The page stops at 640 px, so on a tablet the scene has sides that would show.
+  const sides = card || screen > 640;
   const height = small ? 117 : 146;
   const room = small ? 30 : 40;
   const pad = small ? 12 : 16;
@@ -49,7 +52,7 @@ export function MascotBanner({ pose, top, children, onPress, label, still, card,
     <View style={[{ overflow: 'hidden' }, card ? { flex: 1, justifyContent: 'flex-end' } : { marginHorizontal: -16 }]}>
       <Scene id={prefs.scene} live />
       <Fade from="top" color={t.bg} style={{ left: 0, right: 0, top: -1, height: !card ? '55%' : top ? '70%' : 36 }} />
-      {card && <><Fade from="left" color={t.bg} style={{ left: -1, top: 0, bottom: 0, width: SIDES }} /><Fade from="right" color={t.bg} style={{ right: -1, top: 0, bottom: 0, width: SIDES }} /></>}
+      {sides && <><Fade from="left" color={t.bg} style={{ left: -1, top: 0, bottom: 0, width: SIDES }} /><Fade from="right" color={t.bg} style={{ right: -1, top: 0, bottom: 0, width: SIDES }} /></>}
       <View style={{ paddingHorizontal: 16, paddingTop: top ? 14 : 26, gap: hat ? 34 : 10 }}>
         {top}
         <View style={{ flexDirection: 'row', minHeight: height, marginTop: hat && !top ? 16 : 0 }}>

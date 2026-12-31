@@ -36,11 +36,11 @@ export function txView(x: Tx, accountId?: string) {
     icon: x.type === 'transfer' ? 'swap-horizontal' : x.type.startsWith('debt') ? 'people' : x.categoryIcon ?? 'help',
   };
 }
-export function TxRow({ x, first, accountId, hidden }: { x: Tx; first?: boolean; accountId?: string; hidden?: boolean }) {
+export function TxRow({ x, first, accountId, hidden, day }: { /** For a list that is not grouped by day. */ day?: string; x: Tx; first?: boolean; accountId?: string; hidden?: boolean }) {
   const t = useTheme();
   const v = txView(x, accountId);
   const open = () => router.push(x.type.startsWith('debt') ? '/debts' : { pathname: '/entry', params: { id: x.id } });
-  return <Row first={first} testID="tx-row" onPress={open} title={v.title} subtitle={[x.note && x.categoryName, v.where, time12(clockAt(x.occurredAt, x.tzOffsetMin))].filter(Boolean).join(', ')}
+  return <Row first={first} testID="tx-row" onPress={open} title={v.title} subtitle={[!day && x.note && x.categoryName, v.where, day ?? time12(clockAt(x.occurredAt, x.tzOffsetMin))].filter(Boolean).join(', ')}
     left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
 }
 
@@ -64,6 +64,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
           <View style={{ gap: 2 }}>
             <T v="tiny" lines={1} style={ink}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount('title')}
+            {!owes && !!a.minBalance && !hidden && <T v="tiny" lines={1} style={ink}>Keep at least {formatMoney(a.minBalance, a.currency, { trim: true })}</T>}
             {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: ink.color }} /></View>}
           </View>
         </>
