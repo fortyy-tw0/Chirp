@@ -44,7 +44,7 @@ export default function Accounts() {
         const owe = -sum(list.filter((a) => a.baseBalance < 0).map((a) => a.baseBalance));
         const heading = <View style={{ marginBottom: 6 }}><T v="display" accessibilityRole="header">{TITLE}</T><T tone="ink2">{SUBTITLE}</T></View>;
         const banner = (
-          <MascotBanner card={wide} top={wide && heading} pose="smile">
+          <MascotBanner hero card={wide} top={wide && heading} pose="smile">
             <View><T v="small" tone="ink2">Net worth</T><Money count value={own - owe} code={repo.base} v={narrow || Math.abs(own - owe) >= 1e8 ? 'title' : 'display'} hidden={hidden} /></View>
             {owe > 0 && <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You own</T><Money value={own} code={repo.base} v="label" trim hidden={hidden} /></View>

@@ -145,7 +145,7 @@ Round buttons to go back, delete, archive and edit; one large card in the accoun
 
 It wears nothing by default, so every item sits straight on its head and eyes. People can dress it in one item for each. Neck items are drawn but switched off in `SLOTS`. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
 
-The scene fades on every edge into what surrounds it: the card's surface on wide screens, the page on phones. The bottom fade lies in front of the mascot, so its body melts into the ground instead of being cut. The bubble keeps a gap from the mascot, and on a card it is one step lighter than the card.
+The scene fades on every edge into what surrounds it: the card's surface on wide screens, the page on phones. The bottom fade lies in front of the mascot, so its body melts into the ground instead of being cut. On Accounts the mascot is a little smaller and its ground fade is taller; the values are together in `HERO`. The bubble keeps a gap from the mascot, and on a card it is one step lighter than the card.
 
 Outlines are warm espresso (`#4A2F1D`), never black, with a faint gold rim on the side the sun is on.
 
