@@ -125,6 +125,8 @@ npm start
 
 Then press `w` for the browser, or scan the code with a phone. Choose **Explore with sample data** to look around.
 
+The web version can also be added to a phone's home screen, where it opens full screen like an app: open it in Safari or Chrome, tap Share, then **Add to Home Screen**.
+
 ### Check it
 
 ```bash

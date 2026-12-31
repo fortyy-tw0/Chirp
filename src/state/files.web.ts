@@ -1,6 +1,11 @@
 export const canAutoBackup = false;
 
 export async function shareText(name: string, mime: string, text: string): Promise<void> {
+  // An iPhone or iPad cannot download from an app on its home screen. The share sheet has "Save to Files" instead.
+  const file = new File([text], name, { type: mime });
+  if ((/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && navigator.canShare?.({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); } catch (e) { if ((e as Error).name === 'AbortError') return; }
+  }
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement('a');
   a.href = url;

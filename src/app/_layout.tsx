@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { prepareOffline } from '../state/offline';
+import { matchPage, prepareOffline } from '../state/offline';
 import { AppProvider, useApp } from '../state/app';
 import { ART, Bird } from '../ui/Bird';
 import { LOGOS } from '../ui/logos';
@@ -28,6 +28,7 @@ function Gate() {
   const t = useTheme();
   const wide = useWide();
   useEffect(() => { if (status !== 'loading') { void SplashScreen.hideAsync(); prepareOffline([...Object.values(ART), ...Object.values(LOGOS)]).catch(() => {}); } }, [status]);
+  useEffect(() => matchPage(t.bg), [t.bg]);
   useEffect(() => { if (locked && status === 'ready') void unlock(); }, [locked, status, unlock]);
   const full = { flex: 1, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 } as const;
   if (status === 'loading') return <View style={full}><Bird size={150} /></View>;

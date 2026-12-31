@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '..', 'dist');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.png': 'image/png', '.json': 'application/json' };
 if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('Build first: npm run build:web'); process.exit(1); }
 const server = http.createServer((q, r) => {
   let f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
@@ -440,6 +440,22 @@ let failed = 0;
     assert.equal(await p.getByRole('radio', { name: 'Income' }).filter({ visible: true }).last().getAttribute('aria-checked'), 'true');
     await p.context().close();
   })));
+  await test('the site can be added to a home screen, and an iPhone saves files through the share sheet', async () => {
+    const p = await open({ isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1' });
+    await p.addInitScript(() => { navigator.canShare = () => true; navigator.share = async ({ files }) => { window.shared = [files[0].name, (await files[0].text()).length]; }; });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    const icons = await p.evaluate(async () => {
+      const m = await (await fetch(document.querySelector('link[rel=manifest]').href)).json();
+      const size = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i.naturalWidth; };
+      return { full: m.display, ios: await size(document.querySelector('link[rel=apple-touch-icon]').href), all: await Promise.all(m.icons.map(async (i) => `${await size(i.src)}x${await size(i.src)}` === i.sizes)) };
+    });
+    assert.deepEqual(icons, { full: 'standalone', ios: 180, all: [true, true, true] });
+    await p.goto(url + '/settings'); await p.getByText('Save a full backup').click();
+    await p.waitForFunction(() => window.shared);
+    const [name, size] = await p.evaluate(() => window.shared);
+    assert.match(name, /\.json$/); assert.ok(size > 1000);
+    await p.context().close();
+  });
   // Heights are what is left between the bars of a phone's browser.
   await Promise.all([[393, 681], [390, 664], [375, 553], [320, 568]].map(([w, h]) => test(`the welcome page fits without scrolling at ${w} by ${h}`, async () => {
     const p = await open({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
