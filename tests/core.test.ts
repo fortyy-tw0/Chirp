@@ -302,7 +302,7 @@ group('colors', () => {
     expect(cardColor({ type: 'cash', color: pickedColor('#FFCB3D') })).toBe(pickedColor('#FFCB3D')); expect(contrast(hexOf(CASH_GREEN, []), '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
   });
   it('shades a card without losing its text', () => { for (const c of [...BRANDS.map((b) => b.color), hexOf(CASH_GREEN, []), '#FFFFFF', '#000000', '#FF0000', '#80FF00']) { const x = shades(c); expect(x.from, c).not.toBe(x.to); for (const end of [x.from, x.to]) expect(contrast(end, x.ink), c + end).toBeGreaterThanOrEqual(Math.min(4.5, contrast(c, x.ink))); } });
-  it('keeps small icons visible on either theme', () => { for (const s of ['#FFFFFF', '#181818']) for (const c of ['#000000', '#FFFFFF', '#FFFF00', '#000080']) expect(contrast(visibleOn(c, s), s), c + s).toBeGreaterThanOrEqual(1.99); });
+  it('keeps small icons visible on either theme', () => { for (const s of ['#FFFFFF', '#1E1E1E']) for (const c of ['#000000', '#FFFFFF', '#FFFF00', '#000080']) expect(contrast(visibleOn(c, s), s), c + s).toBeGreaterThanOrEqual(1.99); });
 });
 
 group('banks and e-wallets', () => {

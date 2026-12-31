@@ -21,11 +21,11 @@ export type Theme = typeof light;
 /** Neutral black and grey, with no tint, so the yellow is the only color that stands out. */
 const dark: Theme = {
   ...light, scheme: 'dark',
-  bg: '#0A0A0A', surface: '#181818', sunken: '#262626', line: '#363636', overlay: 'rgba(0,0,0,0.6)',
+  bg: '#121212', surface: '#1E1E1E', sunken: '#2B2B2B', line: '#3B3B3B', overlay: 'rgba(0,0,0,0.6)',
   ink: '#F5F5F5', ink2: '#BFBFBF', ink3: '#A1A1A1',
   primary: '#FFCE4A', primarySoft: '#3A2B12', mark: '#FFCB3D', markSoft: '#6B5226',
   positive: '#6FD396', positiveSoft: '#153324', negative: '#FF9A9A', negativeSoft: '#3D1E20', warn: '#FFA868', warnSoft: '#3A2413',
-  hero: '#141414', onHero: '#FFF3CF', onHero2: '#D8C48C',
+  hero: '#1B1B1B', onHero: '#FFF3CF', onHero2: '#D8C48C',
   series: ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'],
   other: '#8C8C8C',
 };

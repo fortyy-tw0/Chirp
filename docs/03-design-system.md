@@ -38,15 +38,15 @@ All tokens live in [`src/ui/theme.ts`](../src/ui/theme.ts).
 
 | Color role | Light | Dark |
 |---|---|---|
-| Background / surface / sunken | `#FAF8F2` / `#FFFFFF` / `#F1EDE2` | `#0A0A0A` / `#181818` / `#262626` |
+| Background / surface / sunken | `#FAF8F2` / `#FFFFFF` / `#F1EDE2` | `#121212` / `#1E1E1E` / `#2B2B2B` |
 | Text: main / second / third | `#221F15` / `#57523F` / `#6E6852` | `#F5F5F5` / `#BFBFBF` / `#A1A1A1` |
 | Accent: buttons and selections, with dark text | `#FFCB3D` | `#FFCB3D` |
 | Primary: the accent as readable text / soft fill | `#7A5200` / `#FFF0C2` | `#FFCE4A` / `#3A2B12` |
 | Mark: lines, bars, decorative icons | `#EBA900` | `#FFCB3D` |
 | Positive / negative / warning | `#1A7341` / `#BC2F35` / `#A34700` | `#6FD396` / `#FF9A9A` / `#FFA868` |
-| Panel | `#FFE08A` | `#141414` |
+| Panel | `#FFE08A` | `#1B1B1B` |
 
-The dark theme is neutral black and grey with no tint. The rice fields behind the mascot turn charcoal at night to match.
+The dark theme is a soft neutral black and grey with no tint. The rice fields behind the mascot turn charcoal at night to match.
 
 Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system: SF Pro Text for body text, and SF Pro Display for large headings (hero, display, title) and balances (`big` in `fonts.ts`). Apple licenses it for its own platforms only, so it is not bundled. Android and other browsers get Inter, which ships with the app. To change it, edit [`fonts.ts`](../src/ui/fonts.ts); San Francisco stays in [`fonts.ios.ts`](../src/ui/fonts.ios.ts).
 

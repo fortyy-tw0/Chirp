@@ -19,7 +19,7 @@ export function Glass({ radius }: { radius: number }) {
   const id = 'g' + useId().replace(/\W/g, '');
   const dark = t.scheme === 'dark';
   const web = Platform.OS === 'web';
-  const fill = dark ? `rgba(20,20,20,${web ? 0.42 : 0.88})` : `rgba(255,255,255,${web ? 0.5 : 0.9})`;
+  const fill = dark ? `rgba(26,26,26,${web ? 0.42 : 0.88})` : `rgba(255,255,255,${web ? 0.5 : 0.9})`;
   const rim = dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.8)';
   const shade = dark ? '0 8px 20px rgba(0,0,0,0.35)' : '0 8px 20px rgba(70,50,0,0.12)';
   const shine = `inset 0.5px 1px 1px ${dark ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,1)'}, inset -0.5px -0.5px 1px ${dark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.7)'}, inset 0 -8px 14px ${dark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.2)'}`;

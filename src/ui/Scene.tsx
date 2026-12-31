@@ -11,7 +11,7 @@ const TOWERS = [[-190, 60, 34], [-140, 88, 28], [-100, 70, 36], [-50, 104, 30], 
 
 const PLACES: Record<string, { name: string; look: (dark: boolean, t: Theme) => Look }> = {
   fields: { name: 'Rice fields', look: (d) => { const c = d ? ['#3B3B3B', '#2C2C2C', '#1D1D1D', '#7A6A45'] : ['#A9CFAE', '#86BD7C', '#5FA262', '#D9E48F']; return {
-    sky: d ? ['#141414', '#453A2A', '#B07C38'] : ['#CDEBF5', '#E7F3E4', '#FFE9AE'], sun: d ? '#FFD36B' : '#FFCB45', cloud: d ? '#6E6353' : '#FFFFFF', land: <>
+    sky: d ? ['#1B1B1B', '#453A2A', '#B07C38'] : ['#CDEBF5', '#E7F3E4', '#FFE9AE'], sun: d ? '#FFD36B' : '#FFCB45', cloud: d ? '#6E6353' : '#FFFFFF', land: <>
       <Path d={hill.far} fill={c[0]} /><Path d={hill.mid} fill={c[1]} />
       <G fill="none" stroke={c[3]} strokeWidth={2} opacity={0.65}><Path d="M230 160 Q300 150 345 134 T480 134" /><Path d="M210 175 Q300 166 355 148 T480 148" /><Path d="M190 190 Q300 182 365 163 T480 164" /></G>
       <Path d={hill.near} fill={c[2]} />
