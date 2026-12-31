@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, weekday } from '../core/dates';
+import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, shortDate, weekday } from '../core/dates';
 import { formatMoney } from '../core/money';
 import { Bird, type Pose } from './Bird';
 import { Marker, NATIVE, Page, Stagger, useCount, useReduced } from './motion';
@@ -105,8 +105,9 @@ export function Row({ left, title, subtitle, right, onPress, first, chevron, lab
 }
 export function Chip({ title, on, onPress, icon, color }: { title: string; on?: boolean; onPress: () => void; icon?: string; color?: string }) {
   const t = useTheme();
+  const fill = useContext(OnCard) ? t.sunken : t.surface;
   return (
-    <Tap onPress={onPress} label={title} role="radio" selected={!!on} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.accent : t.surface }}>
+    <Tap onPress={onPress} label={title} role="radio" selected={!!on} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.accent : fill }}>
       {icon && <Icon name={icon} size={16} color={on ? t.onAccent : color ?? t.ink2} />}
       <T v="label" tone={on ? 'onAccent' : 'ink'}>{title}</T>
     </Tap>
@@ -223,37 +224,51 @@ export function Select<V extends string | null>({ label, value, options, onChang
   );
 }
 
-export function DateField({ label, value, onChange, today, error, hint, min, max, optional, testID }: { label: string; value: Day | null; onChange: (d: Day | null) => void; today: Day; error?: string; hint?: string; min?: Day; max?: Day; optional?: boolean; testID?: string }) {
+/** One month of days to choose from. */
+export function MonthGrid({ month, onMonth, value, onPick, today, min, max, mark, say }: { month: Day; onMonth: (m: Day) => void; value: Day | null; onPick: (d: Day) => void; today: Day; min?: Day; max?: Day; /** Drawn under the number. */ mark?: (d: Day) => ReactNode; /** Added to what a screen reader hears. */ say?: (d: Day) => string }) {
   const t = useTheme();
-  const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(monthStart(value ?? today));
   const n = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)));
   const cells = [...Array(weekday(month)).fill(null), ...Array.from({ length: n }, (_, i) => month.slice(0, 8) + String(i + 1).padStart(2, '0'))] as (Day | null)[];
   while (cells.length % 7) cells.push(null);
-  const pick = (d: Day | null) => { onChange(d); setOpen(false); };
   return (
-    <FieldShell label={label} error={error} hint={hint}>
-      <PickerFace testID={testID} label={label} error={error} icon="calendar-outline" text={value && isDay(value) ? relativeDay(value, today) : 'No date'} onPress={() => { setMonth(monthStart(value ?? today)); setOpen(true); }} />
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <IconButton icon="chevron-back" label="Previous month" onPress={() => onMonth(addMonths(month, -1))} />
+        <T v="heading">{monthYear(month)}</T>
+        <IconButton icon="chevron-forward" label="Next month" onPress={() => onMonth(addMonths(month, 1))} />
+      </View>
+      <View>
+        <View style={{ flexDirection: 'row' }}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <T key={i} v="tiny" tone="ink3" center style={{ flex: 1, paddingBottom: 6 }}>{d}</T>)}</View>
+        {Array.from({ length: cells.length / 7 }, (_, w) => (
+          <View key={w} style={{ flexDirection: 'row' }}>
+            {cells.slice(w * 7, w * 7 + 7).map((d, i) => d ? (
+              <Tap key={i} role="radio" selected={d === value} label={relativeDay(d, today) + (say?.(d) ?? '')} disabled={(!!min && d < min) || (!!max && d > max)} onPress={() => onPick(d)} style={{ flex: 1, height: mark ? 50 : 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: d === value ? t.accent : d === today ? t.primarySoft : 'transparent' }}>
+                <T tone={d === value ? 'onAccent' : d === today ? 'primary' : 'ink'}>{Number(d.slice(8))}</T>
+                {mark?.(d)}
+              </Tap>
+            ) : <View key={i} style={{ flex: 1 }} />)}
+          </View>
+        ))}
+      </View>
+    </>
+  );
+}
+export function DateField({ label, value, onChange, today, error, hint, min, max, optional, testID, tile }: { /** A small tile that names itself, for two side by side. The text stands for no date. */ tile?: string; label: string; value: Day | null; onChange: (d: Day | null) => void; today: Day; error?: string; hint?: string; min?: Day; max?: Day; optional?: boolean; testID?: string }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(monthStart(value ?? today));
+  const fill = useContext(OnCard) ? t.sunken : t.surface;
+  const pick = (d: Day | null) => { onChange(d); setOpen(false); };
+  const show = () => { setMonth(monthStart(value ?? today)); setOpen(true); };
+  const day = value ? `${shortDate(value)}, ${value.slice(0, 4)}` : tile;
+  return (
+    <FieldShell label={label} error={error} hint={hint} quiet={!!tile}>
+      {tile ? <Tap testID={testID} label={`${label}: ${day}`} onPress={show} style={{ gap: 2, paddingHorizontal: 13, paddingVertical: 9, minHeight: 52, justifyContent: 'center', borderRadius: radius.md, backgroundColor: fill }}><T v="tiny" tone="ink3">{label}</T><T v="label" lines={1}>{day}</T></Tap>
+        : <PickerFace testID={testID} label={label} error={error} icon="calendar-outline" text={value && isDay(value) ? relativeDay(value, today) : 'No date'} onPress={show} />}
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton icon="chevron-back" label="Previous month" onPress={() => setMonth(addMonths(month, -1))} />
-          <T v="heading">{monthYear(month)}</T>
-          <IconButton icon="chevron-forward" label="Next month" onPress={() => setMonth(addMonths(month, 1))} />
-        </View>
-        <View>
-          <View style={{ flexDirection: 'row' }}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <T key={i} v="tiny" tone="ink3" center style={{ flex: 1, paddingBottom: 6 }}>{d}</T>)}</View>
-          {Array.from({ length: cells.length / 7 }, (_, w) => (
-            <View key={w} style={{ flexDirection: 'row' }}>
-              {cells.slice(w * 7, w * 7 + 7).map((d, i) => d ? (
-                <Tap key={i} role="radio" selected={d === value} label={relativeDay(d, today)} disabled={(!!min && d < min) || (!!max && d > max)} onPress={() => pick(d)} style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: d === value ? t.accent : d === today ? t.primarySoft : 'transparent' }}>
-                  <T tone={d === value ? 'onAccent' : d === today ? 'primary' : 'ink'}>{Number(d.slice(8))}</T>
-                </Tap>
-              ) : <View key={i} style={{ flex: 1 }} />)}
-            </View>
-          ))}
-        </View>
+        <MonthGrid month={month} onMonth={setMonth} value={value} onPick={pick} today={today} min={min} max={max} />
         {(!min || min <= today) && (!max || max >= today) && value !== today && <Button kind="soft" title="Today" onPress={() => pick(today)} />}
-        {optional && value && <Button kind="ghost" title="No date" onPress={() => pick(null)} />}
+        {optional && value && <Button kind="ghost" title={tile ?? 'No date'} onPress={() => pick(null)} />}
       </Sheet>
     </FieldShell>
   );

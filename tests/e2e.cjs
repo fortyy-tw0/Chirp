@@ -30,7 +30,10 @@ let failed = 0;
     p.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) problems.push(m.text()); });
     return p;
   };
+  // ONLY and SKIP take part of a name, to run some of the tests. Those up to 'the tab bar, theme' share one page and need each other.
+  const { ONLY, SKIP } = process.env;
   const test = async (name, fn) => {
+    if ((ONLY && !new RegExp(ONLY).test(name)) || (SKIP && new RegExp(SKIP).test(name))) return;
     try { await fn(); console.log(`ok    ${name}`); } catch (e) { failed += 1; console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fail-${failed}.png` }); }
   };
   const page = await open();
@@ -312,7 +315,7 @@ let failed = 0;
   await test('the tab bar, theme and hidden amounts work', async () => {
     await page.context().setOffline(false);
     await go('/'); await see('Sam');
-    for (const [tab, text] of [['Accounts', 'Net worth'], ['Plan', 'Forecast'], ['Activity', 'Expenses'], ['Home', 'Sam']]) { await page.getByRole('tab', { name: tab }).last().click(); await see(text); }
+    for (const [tab, text] of [['Accounts', 'Net worth'], ['Plan', 'Forecast'], ['Activity', 'Calendar'], ['Home', 'Sam']]) { await page.getByRole('tab', { name: tab }).last().click(); await see(text); }
     await btn('Hide amounts').click(); await see('••••'); await btn('Show amounts').click();
     await go('/settings');
     await page.getByText('Dark', { exact: true }).last().click();
@@ -380,6 +383,37 @@ let failed = 0;
     }
     await p.goto(url + '/accounts'); await p.getByLabel('Options for Logo project').first().click(); await p.getByText('Delete', { exact: true }).click(); await p.getByText('Entry deleted').waitFor();
     await p.getByText('Undo').click(); await p.getByText('Logo project').first().waitFor();
+    await p.context().close();
+  });
+  await test('the history folds days, filters, selects, and brings back what was deleted', async () => {
+    for (const width of [1440, 393]) {
+      const p = await open({ viewport: { width, height: 900 } }); const wide = width > 1000;
+      const rows = p.getByTestId('tx-row').filter({ visible: true }), btn = (name) => p.getByLabel(name, { exact: true }).filter({ visible: true }).last();
+      await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+      await p.goto(url + '/activity'); await rows.first().waitFor();
+      const all = await rows.count();
+      await p.getByLabel(/^Today, .* hide entries$/).click(); await p.getByLabel(/^Today, .* show entries$/).click(); await p.waitForTimeout(300); assert.equal(await rows.count(), all);
+      await btn('Select items').click(); await rows.nth(0).click(); await rows.nth(1).click(); await p.getByText('2 selected').waitFor();
+      await btn('Delete selected').click(); await p.getByText('2 entries deleted').waitFor(); await p.waitForTimeout(400); assert.equal(await rows.count(), all - 2);
+      await btn('Recently deleted').click(); await p.getByText('Restore', { exact: true }).first().click(); await p.getByText('Entry restored').waitFor();
+      await btn('Close').click(); await p.waitForTimeout(500); assert.equal(await rows.count(), all - 1);
+      if (!wide) await btn('Filters').click();
+      await p.getByRole('radio', { name: 'Income', exact: true }).filter({ visible: true }).click(); await p.getByText(/^\d+ incomes?$/).waitFor();
+      if (!wide) await p.getByText('Show results').click();
+      await p.waitForTimeout(400); assert.ok((await rows.count()) < 6);
+      await btn('Clear filters').click(); await p.waitForTimeout(400); assert.equal(await rows.count(), all - 1);
+      await btn('Calendar').click(); await btn('Previous month').click(); await p.getByLabel(/November 15|Nov 15/).or(p.getByRole('radio').filter({ hasText: /^15$/ })).first().click();
+      await p.waitForTimeout(500); assert.equal(await p.getByLabel(/hide entries$/).filter({ visible: true }).count() <= 1, true);
+      await p.context().close();
+    }
+  });
+  await test('Plan gives each part its own card, and each one opens', async () => {
+    const p = await open();
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    for (const [name, to, words] of [[/^Category budgets\. 6 budgets/, '/budgets', 'Budgets'], [/^Personal goals\. 2 goals/, '/goals', 'Goals'], [/^Debt\. 1 debt/, '/debts', 'Tita Rosa'], [/^Money owed to you\. 1 debt/, '/debts', 'Marco'], [/^Planned payments\. 5 planned/, '/planned', 'Planned'], ['Forecast', '/forecast', 'Forecasted cash flow'], ['Categories', '/categories', 'Categories'], ['Reports', '/reports', 'Reports'], ['Settings', '/settings', 'Settings']]) {
+      await p.goto(url + '/plan'); await p.getByRole('button', { name, exact: true }).filter({ visible: true }).last().click();
+      await p.waitForURL((u) => u.pathname === to); await p.getByText(words, { exact: true }).filter({ visible: true }).last().waitFor();
+    }
     await p.context().close();
   });
   await test('any color can be picked from the wheel, the bar or a code', async () => {
@@ -458,7 +492,7 @@ let failed = 0;
     for (const n of ['Add account', 'Hide amounts']) assert.ok(await p.getByLabel(n, { exact: true }).filter({ visible: true }).last().evaluate((e) => { const r = e.getBoundingClientRect(); return [0.15, 0.5, 0.85].every((y) => e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height * y))); }), n + ' is covered');
     await days.first().click(); await p.waitForFunction(() => document.querySelector('[data-testid=daily-balance] [role=radio]').getAttribute('aria-checked') === 'true');
     await p.keyboard.press('e'); await at('/plan'); await on('Plan');
-    await p.getByText('Budgets').filter({ visible: true }).last().click(); await at('/budgets'); await on('Plan');
+    await p.getByText('Category budgets').filter({ visible: true }).last().click(); await at('/budgets'); await on('Plan');
     await side.getByRole('tab', { name: 'Home' }).click(); await at('/'); await on('Home');
     await p.keyboard.press('p'); await at('/settings');
     await p.keyboard.press('r'); await at('/activity'); await on('Activity');
@@ -505,7 +539,7 @@ let failed = 0;
     assert.ok(say.x + say.width < days.x && say.y > days.y && say.y + say.height <= days.y + days.height, 'the insight is beside the daily balance');
     await p.getByLabel('Hide amounts', { exact: true }).filter({ visible: true }).last().click(); await p.getByTestId('net-worth').getByText('••••').waitFor(); await p.getByLabel('Show amounts', { exact: true }).filter({ visible: true }).last().click();
     await p.getByRole('button', { name: 'View all: Recent income' }).click(); await p.getByText('All time').waitFor();
-    assert.equal(await p.getByRole('radio', { name: 'Income' }).filter({ visible: true }).last().getAttribute('aria-checked'), 'true');
+    await p.getByText('Showing Income').waitFor();
     await p.context().close();
   })));
   await test('the site can be added to a home screen, and an iPhone saves files through the share sheet', async () => {

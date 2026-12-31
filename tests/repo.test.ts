@@ -10,6 +10,24 @@ import { addSampleData, renameOldSample } from '../src/db/sample';
 import { totals } from '../src/core/analytics';
 
 group('transactions', () => {
+  it('deletes several together, lists them for 30 days and brings them back', async () => {
+    const { repo, cash, cats, tx, balance, setToday } = await setup();
+    const a = await repo.saveTx(tx({ amount: 100 })), b = await repo.saveTx(tx({ amount: 200 }));
+    await repo.saveTx(tx({ type: 'income', amount: 5000 }));
+    expect((await repo.txTotals()).find((x) => x.type === 'expense')).toMatchObject({ count: 2, total: 300 });
+    expect(await repo.txTotals({ type: 'income' })).toEqual([{ type: 'income', count: 1, total: 5000 }]);
+    await repo.deleteMany([a, b]);
+    expect(await balance(cash)).toBe(105000);
+    expect((await repo.deletedTxs()).map((x) => x.id).sort()).toEqual([a, b].sort());
+    await repo.restoreTx(a);
+    expect((await repo.deletedTxs()).map((x) => x.id)).toEqual([b]);
+    // A bill marked as not paid is no entry to bring back: it can be paid again.
+    const rule = await repo.saveRule({ name: 'Net', kind: 'bill', amount: 900, accountId: cash, categoryId: cats.Home, frequency: 'monthly', interval: 1, anchor: TODAY, endDate: null, autoPost: false }, TODAY);
+    await repo.payOccurrence(rule, TODAY, TODAY, '12:00');
+    setToday('2026-06-16'); await repo.reopenOccurrence(rule, TODAY);
+    expect((await repo.deletedTxs()).map((x) => x.id)).toEqual([b]);
+    setToday('2026-07-20'); expect(await repo.deletedTxs()).toEqual([]);
+  });
   it('moves balances on create, edit, delete and undo', async () => {
     const { repo, cash, bank, tx, balance } = await setup();
     const id = await repo.saveTx(tx({ amount: 2550 }));

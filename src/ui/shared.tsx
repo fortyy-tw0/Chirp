@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { clockAt, time12 } from '../core/dates';
+import { clockAt, type Day, diffDays, monthName, relativeDay, shortDate, time12, WEEKDAYS, weekday } from '../core/dates';
 import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
 import { useApp, useSubmit } from '../state/app';
@@ -45,12 +45,14 @@ export function txView(x: Tx, accountId?: string) {
 }
 const openEntry = (x: Tx) => router.push(x.type.startsWith('debt') ? '/debts' : { pathname: '/entry', params: { id: x.id } });
 /** One entry on its own card, under its time, with a dot on the line that runs down the list. */
-export function EntryCard({ x, accountId, hidden, day, onMenu }: { x: Tx; /** The account whose page this is. */ accountId?: string; hidden?: boolean; /** For a list that is not grouped by day. */ day?: string; onMenu: () => void }) {
+export function EntryCard({ x, accountId, hidden, day, onMenu, picked, onPick }: { /** Set while entries are being selected. */ picked?: boolean; onPick?: () => void; x: Tx; /** The account whose page this is. */ accountId?: string; hidden?: boolean; /** For a list that is not grouped by day. */ day?: string; onMenu: () => void }) {
   const t = useTheme();
   const v = txView(x, accountId);
   const moved = x.type === 'transfer';
   const where = moved && accountId ? (x.toAccountId === accountId ? `From ${x.accountName}` : `To ${x.toAccountName}`) : v.where;
-  const about = x.note && x.categoryName ? x.categoryName : moved ? 'Transfer' : x.type.startsWith('debt') ? 'Debt payment' : x.type === 'income' ? 'Income' : 'Expense';
+  const kind = moved ? 'Transfer' : x.type.startsWith('debt') ? 'Debt payment' : x.type === 'income' ? 'Income' : 'Expense';
+  const title = moved ? kind : x.categoryName ?? kind;
+  const about = x.note || (title === kind ? '' : kind);
   const time = time12(clockAt(x.occurredAt, x.tzOffsetMin));
   return (
     <View style={{ gap: 6 }}>
@@ -58,21 +60,36 @@ export function EntryCard({ x, accountId, hidden, day, onMenu }: { x: Tx; /** Th
       <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
         <View style={{ width: 16, justifyContent: 'center' }}>
           <View style={{ position: 'absolute', left: 3.5, top: 8, bottom: 8, width: 1, backgroundColor: t.line }} />
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.mark }} />
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: v.neutral ? t.mark : v.incoming ? t.positive : t.negative }} />
         </View>
         <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderRadius: radius.lg }}>
-          <Tap testID="tx-row" onPress={() => openEntry(x)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingVertical: 13 }}>
+          <Tap testID="tx-row" role={onPick ? 'checkbox' : 'button'} selected={onPick ? !!picked : undefined} onPress={onPick ?? (() => openEntry(x))} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingVertical: 13 }}>
             <Badge icon={v.icon} color={slot(t, x.categoryColor)} size={40} />
-            <View style={{ flex: 1, minWidth: 0, gap: 1 }}><T lines={2} style={font.bold}>{v.title}</T><T v="small" tone="ink3" lines={1}>{about}</T></View>
+            <View style={{ flex: 1, minWidth: 0, gap: 1 }}><T lines={2} style={font.bold}>{title}</T>{!!about && <T v="small" tone="ink3" lines={2}>{about}</T>}</View>
             <View style={{ alignItems: 'flex-end', gap: 5, maxWidth: '52%' }}>
               <Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg }}><Icon name={moved ? 'swap-horizontal' : 'wallet'} size={11} color={t.ink3} /><T v="tiny" tone="ink2" lines={1} style={{ flexShrink: 1 }}>{where}</T></View>
             </View>
           </Tap>
-          <IconButton icon="ellipsis-vertical" color={t.ink3} label={`Options for ${v.title}`} onPress={onMenu} />
+          {onPick ? <View style={{ width: 44, alignItems: 'center' }}><Icon name={picked ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={picked ? t.mark : t.ink3} /></View>
+            : <IconButton icon="ellipsis-vertical" color={t.ink3} label={`Options for ${v.title}`} onPress={onMenu} />}
         </View>
       </View>
     </View>
+  );
+}
+/** A day in a list of entries, with what went out and came in. Tap it to fold the day away. */
+export function DayHead({ day, today, out, into, code, shut, onToggle, hidden }: { day: Day; today: Day; out: number; into: number; code: string; shut: boolean; onToggle: () => void; hidden?: boolean }) {
+  const t = useTheme();
+  const near = diffDays(day, today);
+  const name = near === 0 || near === 1 ? relativeDay(day, today) : WEEKDAYS[weekday(day)];
+  const pill = (value: number, up: boolean) => <View style={{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 9, backgroundColor: up ? t.positiveSoft : t.negativeSoft }}><Money value={value} code={code} sign v="tiny" tone={up ? 'positive' : 'negative'} hidden={hidden} /></View>;
+  return (
+    <Tap label={`${name}, ${shortDate(day)}, ${shut ? 'show' : 'hide'} entries`} onPress={onToggle} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View style={{ width: 14, alignSelf: 'flex-start', paddingTop: 4 }}><Icon name={shut ? 'caret-forward' : 'caret-down'} size={13} color={t.ink3} /></View>
+      <View style={{ flex: 1, minWidth: 0 }}><T v="title" accessibilityRole="header">{name}</T><T v="tiny" tone="ink3">{monthName(day)} {Number(day.slice(8))}, {day.slice(0, 4)}</T></View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, maxWidth: '64%' }}>{out > 0 && pill(-out, false)}{into > 0 && pill(into, true)}</View>
+    </Tap>
   );
 }
 /** The edit and delete menu that entry cards share. Put `sheet` on the page once. */

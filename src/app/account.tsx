@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, PanResponder, View } from 'react-native';
-import { addDays, addMonths, type Day, relativeDay } from '../core/dates';
+import { addDays, addMonths, type Day } from '../core/dates';
 import { sum } from '../core/money';
 import type { Account, Tx } from '../db/types';
 import { useApp, useQuery, useSubmit } from '../state/app';
@@ -9,7 +9,7 @@ import { pickImage } from '../state/files';
 import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
-import { ACCOUNT_TYPES, BigCard, EntryCard, txView, useEntryMenu } from '../ui/shared';
+import { ACCOUNT_TYPES, BigCard, DayHead, EntryCard, txView, useEntryMenu } from '../ui/shared';
 import { font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
@@ -81,13 +81,10 @@ export default function AccountScreen() {
               {!days.length && <Empty icon="receipt-outline" pose="write" title="No entries yet" body="Entries that use this account show up here." />}
               {days.map(([day, l]) => {
                 const shut = closed.includes(day);
-                const total = sum(l.map(signed));
+                const amounts = l.map(signed);
                 return (
                   <View key={day} style={{ gap: 8 }}>
-                    <Tap label={`${relativeDay(day, today)}, ${shut ? 'show' : 'hide'} entries`} onPress={() => setClosed(shut ? closed.filter((x) => x !== day) : [...closed, day])} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}>
-                      <Icon name={shut ? 'caret-forward' : 'caret-down'} size={14} color={t.ink3} /><T v="label" tone="ink3" style={{ flex: 1 }}>{relativeDay(day, today)}</T>
-                      <Money value={total} code={a.currency} sign v="small" tone={total > 0 ? 'positive' : 'ink2'} hidden={hidden} />
-                    </Tap>
+                    <DayHead day={day} today={today} out={-sum(amounts.filter((v) => v < 0))} into={sum(amounts.filter((v) => v > 0))} code={a.currency} shut={shut} onToggle={() => setClosed(shut ? closed.filter((x) => x !== day) : [...closed, day])} hidden={hidden} />
                     {!shut && l.map((x) => <EntryCard key={x.id} x={x} accountId={a.id} hidden={hidden} onMenu={() => menu.open(x)} />)}
                   </View>
                 );

@@ -1,34 +1,52 @@
-import { router } from 'expo-router';
-import { View } from 'react-native';
+import { type Href, router } from 'expo-router';
+import { useWindowDimensions, View } from 'react-native';
 import { addDays } from '../../core/dates';
 import { formatMoney, sum } from '../../core/money';
 import { useApp, useQuery } from '../../state/app';
-import { Async, Badge, Card, Row, Screen } from '../../ui/kit';
-import { useWide } from '../../ui/Sidebar';
-import { useTheme } from '../../ui/theme';
+import { Async, Icon, Screen, T, Tap } from '../../ui/kit';
+import { PlanIcon, type PlanIconName } from '../../ui/PlanIcon';
+import { font, radius, useTheme } from '../../ui/theme';
 
+const TILES: [string, string, Href][] = [['Forecast', 'analytics', '/forecast'], ['Categories', 'pricetags', '/categories'], ['Reports', 'bar-chart', '/reports'], ['Settings', 'settings', '/settings']];
 export default function Plan() {
   const { repo, today, prefs } = useApp();
   const t = useTheme();
-  const wide = useWide();
-  const q = useQuery(async (r) => ({ budgets: await r.budgets(today, Number(prefs.alertAt ?? 80)), rules: await r.rules(), due: await r.due(addDays(today, 30)), goals: await r.goals(), debts: await r.debts(), cats: await r.categories() }), [today]);
+  const narrow = useWindowDimensions().width < 350;
+  const q = useQuery(async (r) => ({ budgets: await r.budgets(today, Number(prefs.alertAt ?? 80)), rules: await r.rules(), due: await r.due(addDays(today, 30)), goals: await r.goals(), debts: await r.debts() }), [today]);
   const m = (v: number) => (prefs.hide === '1' ? '••••' : formatMoney(v, repo.base, { trim: true }));
-  const count = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  const count = (n: number, one: string) => `${n} ${n === 1 ? one : one + 's'}`;
   return (
-    <Screen title="Plan">
+    <Screen title="Plan" subtitle="Your budgets, goals and what comes next.">
       <Async q={q}>{(d) => {
         const over = d.budgets.filter((b) => b.status.state === 'over').length;
         const late = d.due.filter((x) => x.date < today).length;
-        const debt = (dir: string) => sum(d.debts.filter((x) => x.direction === dir).map((x) => x.principal - x.paid));
-        const groups: [string, string, string, string, number][][] = [
-          [['Budgets', 'pie-chart', d.budgets.length ? `${count(d.budgets.length, 'budget')}${over ? `, ${over} over` : ', all within limits'}` : 'Set your first limit', '/budgets', 0],
-            ['Planned', 'repeat', d.rules.length ? `${count(d.due.length, 'item')} in the next 30 days${late ? `, ${late} overdue` : ''}` : 'Bills, subscriptions and paydays', '/planned', 3],
-            ['Forecast', 'analytics', 'See your balance for the next 90 days', '/forecast', 6]],
-          [['Goals', 'flag', d.goals.length ? `${m(sum(d.goals.map((g) => g.saved)))} set aside across ${count(d.goals.length, 'goal')}` : 'Save for something that matters', '/goals', 2],
-            ['Debts', 'people', d.debts.length ? `You owe ${m(debt('i_owe'))}, owed ${m(debt('owed_to_me'))}` : 'What you owe and what others owe you', '/debts', 7]],
-          [['Reports', 'bar-chart', 'Trends, categories and comparisons', '/reports', 0], ['Categories', 'pricetags', count(d.cats.length, 'category', 'categories'), '/categories', 4]],
+        const open = (dir: string) => { const l = d.debts.filter((x) => x.direction === dir && x.principal > x.paid); return { n: l.length, left: sum(l.map((x) => x.principal - x.paid)) }; };
+        const owe = open('i_owe'), owed = open('owed_to_me');
+        const rows: [PlanIconName, string, string, Href][] = [
+          ['budgets', 'Category budgets', d.budgets.length ? `${count(d.budgets.length, 'budget')} • ${over ? `${over} over the limit` : 'all within limits'}` : 'Set weekly, monthly or yearly limits.', '/budgets'],
+          ['goals', 'Personal goals', d.goals.length ? `${count(d.goals.length, 'goal')} • ${m(sum(d.goals.map((g) => g.saved)))} set aside` : 'Save for something that matters.', '/goals'],
+          ['debt', 'Debt', owe.n ? `${count(owe.n, 'debt')} • ${m(owe.left)} left to pay` : 'Track money you still owe.', '/debts'],
+          ['owed', 'Money owed to you', owed.n ? `${count(owed.n, 'debt')} • ${m(owed.left)} left to collect` : 'Track money you lent.', { pathname: '/debts', params: { dir: 'owed_to_me' } }],
+          ['planned', 'Planned payments', d.rules.length ? `${d.rules.length} planned • ${late ? `${late} overdue` : `${d.due.length} in the next 30 days`}` : 'Add bills, subscriptions and paydays.', '/planned'],
         ];
-        return <View style={{ gap: 14, ...(wide && { flexDirection: 'row', alignItems: 'flex-start' }) }}>{groups.map((g, i) => <Card key={i} pad={false} style={wide && { flex: 1 }}>{g.map(([title, icon, sub, to, c], j) => <Row key={to} first={j === 0} chevron title={title} subtitle={sub} left={<Badge icon={icon} color={t.series[c]} />} onPress={() => router.push(to as '/')} />)}</Card>)}</View>;
+        return (
+          <View style={{ gap: 10 }}>
+            {rows.map(([icon, title, sub, to]) => (
+              <Tap key={title} label={`${title}. ${sub}`} onPress={() => router.push(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingHorizontal: 18, paddingVertical: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
+                <PlanIcon name={icon} />
+                <View style={{ flex: 1, minWidth: 0, gap: 1 }}><T v="heading">{title}</T><T v="small" tone="ink2">{sub}</T></View>
+                <Icon name="chevron-forward" size={17} color={t.ink3} />
+              </Tap>
+            ))}
+            {[TILES.slice(0, 2), TILES.slice(2)].map((pair, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: 10 }}>{pair.map(([title, icon, to]) => (
+                <Tap key={title} label={title} onPress={() => router.push(to)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 54, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+                  <Icon name={icon} size={18} color={t.mark} /><T lines={1} style={[font.bold, { flex: 1 }]}>{title}</T>{!narrow && <Icon name="chevron-forward" size={15} color={t.ink3} />}
+                </Tap>
+              ))}</View>
+            ))}
+          </View>
+        );
       }}</Async>
     </Screen>
   );

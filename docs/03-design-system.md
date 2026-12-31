@@ -129,6 +129,14 @@ Account cards are about 1.36 times as wide as they are tall, with radius 22 and 
 
 Top to bottom: logging streak and actions, the mascot scene, last 7 days beside spent so far, upcoming income, payments due, monthly forecast, and the three fullest budgets. Goals, debts and reports are in Plan; past entries are in Activity.
 
+### Plan
+
+One card each for budgets, goals, debt, money owed to you and planned payments, with a two-tone picture (`PlanIcon`) and a line on how things stand, or what the page is for when it is empty. Smaller tiles, two to a row, lead to the forecast, categories, reports and settings. The layout is the same on every width.
+
+### Activity
+
+Entries by day. Each day has a heading (`DayHead`) with its date and what went out and came in, and folds away with a tap. A card names the category first and the note under it; its dot is red for money out, green for money in and yellow for a transfer. Calendar marks the days with entries and opens one, Select items deletes several at once, and Recently deleted brings entries back for 30 days. On a wide screen search, these actions and the filters stand to the right of the list; on a phone the filters open in a sheet. The money in and expenses there cover everything the filters find.
+
 ### Wide screens
 
 From 1024 pixels the bottom bar gives way to [`Sidebar`](../src/ui/Sidebar.tsx), which stays on every page after setup: the four main pages, four ways to add an entry, then Hide amounts and Settings. A deeper page keeps its parent marked, so Budgets marks Plan. Each item shows its shortcut key. Keys do nothing in a text field, on a form or behind an open sheet, so a stray key never throws away an entry.

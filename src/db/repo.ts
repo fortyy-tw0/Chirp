@@ -331,6 +331,24 @@ export class Repo {
     await this.db.run('INSERT INTO transactions (type,account_id,to_account_id,category_id,amount_minor,to_amount_minor,base_minor,fx_rate,note,occurred_at,local_date,tz_offset_min,id,user_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...vals, id, this.userId, this.at(), this.at()]);
     return id;
   }
+  /** How many entries of each type a filter finds, and what they add up to in the base currency. */
+  txTotals(f: TxFilter = {}): Promise<{ type: Tx['type']; count: number; total: number }[]> {
+    const { where, params } = this.txWhere(f);
+    return this.db.all(`SELECT type, COUNT(*) count, SUM(base) total FROM (${TX_SELECT} WHERE ${where}) GROUP BY type`, params);
+  }
+  /** Entries deleted by hand in the last 30 days, latest first. Undoing a bill or debt payment does not touch `updated_at`, so those stay out: bringing them back could pay twice. */
+  deletedTxs(): Promise<Tx[]> {
+    const since = new Date(Date.parse(this.at()) - 30 * 86_400_000).toISOString();
+    return this.db.all<Tx>(`${TX_SELECT} WHERE t.user_id = ? AND t.deleted_at >= ? AND t.updated_at >= t.deleted_at ORDER BY t.deleted_at DESC, t.id`, [this.userId, since]);
+  }
+  /** Deletes several entries together. If one cannot go, none do. */
+  deleteMany(ids: string[]) {
+    return this.write(async () => {
+      const now = this.at();
+      for (const id of ids) await this.db.run('UPDATE transactions SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL', [now, now, id]);
+      await this.checkArchived();
+    });
+  }
   /** Soft delete. Every total ignores the row at once, and `restoreTx` brings it back unchanged. */
   deleteTx(id: string) {
     return this.write(async () => {

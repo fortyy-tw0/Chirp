@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { type Day, shortDate } from '../core/dates';
@@ -12,7 +13,7 @@ export default function Debts() {
   const { repo, today, prefs } = useApp();
   const t = useTheme();
   const hidden = prefs.hide === '1';
-  const [dir, setDir] = useState<Debt['direction']>('i_owe');
+  const [dir, setDir] = useState<Debt['direction']>(useLocalSearchParams<{ dir?: string }>().dir === 'owed_to_me' ? 'owed_to_me' : 'i_owe');
   const [edit, setEdit] = useState<Debt | 'new' | null>(null);
   const [pay, setPay] = useState<string | null>(null);
   const q = useQuery((r) => r.debts());
