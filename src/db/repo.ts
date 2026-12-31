@@ -104,7 +104,7 @@ export class Repo {
     const cut = opts.asOf ? 'AND local_date <= ?' : '';
     const p: Param[] = opts.asOf ? [opts.asOf] : [];
     return (await this.db.all<Omit<Account, 'baseBalance'>>(
-      `SELECT a.id, a.name, a.type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.min_balance_minor minBalance, a.qr_image IS NOT NULL hasQr, a.color, a.archived_at archivedAt,
+      `SELECT a.id, a.name, a.type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.min_balance_minor minBalance, a.qr_image IS NOT NULL hasQr, a.color, a.brand, a.archived_at archivedAt,
         a.opening_minor
         + COALESCE((SELECT SUM(CASE WHEN type IN ('income','debt_in') THEN amount_minor ELSE -amount_minor END) FROM transactions WHERE account_id = a.id AND deleted_at IS NULL ${cut}), 0)
         + COALESCE((SELECT SUM(to_amount_minor) FROM transactions WHERE to_account_id = a.id AND deleted_at IS NULL ${cut}), 0) balance
@@ -125,6 +125,7 @@ export class Repo {
     if (input.creditLimit != null) need(Number.isSafeInteger(input.creditLimit) && input.creditLimit > 0, 'creditLimit', 'Enter a limit above zero');
     if (input.dueDay != null) need(Number.isInteger(input.dueDay) && input.dueDay >= 1 && input.dueDay <= 31, 'dueDay', 'Use a day from 1 to 31');
     if (input.minBalance != null) need(Number.isSafeInteger(input.minBalance) && input.minBalance > 0, 'minBalance', 'Enter an amount above zero');
+    if (input.brand) need(/^[a-z0-9]{1,30}$/.test(input.brand), 'brand', 'Choose a bank from the list');
     const rate = input.rate && input.currency !== this.base ? normalizeRate(input.rate) : null;
     return this.write(async () => {
       if (rate) await this.putRate(input.currency, rate);
@@ -141,14 +142,14 @@ export class Repo {
           const used = await this.db.get('SELECT 1 FROM transactions WHERE account_id = ? OR to_account_id = ? UNION SELECT 1 FROM recurring_rules WHERE account_id = ?', [id, id, id]);
           need(!used, 'currency', 'Currency is locked once an account has entries');
         }
-        await this.db.run('UPDATE accounts SET name=?, type=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, min_balance_minor=?, color=?, updated_at=? WHERE id=?',
-          [name, input.type, input.currency, input.opening, credit, due, min, input.color, this.at(), id]);
+        await this.db.run('UPDATE accounts SET name=?, type=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, min_balance_minor=?, color=?, brand=?, updated_at=? WHERE id=?',
+          [name, input.type, input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.at(), id]);
         return id;
       }
       const nid = this.db.uuid();
-      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,currency,opening_minor,credit_limit_minor,due_day,min_balance_minor,color,sort_order,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
-        [nid, this.userId, name, input.type, input.currency, input.opening, credit, due, min, input.color, this.userId, this.at(), this.at()]);
+      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,currency,opening_minor,credit_limit_minor,due_day,min_balance_minor,color,brand,sort_order,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
+        [nid, this.userId, name, input.type, input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.userId, this.at(), this.at()]);
       return nid;
     });
   }

@@ -272,6 +272,16 @@ group('accounts and categories', () => {
     expect((await repo.transactions()).map((x) => x.note)).toEqual(['stays']);
     await expect(repo.deleteAccount(bank)).rejects.toThrow('no longer exists');
   });
+  it('keeps the chosen bank, and refuses anything else', async () => {
+    const { repo } = await setup();
+    const base = { name: 'Allowance', type: 'ewallet', currency: 'PHP', opening: 0, color: 0 } as const;
+    const id = await repo.saveAccount({ ...base, brand: 'gcash' });
+    const read = async () => (await repo.accounts()).find((a) => a.id === id)!.brand;
+    expect(await read()).toBe('gcash');
+    await repo.saveAccount({ ...base, brand: '' }, id); expect(await read()).toBe('');
+    await repo.saveAccount(base, id); expect(await read()).toBeNull();
+    await expect(repo.saveAccount({ ...base, brand: '../x' }, id)).rejects.toThrow('from the list');
+  });
   it('reorders', async () => { const { repo, cash, bank } = await setup(); await repo.moveAccount(bank, -1); expect((await repo.accounts()).map((a) => a.id)).toEqual([bank, cash]); });
 });
 

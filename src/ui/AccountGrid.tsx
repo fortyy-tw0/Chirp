@@ -2,10 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, type GestureResponderEvent, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Account } from '../db/types';
+import { cardLook } from './BrandMark';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
 import { useAppear } from './motion';
-import { cardInk, radius, useTheme } from './theme';
+import { radius, useTheme } from './theme';
 
 const GAP = 12;
 type Props = {
@@ -79,13 +80,14 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
       {width > 0 && accounts.map((a) => {
         const i = ids.indexOf(a.id);
         if (i < 0) return null;
+        const look = cardLook(t, a);
         const mine = held === a.id && drag.current;
         return (
           <Cell key={a.id} order={i} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
-            <View pointerEvents="none" testID="account-fill" style={[StyleSheet.absoluteFill, { borderRadius: list ? radius.lg : radius.xl, backgroundColor: t.cards[a.color % 8] }]} />
+            <View pointerEvents="none" testID="account-fill" style={[StyleSheet.absoluteFill, { borderRadius: list ? radius.lg : radius.xl, backgroundColor: look.fill }]} />
             <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
-            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={cardInk(a.color)} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
+            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={look.ink} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
           </Cell>
         );
       })}

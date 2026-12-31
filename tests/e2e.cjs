@@ -323,9 +323,34 @@ let failed = 0;
     await p.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).filter((r) => r.url.includes('/mascot/')).length === 5);
     assert.equal(new Set(heard).size, heard.length, heard.join(' / '));
     await tab('Accounts'); await p.getByText('Net worth').waitFor();
+    await p.getByTestId('account-fill').nth(4).waitFor();
     const fills = await p.getByTestId('account-fill').evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.boxShadow, e.childElementCount].join('|'); }));
     assert.ok(fills.length >= 5);
     for (const f of fills) assert.match(f, /^rgb\(\d+, \d+, \d+\)\|none\|none\|0$/);
+    await p.context().close();
+  });
+  await test('a wallet takes the color and logo of its bank, which can be chosen or turned off', async () => {
+    const p = await open();
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    const add = async (fill) => { await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).waitFor(); await fill(); await p.getByRole('button', { name: 'Add account' }).last().click(); await p.getByText('Account added').waitFor(); };
+    const picker = () => p.getByLabel(/^Bank or e-wallet: /);
+    await add(() => p.getByLabel('Name', { exact: true }).fill('GCash'));
+    await add(async () => {
+      await picker().click(); await p.getByPlaceholder('Search banks').fill('metro'); await p.getByRole('radio', { name: 'Metrobank' }).click();
+      assert.equal(await p.getByLabel('Name', { exact: true }).inputValue(), 'Metrobank'); await p.getByLabel('Name', { exact: true }).fill('Payroll');
+    });
+    await p.goto(url + '/accounts');
+    const card = (n) => p.getByTestId('account-card').filter({ hasText: n });
+    const fill = (n) => card(n).evaluate((e) => getComputedStyle(e.parentElement.querySelector('[data-testid=account-fill]')).backgroundColor);
+    await card('Payroll').waitFor();
+    assert.equal(await fill('GCash'), 'rgb(10, 107, 224)'); assert.equal(await fill('Payroll'), 'rgb(90, 74, 174)');
+    assert.equal(await card('GCash').getByTestId('brand-logo').locator('img').evaluate((i) => i.naturalWidth), 132);
+    await card('GCash').getByText('E-wallet • PHP').waitFor();
+    assert.equal(await card('Everyday Bank').getByTestId('brand-logo').count(), 0);
+    await p.getByLabel('Options for GCash').click(); await p.getByText('Edit account', { exact: true }).filter({ visible: true }).click();
+    await picker().click(); await p.getByRole('radio', { name: 'None' }).click(); await p.getByText('Save changes').click(); await p.getByText('Account saved').waitFor();
+    await p.goto(url + '/accounts'); await card('GCash').waitFor();
+    assert.equal(await card('GCash').getByTestId('brand-logo').count(), 0);
     await p.context().close();
   });
   await test('a wide window gets a sidebar, columns and shortcut keys', async () => {

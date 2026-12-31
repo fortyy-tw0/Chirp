@@ -100,6 +100,7 @@ The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNec
 | due_day | INTEGER | No |  |
 | min_balance_minor | INTEGER | No | Maintaining balance, above zero (migration 2) |
 | qr_image | TEXT | No | Picture as a data address (migration 2) |
+| brand | TEXT | No | The chosen bank or e-wallet from `src/core/brands.ts`. Empty text means none. Null means go by the account's name (migration 3) |
 | color | INTEGER | Yes |  |
 | sort_order | INTEGER | Yes |  |
 | created_at | TEXT | Yes |  |

@@ -69,7 +69,7 @@ Most people stop tracking money because it takes too long, or because the app as
 - A simple layout: one card style, few lines, and yellow only where it matters.
 - On a computer, a sidebar on every page, Home and Accounts in columns, and shortcut keys: Q, W, E and R switch pages, T, Y, U and I add an entry, O hides amounts and P opens Settings.
 - Light and dark themes, which can follow your phone.
-- Account cards in solid colors, and a glass tab bar that uses Apple's Liquid Glass on iOS 26.
+- Account cards in the color and logo of 116 Philippine banks and e-wallets, or a color you pick, and a glass tab bar that uses Apple's Liquid Glass on iOS 26.
 - San Francisco on Apple devices and Inter everywhere else.
 - Gentle animation throughout: a mascot that breathes and hops, cards that spring in and charts that draw themselves. It all turns off if your device is set to reduce motion.
 - Labels for screen readers, and warnings that use an icon and words as well as color.
@@ -153,7 +153,7 @@ All the features above are built. The browser version is tested from end to end.
 
 ## About
 
-It is inspired by what [Tarsi](https://www.tarsi.cloud/) does well, studied from public material only. The code and design are original, the mascot artwork was supplied by the project owner, and Chirp is not affiliated with Tarsi.
+It is inspired by what [Tarsi](https://www.tarsi.cloud/) does well, studied from public material only. The code and design are original, the mascot artwork was supplied by the project owner, and Chirp is not affiliated with Tarsi. Bank and e-wallet names and logos belong to their owners. They only identify your accounts, and none of those companies is connected with or endorses Chirp.
 
 ## Documents
 

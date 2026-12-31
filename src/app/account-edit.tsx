@@ -1,11 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { type Brand, BRAND_KINDS, brandOf } from '../core/brands';
 import { CURRENCIES, currency, normalizeRate, parseAmount, toDecimal } from '../core/money';
 import { ValidationError } from '../db/repo';
 import type { Account, AccountType } from '../db/types';
 import { readAmount, symbolOf, useApp, useQuery, useSubmit } from '../state/app';
 import { AmountField, Async, Button, Chip, Field, FieldShell, goBack, Screen, Select, T, Tap } from '../ui/kit';
+import { BrandPick } from '../ui/BrandPick';
 import { ACCOUNT_TYPES } from '../ui/shared';
 import { useTheme } from '../ui/theme';
 
@@ -25,6 +27,7 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
   const { errors, submit, busy } = useSubmit();
   const [name, setName] = useState(a?.name ?? '');
   const [type, setType] = useState<AccountType>(a?.type ?? 'bank');
+  const [typed, setTyped] = useState(!!a);
   const [code, setCode] = useState(a?.currency ?? repo.base);
   const owes = type === 'credit' || type === 'loan';
   const show = (v: number | null | undefined, c = code) => (v == null ? '' : toDecimal(v, currency(c).exponent));
@@ -36,13 +39,27 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
   const keeps = !owes && type !== 'cash';
   const [rate, setRate] = useState(rates[code]?.rate ?? '');
   const [color, setColor] = useState(a?.color ?? n % 8);
+  const [brand, setBrand] = useState(a?.brand ?? null);
+  const chosen = brandOf({ name, type, brand });
+  // A new account named after an e-wallet is one, unless the person has said otherwise.
+  const rename = (v: string) => {
+    setName(v);
+    const b = brandOf({ name: v, type, brand });
+    if (b && !typed) setType(BRAND_KINDS[b.kind].type);
+  };
+  const pick = (b: Brand | null) => {
+    setBrand(b?.id ?? '');
+    if (!b) return;
+    if (!name.trim() || name === chosen?.name) setName(b.name);
+    if (!typed) setType(BRAND_KINDS[b.kind].type);
+  };
   const save = () => submit(async () => {
     const exp = currency(code).exponent;
     // The person sets today's balance. History stays, and the opening balance absorbs the difference.
     const typed = readAmount(() => parseAmount(balance || '0', exp), 'opening');
     const wanted = owes ? -typed : typed;
     return repo.saveAccount({
-      name, type, currency: code, opening: a ? a.opening + (wanted - a.balance) : wanted, color,
+      name, type, currency: code, opening: a ? a.opening + (wanted - a.balance) : wanted, color, brand,
       creditLimit: type === 'credit' && limit ? readAmount(() => parseAmount(limit, exp), 'creditLimit') : null,
       minBalance: keeps && min ? readAmount(() => parseAmount(min, exp), 'minBalance') : null,
       dueDay: owes && due ? readAmount(() => { if (!/^\d{1,2}$/.test(due)) throw new Error('Use a day from 1 to 31'); return Number(due); }, 'dueDay') : null,
@@ -51,15 +68,16 @@ function Form({ a, n, rates }: { a: Account | null; n: number; rates: Record<str
   }, () => { toast({ message: a ? 'Account saved' : 'Account added' }); goBack(); });
   return (
     <>
-      <FieldShell label="Type"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((k) => <Chip key={k} title={ACCOUNT_TYPES[k].label} icon={ACCOUNT_TYPES[k].icon} on={type === k} onPress={() => setType(k)} />)}</View></FieldShell>
-      <Field label="Name" value={name} onChangeText={setName} placeholder="For example, Everyday Bank" error={errors.name} maxLength={40} />
+      <FieldShell label="Type"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((k) => <Chip key={k} title={ACCOUNT_TYPES[k].label} icon={ACCOUNT_TYPES[k].icon} on={type === k} onPress={() => { setType(k); setTyped(true); }} />)}</View></FieldShell>
+      {type !== 'cash' && <BrandPick value={chosen} onChange={pick} />}
+      <Field label="Name" value={name} onChangeText={rename} placeholder="For example, Everyday Bank" error={errors.name} maxLength={40} />
       <Select label="Currency" value={code} onChange={(c) => { setCode(c); setRate(rates[c]?.rate ?? ''); }} options={CURRENCIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))} error={errors.currency} />
       {code !== repo.base && <Field label={`1 ${code} in ${repo.base}`} value={rate} onChangeText={setRate} inputMode="decimal" placeholder="For example, 56.25" error={errors.rate} hint="You set the rate, so it works offline. Change it any time in Settings." />}
       <AmountField symbol={symbolOf(code)} label={owes ? 'Amount you owe now' : a ? 'Current balance' : 'Balance now'} value={balance} onChange={setBalance} error={errors.opening} hint={a ? 'Changing this corrects the starting balance. It does not count as income or spending.' : undefined} />
       {keeps && <AmountField symbol={symbolOf(code)} label="Maintaining balance" value={min} onChange={setMin} error={errors.minBalance} hint="Optional. The least your bank wants you to keep. Chirp leaves it out of what you can spend." />}
       {type === 'credit' && <AmountField symbol={symbolOf(code)} label="Credit limit" value={limit} onChange={setLimit} error={errors.creditLimit} hint="Optional" />}
       {owes && <Field label="Payment due day" value={due} onChangeText={setDue} inputMode="numeric" maxLength={2} placeholder="1 to 31" error={errors.dueDay} hint="Optional. Add a planned item if you want a reminder on Home." />}
-      <ColorPick value={color} onChange={setColor} colors={t.cards} />
+      {!chosen && <ColorPick value={color} onChange={setColor} colors={t.cards} />}
       <Button title={a ? 'Save changes' : 'Add account'} busy={busy} onPress={save} />
     </>
   );

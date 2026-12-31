@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { BRANDS, brandOf, contrast, findBrands, inkOn } from '../src/core/brands';
 import { describe as group, expect, it } from 'vitest';
 import * as M from '../src/core/money';
 import { evaluate, pressKey } from '../src/core/calc';
@@ -263,5 +265,25 @@ group('balance insights', () => {
   it('keeps hidden amounts hidden and invents nothing', () => {
     expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);
     expect(balanceInsights({ ...base, accounts: [acct('Cash', 'cash', 0)], history: base.history.slice(-1), flow: [], spent30: null }).map((x) => x.id)).toEqual(['new']);
+  });
+});
+
+group('banks and e-wallets', () => {
+  const of = (name: string, type: 'ewallet' | 'bank' | 'cash' = 'ewallet', brand: string | null = null) => brandOf({ name, type, brand })?.id;
+  it('knows an account by its name', () => {
+    expect(['GCash', 'My GCash savings', 'PayMaya', 'Maya', 'Maybank', 'BDO', 'BDO Pay', 'bpi payroll', 'China Bank Savings', 'Chinabank', 'SeaBank', 'Coins.ph', 'UnionDigital', 'Union Bank', 'EastWest Rural Bank'].map((n) => of(n)))
+      .toEqual(['gcash', 'gcash', 'maya', 'maya', 'maybank', 'bdo', 'bdopay', 'bpi', 'chinabanksavings', 'chinabank', 'maribank', 'coins', 'uniondigital', 'unionbank', 'eastwestrural']);
+  });
+  it('does not guess from ordinary words, cash, or part of a word', () => {
+    expect(['Everyday Bank', 'Mobile Wallet', 'Rainy Day', 'Credit Card', "Maya's school fund", 'Salmon fishing trip', 'Wise choices', 'Abdominal'].map((n) => of(n))).toEqual(Array(8).fill(undefined));
+    expect(of('GCash', 'cash')).toBeUndefined();
+  });
+  it('puts the person\'s choice before the name', () => { expect(of('GCash', 'ewallet', '')).toBeUndefined(); expect(of('Allowance', 'ewallet', 'gcash')).toBe('gcash'); });
+  it('finds a brand by its own name, with a unique id, readable text and a logo file that exists', () => {
+    expect(new Set(BRANDS.map((b) => b.id)).size).toBe(BRANDS.length);
+    for (const b of BRANDS) { expect(of(b.name, 'bank'), b.name).toBe(b.id); expect(contrast(b.color, inkOn(b.color)), b.name).toBeGreaterThanOrEqual(4.5); expect(findBrands(b.name)).toContain(b); }
+    const used = [...readFileSync('src/ui/logos.ts', 'utf8').matchAll(/^ {2}(\w+): require\('\.\.\/\.\.\/(.+?)'\)/gm)];
+    for (const [, id, file] of used) { expect(BRANDS.some((b) => b.id === id), id).toBe(true); expect(existsSync(file), file).toBe(true); }
+    expect(used.length).toBe(readdirSync('assets/brands').length);
   });
 });

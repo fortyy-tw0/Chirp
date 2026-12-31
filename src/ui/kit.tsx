@@ -193,12 +193,12 @@ export function Confirm({ open, title, message, action, onConfirm, onClose }: { 
 }
 
 export type Option<V> = { value: V; label: string; detail?: string; icon?: string; color?: string };
-function PickerFace({ text, icon, color, onPress, label, error, testID }: { text: string; icon?: string; color?: string; onPress: () => void; label: string; error?: string; testID?: string }) {
+export function PickerFace({ text, left, icon, color, onPress, label, error, testID }: { text: string; left?: ReactNode; icon?: string; color?: string; onPress: () => void; label: string; error?: string; testID?: string }) {
   const t = useTheme();
   const fill = useContext(OnCard) ? t.sunken : t.surface;
   return (
     <Tap testID={testID} onPress={onPress} label={`${label}: ${text}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: fill, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? t.negative : 'transparent', paddingHorizontal: 14, minHeight: 50 }}>
-      {icon && <Icon name={icon} size={18} color={color} />}
+      {left}{icon && <Icon name={icon} size={18} color={color} />}
       <T style={{ flex: 1 }} lines={1}>{text}</T><Icon name="chevron-down" size={16} />
     </Tap>
   );

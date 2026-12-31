@@ -4,7 +4,8 @@ import { clockAt, time12 } from '../core/dates';
 import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
 import { Badge, Icon, Money, type Option, Progress, Row, T, Tap } from './kit';
-import { cardInk, font, radius, type Theme, useTheme } from './theme';
+import { BrandMark, cardLook } from './BrandMark';
+import { font, radius, type Theme, useTheme } from './theme';
 
 export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string }> = {
   cash: { label: 'Cash', icon: 'cash' },
@@ -49,8 +50,9 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;
   const used = Math.max(0, -a.balance);
   const pct = a.creditLimit ? percentOf(used, a.creditLimit) : 0;
-  const ink = { color: cardInk(a.color) };
-  const face = <View style={{ width: small ? 26 : 34, height: small ? 26 : 34, borderRadius: small ? 9 : 11, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 15 : 20} color={ink.color} /></View>;
+  const look = cardLook(useTheme(), a);
+  const ink = { color: look.ink };
+  const face = look.brand ? <BrandMark brand={look.brand} size={small ? 26 : 34} /> : <View style={{ width: small ? 26 : 34, height: small ? 26 : 34, borderRadius: small ? 9 : 11, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 15 : 20} color={ink.color} /></View>;
   const kind = <T v="tiny" lines={1} style={ink}>{meta.label} • {a.currency}</T>;
   const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={ink} hidden={hidden} />;
   return (
