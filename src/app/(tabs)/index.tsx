@@ -2,7 +2,7 @@ import { router, useIsFocused } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { byCategory, type DailyRow, dailySeries, forecast, inRange, LIQUID, streak, totals } from '../../core/analytics';
-import { addDays, addMonths, diffDays, longDate, monthEnd, monthName, monthStart, shortDate, WEEKDAYS, weekday, weekStart } from '../../core/dates';
+import { addDays, addMonths, diffDays, longDate, monthEnd, monthName, monthStart, relativeDay, shortDate, WEEKDAYS, weekday, weekStart } from '../../core/dates';
 import { type Insight, insights } from '../../core/insights';
 import { formatMoney, sum } from '../../core/money';
 import type { Category, DueItem } from '../../db/types';
@@ -12,7 +12,7 @@ import { Async, Badge, Card, dueLabel, Empty, Icon, IconButton, Money, Screen, S
 import { MascotBanner } from '../../ui/MascotBanner';
 import { Flicker, Grow } from '../../ui/motion';
 import { useWide } from '../../ui/Sidebar';
-import { BudgetLine, slot, TxRow } from '../../ui/shared';
+import { BudgetLine, EntryCard, slot, useEntryMenu } from '../../ui/shared';
 import { font, radius, space, useTheme } from '../../ui/theme';
 
 export default function Home() {
@@ -22,6 +22,7 @@ export default function Home() {
   const wide = useWide();
   const [span, setSpan] = useState<'day' | 'week' | 'month'>('day');
   const { submit, busy } = useSubmit();
+  const entry = useEntryMenu();
   const hidden = prefs.hide === '1';
   const firstDay = prefs.weekStart === '0' ? 0 : 1;
   const alertAt = Number(prefs.alertAt ?? 80);
@@ -142,7 +143,7 @@ export default function Home() {
                     <Money value={sum(due.map((x) => x.principal - x.paid))} code={base} v="display" trim hidden={hidden} />
                   </Tap>}
                   {forecastPart}
-                  {d.recent.length > 0 && <Section title="Recent entries" action="View all" onAction={() => router.navigate('/activity')}><Card pad={false}>{d.recent.map((x, i) => <TxRow key={x.id} x={x} first={i === 0} hidden={hidden} />)}</Card></Section>}
+                  {d.recent.length > 0 && <Section title="Recent entries" action="View all" onAction={() => router.navigate('/activity')}><View style={{ gap: 12 }}>{d.recent.map((x) => <EntryCard key={x.id} x={x} day={x.localDate >= addDays(today, -1) ? relativeDay(x.localDate, today) : shortDate(x.localDate)} hidden={hidden} onMenu={() => entry.open(x)} />)}</View></Section>}
                 </View>
               </View>
             </>
@@ -174,6 +175,7 @@ export default function Home() {
           </>
         );
       }}</Async>
+      {entry.sheet}
     </Screen>
   );
 }

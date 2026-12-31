@@ -12,7 +12,7 @@ import { Async, Card, Empty, Icon, IconButton, Money, Row, Screen, Section, Shee
 import { MascotBanner } from '../../ui/MascotBanner';
 import { useWide } from '../../ui/Sidebar';
 import { Grow, Marker } from '../../ui/motion';
-import { TxRow } from '../../ui/shared';
+import { EntryCard, useEntryMenu } from '../../ui/shared';
 import { radius, useTheme } from '../../ui/theme';
 
 const TITLE = 'Accounts', SUBTITLE = 'Manage your wallets and balances';
@@ -26,6 +26,7 @@ export default function Accounts() {
   const [held, setHeld] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const { submit, busy } = useSubmit();
+  const entry = useEntryMenu();
   const hidden = prefs.hide === '1';
   const asList = prefs.accountView === 'list';
   const until = monthEnd(addMonths(monthStart(today), 1));
@@ -109,13 +110,14 @@ export default function Accounts() {
                   </View>
                   <AccountGrid accounts={list} list={asList} hidden={hidden} onHold={setHeld} onMenu={(a) => setMenu(a.id)} onOpen={(a) => router.push({ pathname: '/account', params: { id: a.id } })} onReorder={(ids) => void submit(() => repo.orderAccounts(ids), () => {})} />
                 </View>
-                {!!more.data?.income.length && <Section title="Recent income" action="View all" onAction={() => router.navigate({ pathname: '/activity', params: { type: 'income' } })}><Card pad={false}>{more.data.income.map((x, i) => <TxRow key={x.id} x={x} first={i === 0} day={x.localDate >= addDays(today, -1) ? relativeDay(x.localDate, today) : shortDate(x.localDate)} hidden={hidden} />)}</Card></Section>}
+                {!!more.data?.income.length && <Section title="Recent income" action="View all" onAction={() => router.navigate({ pathname: '/activity', params: { type: 'income' } })}><View style={{ gap: 12 }}>{more.data.income.map((x) => <EntryCard key={x.id} x={x} onMenu={() => entry.open(x)} day={x.localDate >= addDays(today, -1) ? relativeDay(x.localDate, today) : shortDate(x.localDate)} hidden={hidden} />)}</View></Section>}
               </>
             )}
             {archived.length > 0 && <Section title="Archived"><Card pad={false}>{archived.map((a, i) => <Row key={a.id} first={i === 0} title={a.name} subtitle="Tap to restore" onPress={() => submit(() => repo.restoreAccount(a.id), () => toast({ message: `${a.name} restored` }))} />)}</Card></Section>}
           </>
         );
       }}</Async>
+      {entry.sheet}
       <Sheet open={!!open} onClose={() => setMenu(null)} title={open?.name ?? ''}>
         {open && <Card pad={false}>
           <Row first title="Add expense" left={<Icon name="remove-circle-outline" />} onPress={pick(() => router.push({ pathname: '/entry', params: { type: 'expense', accountId: open.id } }))} />

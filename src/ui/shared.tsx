@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { clockAt, time12 } from '../core/dates';
 import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
-import { Badge, Icon, Money, type Option, Progress, Row, T, Tap } from './kit';
+import { useApp, useSubmit } from '../state/app';
+import { Badge, Card, Icon, IconButton, Money, type Option, Progress, Row, Sheet, T, Tap } from './kit';
 import { hexOf, isPicked, visibleOn } from '../core/colors';
 import { BrandMark, CardFill, cardLook } from './BrandMark';
 import { font, radius, type Theme, useTheme } from './theme';
@@ -41,12 +43,53 @@ export function txView(x: Tx, accountId?: string) {
     icon: x.type === 'transfer' ? 'swap-horizontal' : x.type.startsWith('debt') ? 'people' : x.categoryIcon ?? 'help',
   };
 }
-export function TxRow({ x, first, accountId, hidden, day }: { /** For a list that is not grouped by day. */ day?: string; x: Tx; first?: boolean; accountId?: string; hidden?: boolean }) {
+const openEntry = (x: Tx) => router.push(x.type.startsWith('debt') ? '/debts' : { pathname: '/entry', params: { id: x.id } });
+/** One entry on its own card, under its time, with a dot on the line that runs down the list. */
+export function EntryCard({ x, accountId, hidden, day, onMenu }: { x: Tx; /** The account whose page this is. */ accountId?: string; hidden?: boolean; /** For a list that is not grouped by day. */ day?: string; onMenu: () => void }) {
   const t = useTheme();
   const v = txView(x, accountId);
-  const open = () => router.push(x.type.startsWith('debt') ? '/debts' : { pathname: '/entry', params: { id: x.id } });
-  return <Row first={first} testID="tx-row" onPress={open} title={v.title} subtitle={[!day && x.note && x.categoryName, v.where, day ?? time12(clockAt(x.occurredAt, x.tzOffsetMin))].filter(Boolean).join(', ')}
-    left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
+  const moved = x.type === 'transfer';
+  const where = moved && accountId ? (x.toAccountId === accountId ? `From ${x.accountName}` : `To ${x.toAccountName}`) : v.where;
+  const about = x.note && x.categoryName ? x.categoryName : moved ? 'Transfer' : x.type.startsWith('debt') ? 'Debt payment' : x.type === 'income' ? 'Income' : 'Expense';
+  const time = time12(clockAt(x.occurredAt, x.tzOffsetMin));
+  return (
+    <View style={{ gap: 6 }}>
+      <T v="tiny" tone="ink3" style={{ marginLeft: 16 }}>{day ? `${day}, ${time}` : time}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
+        <View style={{ width: 16, justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', left: 3.5, top: 8, bottom: 8, width: 1, backgroundColor: t.line }} />
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.mark }} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderRadius: radius.lg }}>
+          <Tap testID="tx-row" onPress={() => openEntry(x)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingVertical: 13 }}>
+            <Badge icon={v.icon} color={slot(t, x.categoryColor)} size={40} />
+            <View style={{ flex: 1, minWidth: 0, gap: 1 }}><T lines={2} style={font.bold}>{v.title}</T><T v="small" tone="ink3" lines={1}>{about}</T></View>
+            <View style={{ alignItems: 'flex-end', gap: 5, maxWidth: '52%' }}>
+              <Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg }}><Icon name={moved ? 'swap-horizontal' : 'wallet'} size={11} color={t.ink3} /><T v="tiny" tone="ink2" lines={1} style={{ flexShrink: 1 }}>{where}</T></View>
+            </View>
+          </Tap>
+          <IconButton icon="ellipsis-vertical" color={t.ink3} label={`Options for ${v.title}`} onPress={onMenu} />
+        </View>
+      </View>
+    </View>
+  );
+}
+/** The edit and delete menu that entry cards share. Put `sheet` on the page once. */
+export function useEntryMenu(accountId?: string) {
+  const { repo, toast } = useApp();
+  const t = useTheme();
+  const { submit, busy } = useSubmit();
+  const [x, open] = useState<Tx | null>(null);
+  const close = () => open(null);
+  return { open, sheet: (
+    <Sheet open={!!x} onClose={close} title={x ? txView(x, accountId).title : ''}>
+      {x && <Card pad={false}>
+        <Row first title={x.type.startsWith('debt') ? 'Open debts' : 'Edit'} left={<Icon name="create-outline" />} onPress={() => { close(); openEntry(x); }} />
+        <Row title="Delete" left={<Icon name="trash-outline" color={t.negative} />} onPress={busy ? undefined : () => { close(); void submit(() => repo.deleteTx(x.id).catch((e: Error) => { throw new Error(e.message); }), () => toast({ message: 'Entry deleted', undo: () => repo.restoreTx(x.id) })); }} />
+      </Card>}
+    </Sheet>
+  ) };
 }
 
 /** An account's bank logo, or its kind on its own color. */

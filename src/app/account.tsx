@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, PanResponder, View } from 'react-native';
-import { addDays, addMonths, clockAt, type Day, relativeDay, time12 } from '../core/dates';
+import { addDays, addMonths, type Day, relativeDay } from '../core/dates';
 import { sum } from '../core/money';
 import type { Account, Tx } from '../db/types';
 import { useApp, useQuery, useSubmit } from '../state/app';
@@ -9,7 +9,7 @@ import { pickImage } from '../state/files';
 import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
-import { ACCOUNT_TYPES, BigCard, slot, txView } from '../ui/shared';
+import { ACCOUNT_TYPES, BigCard, EntryCard, txView, useEntryMenu } from '../ui/shared';
 import { font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
@@ -21,7 +21,7 @@ export default function AccountScreen() {
   const t = useTheme();
   const { submit, busy } = useSubmit();
   const [open, setOpen] = useState<Open>(null);
-  const [menu, setMenu] = useState<Tx | null>(null);
+  const menu = useEntryMenu(id);
   const [closed, setClosed] = useState<Day[]>([]);
   const [limit, setLimit] = useState(PAGE);
   const hidden = prefs.hide === '1';
@@ -88,7 +88,7 @@ export default function AccountScreen() {
                       <Icon name={shut ? 'caret-forward' : 'caret-down'} size={14} color={t.ink3} /><T v="label" tone="ink3" style={{ flex: 1 }}>{relativeDay(day, today)}</T>
                       <Money value={total} code={a.currency} sign v="small" tone={total > 0 ? 'positive' : 'ink2'} hidden={hidden} />
                     </Tap>
-                    {!shut && l.map((x) => <Entry key={x.id} x={x} a={a} hidden={hidden} onMenu={() => setMenu(x)} />)}
+                    {!shut && l.map((x) => <EntryCard key={x.id} x={x} accountId={a.id} hidden={hidden} onMenu={() => menu.open(x)} />)}
                   </View>
                 );
               })}
@@ -116,17 +116,10 @@ export default function AccountScreen() {
           </>
         );
       }}</Async>
-      <Sheet open={!!menu} onClose={() => setMenu(null)} title={menu ? txView(menu, a?.id).title : ''}>
-        {menu && <Card pad={false}>
-          <Row first title={menu.type.startsWith('debt') ? 'Open debts' : 'Edit'} left={<Icon name="create-outline" />} onPress={() => { const x = menu; setMenu(null); openEntry(x); }} />
-          <Row title="Delete" left={<Icon name="trash-outline" color={t.negative} />} onPress={busy ? undefined : () => { const x = menu; setMenu(null); void submit(() => repo.deleteTx(x.id).catch((e: Error) => { throw new Error(e.message); }), () => toast({ message: 'Entry deleted', undo: () => repo.restoreTx(x.id) })); }} />
-        </Card>}
-      </Sheet>
+      {menu.sheet}
     </Screen>
   );
 }
-
-const openEntry = (x: Tx) => router.push(x.type.startsWith('debt') ? '/debts' : { pathname: '/entry', params: { id: x.id } });
 
 /** The large card. Swipe it, or use the arrows, to move to the next account. */
 function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: () => void; next?: () => void }) {
@@ -162,29 +155,6 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
         <BigCard a={a} hidden={hidden} header />
       </Animated.View>
       {arrow(act.current.next, 'chevron-forward', 'Next account')}
-    </View>
-  );
-}
-
-function Entry({ x, a, hidden, onMenu }: { x: Tx; a: Account; hidden: boolean; onMenu: () => void }) {
-  const t = useTheme();
-  const v = txView(x, a.id);
-  const other = x.type === 'transfer' ? (x.toAccountId === a.id ? `From ${x.accountName}` : `To ${x.toAccountName}`) : a.name;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderRadius: radius.xl }}>
-      <Tap testID="tx-row" onPress={() => openEntry(x)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 14, paddingVertical: 14 }}>
-        <Badge icon={v.icon} color={slot(t, x.categoryColor)} size={46} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T lines={2} style={{ ...font.bold }}>{v.title}</T>
-          <T v="small" tone="ink3">{time12(clockAt(x.occurredAt, x.tzOffsetMin))}</T>
-          {!!x.categoryName && x.categoryName !== v.title && <T v="small" tone="ink3" lines={1}>{x.categoryName}</T>}
-        </View>
-        <View style={{ alignItems: 'flex-end', gap: 5, maxWidth: '50%' }}>
-          <Money value={v.amount} code={v.code} sign v="heading" tone={v.incoming ? 'positive' : 'ink'} hidden={hidden} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10, backgroundColor: t.sunken }}><Icon name={x.type === 'transfer' ? 'swap-horizontal' : ACCOUNT_TYPES[a.type].icon} size={12} color={t.ink2} /><T v="tiny" tone="ink2" lines={1} style={{ flexShrink: 1 }}>{other}</T></View>
-        </View>
-      </Tap>
-      <IconButton icon="ellipsis-vertical" color={t.ink3} label={`Options for ${v.title}`} onPress={onMenu} />
     </View>
   );
 }

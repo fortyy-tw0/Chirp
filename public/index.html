@@ -16,6 +16,9 @@
     <meta name="theme-color" content="#FAF8F2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
     <style>
+      /* The app scrolls inside itself, and a scroll bar down the middle of the window looks out of place. Wheel, touch and keys still scroll. */
+      * { scrollbar-width: none; }
+      *::-webkit-scrollbar { display: none; }
       /* The page's color before the app has started. */
       body { background-color: #FAF8F2; }
       @media (prefers-color-scheme: dark) { body { background-color: #0A0A0A; } }

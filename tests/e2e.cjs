@@ -368,6 +368,20 @@ let failed = 0;
     }
     await p.context().close();
   });
+  await test('every entry has its own card and menu, and no scroll bar shows', async () => {
+    const p = await open({ viewport: { width: 1440, height: 900 } });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    const bars = () => p.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => getComputedStyle(e).scrollbarWidth));
+    for (const at of ['/accounts', '/activity']) {
+      await p.goto(url + at); const rows = p.getByTestId('tx-row').filter({ visible: true }); await rows.nth(2).waitFor(); await p.waitForTimeout(500);
+      const b = await Promise.all([0, 1, 2].map((i) => rows.nth(i).boundingBox()));
+      for (const i of [1, 2]) assert.ok(b[i].y - b[i - 1].y - b[i - 1].height > 20, 'a gap with the time in it');
+      const all = await bars(); assert.ok(all.length && all.every((x) => x === 'none'), all.join());
+    }
+    await p.goto(url + '/accounts'); await p.getByLabel('Options for Logo project').first().click(); await p.getByText('Delete', { exact: true }).click(); await p.getByText('Entry deleted').waitFor();
+    await p.getByText('Undo').click(); await p.getByText('Logo project').first().waitFor();
+    await p.context().close();
+  });
   await test('any color can be picked from the wheel, the bar or a code', async () => {
     const p = await open({ hasTouch: true });
     await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();

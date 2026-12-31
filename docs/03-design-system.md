@@ -139,7 +139,7 @@ Home becomes a dashboard: the mascot beside eight shortcuts; last 7 days, spendi
 
 ### Account page
 
-Round buttons to go back, delete, archive and edit; one large card in the account's color that swipes to the next account; a panel with net balance, spendable, maintaining balance, Statistics and QR code; then entries by day, each day collapsible with its total. A yellow button adds an entry to this account.
+Round buttons to go back, delete, archive and edit; one large card in the account's color that swipes to the next account; a panel with net balance, spendable, maintaining balance, Statistics and QR code; then entries by day, each day collapsible with its total. Everywhere entries are listed, each has its own card (`EntryCard`) under its time, with a dot on a line at the left, the account in a small tag, and a menu to edit or delete it. A yellow button adds an entry to this account.
 
 ### Mascot
 

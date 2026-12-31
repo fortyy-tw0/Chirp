@@ -5,8 +5,8 @@ import { addMonths, type Day, monthEnd, monthStart, monthYear, relativeDay } fro
 import { sum } from '../../core/money';
 import type { Tx, TxFilter } from '../../db/types';
 import { useApp, useQuery } from '../../state/app';
-import { Async, Button, Card, Chip, Empty, Field, IconButton, Money, Screen, Select, Sheet, T } from '../../ui/kit';
-import { accountOptions, categoryOptions, TxRow } from '../../ui/shared';
+import { Async, Button, Chip, Empty, Field, IconButton, Money, Screen, Select, Sheet, T } from '../../ui/kit';
+import { accountOptions, categoryOptions, EntryCard, useEntryMenu } from '../../ui/shared';
 import { useTheme } from '../../ui/theme';
 
 const PAGE = 200;
@@ -24,6 +24,7 @@ export default function Activity() {
   useEffect(() => { if (params.categoryId) { setCategory(params.categoryId); if (params.month) setMonth(params.month); } }, [params.categoryId, params.month]);
   useEffect(() => { if (params.type) { setType(params.type); setMonth(null); } }, [params.type]);
   const hidden = prefs.hide === '1';
+  const menu = useEntryMenu(accountId ?? undefined);
   const searching = search.trim().length > 0;
   const q = useQuery(async (r) => ({
     // Searching looks through everything, because people rarely remember the month.
@@ -62,13 +63,14 @@ export default function Activity() {
                   {total(l, 'income') > 0 && <Money value={total(l, 'income')} code={repo.base} sign trim v="small" tone="positive" hidden={hidden} />}
                   {total(l, 'expense') > 0 && <Money value={-total(l, 'expense')} code={repo.base} trim v="small" tone="ink2" hidden={hidden} />}
                 </View>
-                <Card pad={false}>{l.map((x, i) => <TxRow key={x.id} x={x} first={i === 0} hidden={hidden} accountId={accountId ?? undefined} />)}</Card>
+                {l.map((x) => <EntryCard key={x.id} x={x} hidden={hidden} accountId={accountId ?? undefined} onMenu={() => menu.open(x)} />)}
               </View>
             ))}
             {list.length > limit && <Button kind="soft" title="Show more" onPress={() => setLimit(limit + PAGE)} />}
           </View>
         );
       }}</Async>
+      {menu.sheet}
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters">
         <Select label="Account" value={accountId} onChange={setAccount} options={[{ value: null, label: 'Any account' }, ...accountOptions(q.data?.accounts ?? [], t)]} />
         <Select label="Category" value={categoryId} onChange={setCategory} options={[{ value: null, label: 'Any category' }, ...categoryOptions(q.data?.cats ?? [], t)]} />
