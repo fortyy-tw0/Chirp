@@ -315,13 +315,13 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
   const page = (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       {nested && (
-        <View style={{ paddingTop: insets.top + 6, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+        <View style={{ paddingTop: insets.top + (wide ? 40 : 6), paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <IconButton soft icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
           <T v="title" accessibilityRole="header" lines={1} style={{ flex: 1, marginLeft: space.md }}>{bare ? '' : title ?? ''}</T>
           <Header.Provider value><View style={{ flexDirection: 'row', gap: space.sm }}>{actions}</View></Header.Provider>
         </View>
       )}
-      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + (wide ? 40 : 120), gap: space.xl, width: '100%', maxWidth: wide && !nested ? 1000 : 640, alignSelf: 'center' }}>
+      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + (wide ? 40 : space.md), paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + (wide ? 40 : 120), gap: space.xl, width: '100%', maxWidth: wide && !nested ? 1000 : 640, alignSelf: 'center' }}>
         {!nested && title && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}><T v="display" accessibilityRole="header">{title}</T>{subtitle && <T tone="ink2">{subtitle}</T>}</View>

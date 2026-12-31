@@ -63,7 +63,7 @@ export function Sidebar() {
   );
   const head = (s: string) => <T v="small" tone="ink3" style={{ paddingHorizontal: 14, paddingBottom: 6 }}>{s}</T>;
   return (
-    <View testID="sidebar" style={{ width: 232, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
+    <View testID="sidebar" style={{ width: 232, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 16 }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, gap: 22, paddingHorizontal: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8 }}>
           <Image source={require('../../assets/icon.png')} accessible={false} style={{ width: 44, height: 44, borderRadius: 12 }} />
