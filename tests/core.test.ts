@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { BRANDS, brandOf, contrast, findBrands, inkOn } from '../src/core/brands';
+import { BRANDS, brandOf, contrast, freeName, findBrands, inkOn } from '../src/core/brands';
 import { describe as group, expect, it } from 'vitest';
 import * as M from '../src/core/money';
 import { evaluate, pressKey } from '../src/core/calc';
@@ -278,6 +278,7 @@ group('banks and e-wallets', () => {
     expect(['Everyday Bank', 'Mobile Wallet', 'Rainy Day', 'Credit Card', "Maya's school fund", 'Salmon fishing trip', 'Wise choices', 'Abdominal'].map((n) => of(n))).toEqual(Array(8).fill(undefined));
     expect(of('GCash', 'cash')).toBeUndefined();
   });
+  it('numbers a second wallet with the same company', () => { expect(freeName('GCash', ['Cash'])).toBe('GCash'); expect(freeName('GCash', ['gcash', 'GCash 2'])).toBe('GCash 3'); expect(of(freeName('GCash', ['GCash']))).toBe('gcash'); });
   it('puts the person\'s choice before the name', () => { expect(of('GCash', 'ewallet', '')).toBeUndefined(); expect(of('Allowance', 'ewallet', 'gcash')).toBe('gcash'); });
   it('finds a brand by its own name, with a unique id, readable text and a logo file that exists', () => {
     expect(new Set(BRANDS.map((b) => b.id)).size).toBe(BRANDS.length);

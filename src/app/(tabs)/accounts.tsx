@@ -105,7 +105,8 @@ function Overview({ list, hidden, hide, banner }: { list: Account[]; hidden: boo
   }, [today, until]);
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+      {/* The scene below reaches up behind these buttons, so they stay in front of it. */}
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, zIndex: 1 }}>
         <IconButton soft icon={hidden ? 'eye-off-outline' : 'eye-outline'} label={hidden ? 'Show amounts' : 'Hide amounts'} onPress={hide} />
         <Tap label="Add account" onPress={add} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: t.primarySoft }}><Icon name="add" size={20} color={t.primary} /><T v="heading" tone="primary">Add account</T></Tap>
       </View>

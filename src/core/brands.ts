@@ -161,3 +161,10 @@ const light = (hex: string) => {
 export const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 /** White where it can be read, else near black. */
 export const inkOn = (fill: string) => (contrast(fill, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#141414');
+/** A brand's name, numbered when another account has it, since one person may keep two wallets with the same company. */
+export function freeName(name: string, taken: string[]) {
+  const used = new Set(taken.map((x) => x.trim().toLowerCase()));
+  let free = name;
+  for (let n = 2; used.has(free.toLowerCase()); n++) free = `${name} ${n}`;
+  return free;
+}

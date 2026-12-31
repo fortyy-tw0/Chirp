@@ -4,13 +4,18 @@ import type { Account } from '../db/types';
 import { LOGOS } from './logos';
 import { cardInk, font, type Theme } from './theme';
 
-/** A bank or e-wallet's logo on a white tile. The few with no logo on file show their first letters. */
+/** A bank or e-wallet's logo, edge to edge. The few with no logo on file show their first letters. */
 export function BrandMark({ brand, size }: { brand: Brand; size: number }) {
   const logo = LOGOS[brand.id];
+  const shape = { width: size, height: size, borderRadius: size * 0.3 };
+  if (logo) return <View testID="brand-logo"><Image source={logo} accessibilityLabel={`${brand.name} logo`} style={shape} /></View>;
+  const ink = inkOn(brand.color);
+  const letters = brand.name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <View testID="brand-logo" style={{ width: size, height: size, borderRadius: size * 0.3, overflow: 'hidden', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-      {logo ? <Image source={logo} accessibilityLabel={`${brand.name} logo`} resizeMode="contain" style={{ width: size, height: size }} />
-        : <Text allowFontScaling={false} style={{ color: inkOn(brand.color) === '#FFFFFF' ? brand.color : '#141414', ...font.bold, fontSize: size * 0.36, lineHeight: size * 0.5 }}>{brand.name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</Text>}
+    <View testID="brand-logo" style={{ ...shape, overflow: 'hidden', backgroundColor: brand.color }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: ink === '#FFFFFF' ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.4)' }}>
+        <Text allowFontScaling={false} style={{ color: ink, ...font.bold, fontSize: size * 0.36, lineHeight: size * 0.5 }}>{letters}</Text>
+      </View>
     </View>
   );
 }
