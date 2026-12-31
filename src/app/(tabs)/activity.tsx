@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { addMonths, type Day, monthEnd, monthStart, monthYear, relativeDay } from '../../core/dates';
 import { sum } from '../../core/money';
 import type { Tx, TxFilter } from '../../db/types';
@@ -35,9 +35,9 @@ export default function Activity() {
     <Screen title="Activity" actions={<IconButton soft icon={filters ? 'funnel' : 'funnel-outline'} label={filters ? `Filters, ${filters} on` : 'Filters'} onPress={() => setOpen(true)} />}>
       <View style={{ gap: 12 }}>
         <Field quiet label="Search" value={search} onChangeText={setSearch} placeholder="Search note, category or account" returnKeyType="search" autoCorrect={false} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {([[undefined, 'All'], ['expense', 'Expenses'], ['income', 'Income'], ['transfer', 'Transfers'], ['debt', 'Debt payments']] as const).map(([v, l]) => <Chip key={l} title={l} on={type === v} onPress={() => setType(v)} />)}
-        </ScrollView>
+        </View>
         {!searching && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <IconButton icon="chevron-back" label="Previous month" disabled={!month} onPress={() => month && setMonth(addMonths(month, -1))} />
@@ -51,7 +51,7 @@ export default function Activity() {
         const days: [Day, Tx[]][] = [];
         for (const x of shown) { if (days[days.length - 1]?.[0] === x.localDate) days[days.length - 1][1].push(x); else days.push([x.localDate, [x]]); }
         const total = (l: Tx[], ty: string) => sum(l.filter((x) => x.type === ty).map((x) => x.base));
-        if (!list.length) return searching || type || filters ? <Empty icon="search-outline" title="No matches" body="Try fewer words or clear the filters." action="Clear filters" onAction={clear} /> : <Empty icon="receipt-outline" title="Nothing here yet" body={month ? `No entries in ${monthYear(month)}.` : 'Entries you add will show up here.'} action="Add an entry" onAction={() => router.push('/entry')} />;
+        if (!list.length) return searching || type || filters ? <Empty icon="search-outline" pose="look" title="No matches" body="Try fewer words or clear the filters." action="Clear filters" onAction={clear} /> : <Empty icon="receipt-outline" pose="write" title="Nothing here yet" body={month ? `No entries in ${monthYear(month)}.` : 'Entries you add will show up here.'} action="Add an entry" onAction={() => router.push('/entry')} />;
         return (
           <View style={{ gap: 20 }}>
             {days.map(([day, l]) => (

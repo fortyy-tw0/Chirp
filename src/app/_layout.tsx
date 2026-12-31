@@ -31,7 +31,7 @@ function Gate() {
   useEffect(() => { if (locked && status === 'ready') void unlock(); }, [locked, status, unlock]);
   const full = { flex: 1, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 } as const;
   if (status === 'loading') return <View style={full}><Bird size={150} /></View>;
-  if (status === 'failed') return <View style={full}><Bird size={150} pose="think" /><T v="title" tone="onHero" center>Chirp could not open your data</T><T tone="onHero2" center>{failure?.message}</T><Button kind="soft" title="Try again" onPress={retry} /></View>;
+  if (status === 'failed') return <View style={full}><Bird size={150} pose="tired" /><T v="title" tone="onHero" center>Chirp could not open your data</T><T tone="onHero2" center>{failure?.message}</T><Button kind="soft" title="Try again" onPress={retry} /></View>;
   const ready = status === 'ready';
   const side = ready && wide;
   // Unmounting the screens keeps open sheets from showing above the lock.

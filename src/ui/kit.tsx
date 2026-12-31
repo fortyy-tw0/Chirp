@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Switch, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
@@ -8,6 +8,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, weekday } from '../core/dates';
 import { formatMoney } from '../core/money';
+import { Bird, type Pose } from './Bird';
 import { Marker, NATIVE, Page, Stagger, useCount, useReduced } from './motion';
 import { font, radius, space, type, useTheme } from './theme';
 
@@ -144,10 +145,12 @@ export function Field({ label, error, hint, style, quiet, ...p }: { /** The plac
     <FieldShell quiet={quiet} label={label} error={error} hint={hint}>
       <TextInput {...p} accessibilityLabel={label} placeholderTextColor={t.ink3} maxFontSizeMultiplier={1.5}
         onFocus={(e) => { setFocus(true); p.onFocus?.(e); }} onBlur={(e) => { setFocus(false); p.onBlur?.(e); }}
-        style={[type.body, { color: t.ink, backgroundColor: fill, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? t.negative : focus ? t.primary : 'transparent', paddingHorizontal: 14, paddingVertical: 12, minHeight: 50 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style]} />
+        style={[type.body, { color: t.ink, backgroundColor: fill, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? t.negative : focus ? t.primary : 'transparent', paddingHorizontal: 14, paddingVertical: 12, minHeight: 50 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style, TOUCH]} />
     </FieldShell>
   );
 }
+/** Browsers on a phone zoom into a field with text smaller than 16 px, and stay zoomed. */
+const TOUCH = Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches ? { fontSize: 16, lineHeight: 22 } : null;
 /** Free decimal text. The form parses it with parseAmount, so nothing passes through a float. */
 export function AmountField({ symbol, value, onChange, ...p }: { label: string; error?: string; hint?: string; symbol: string; value: string; onChange: (v: string) => void; testID?: string }) {
   return <Field {...p} label={`${p.label} (${symbol.trim()})`} value={value} onChangeText={(v) => onChange(v.replace(/[^\d.,-]/g, ''))} inputMode="decimal" placeholder="0" />;
@@ -269,11 +272,12 @@ export function Progress({ percent, color, label, height = 8 }: { percent: numbe
   );
 }
 
-export function Empty({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+export function Empty({ icon, pose, title, body, action, onAction }: { /** The mascot in place of the icon. Not for a page that already shows it. */ pose?: Pose; icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
   const t = useTheme();
+  const here = useIsFocused();
   return (
     <Card style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xxl }}>
-      <Badge icon={icon} color={t.primary} size={56} />
+      {pose ? <Bird size={132} pose={pose} still={!here} /> : <Badge icon={icon} color={t.primary} size={56} />}
       <T v="heading" center>{title}</T><T tone="ink2" center style={{ maxWidth: 300 }}>{body}</T>
       {action && onAction && <Button title={action} onPress={onAction} style={{ marginTop: space.sm }} />}
     </Card>

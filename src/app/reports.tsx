@@ -48,7 +48,7 @@ export default function Reports() {
         </View>
       </View>
       <Async q={q}>{(d) => {
-        if (!d.any) return <Empty icon="bar-chart-outline" title="Nothing to report yet" body="Log a few entries and your trends appear here." action="Add an entry" onAction={() => router.push('/entry')} />;
+        if (!d.any) return <Empty icon="bar-chart-outline" pose="look" title="Nothing to report yet" body="Log a few entries and your trends appear here." action="Add an entry" onAction={() => router.push('/entry')} />;
         const rows = inRange(d.rows, from, to);
         const now = totals(rows);
         const prev = totals(inRange(d.rows, prevFrom, prevTo));

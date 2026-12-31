@@ -10,6 +10,12 @@ export const ART: Record<Pose, number> = {
   think: require('../../assets/mascot/think.png'),
   smile: require('../../assets/mascot/smile.png'),
   cheer: require('../../assets/mascot/cheer.png'),
+  hello: require('../../assets/mascot/hello.png'),
+  look: require('../../assets/mascot/look.png'),
+  content: require('../../assets/mascot/content.png'),
+  run: require('../../assets/mascot/run.png'),
+  tired: require('../../assets/mascot/tired.png'),
+  write: require('../../assets/mascot/write.png'),
 };
 export type { Pose };
 export const useWear = (): Wear => { const { prefs } = useApp(); return { head: prefs.wearHead, eyes: prefs.wearEyes, neck: prefs.wearNeck }; };

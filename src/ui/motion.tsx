@@ -119,7 +119,7 @@ export function Speak({ words, children, style }: { words?: string; children: Re
   return <Animated.View style={[style, { opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transformOrigin: 'left top', transform: [{ scale: between(v, 0.5, 1) }] }]}>{children}</Animated.View>;
 }
 /** How the mascot carries itself: it hops up when it arrives or changes pose, then breathes. Each pose has its own rhythm. */
-const HABIT = { logo: [1500, 2, 0.016, 0], wave: [720, 3.2, 0.008, 0], think: [2300, 2.6, 0.01, 0], smile: [1700, 1.4, 0.018, 0], cheer: [430, 2.4, 0.022, 7] } as const;
+const HABIT = { logo: [1500, 2, 0.016, 0], wave: [720, 3.2, 0.008, 0], think: [2300, 2.6, 0.01, 0], smile: [1700, 1.4, 0.018, 0], cheer: [430, 2.4, 0.022, 7], hello: [760, 2.4, 0.01, 0], look: [2100, 2.2, 0.008, 0], content: [1900, 1, 0.02, 0], run: [360, 2.2, 0.012, 5], tired: [2600, 1.4, 0.022, 0], write: [1300, 1.2, 0.01, 0] } as const;
 export function Alive({ pose, on, children }: { pose: keyof typeof HABIT; on: boolean; children: ReactNode }) {
   const [pace, lean, breath, jump] = HABIT[pose];
   const still = useReduced();

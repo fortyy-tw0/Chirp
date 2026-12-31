@@ -9,7 +9,7 @@ import { Scene, SCENES } from '../ui/Scene';
 import { radius, useTheme } from '../ui/theme';
 
 const PREF: Record<Slot, string> = { head: 'wearHead', eyes: 'wearEyes', neck: 'wearNeck' };
-const LINES: [Pose, string][] = [['smile', 'How do I look?'], ['logo', 'Ooh, I like this one!'], ['cheer', 'Perfect fit!'], ['wave', 'Ready to go out.'], ['think', 'Hmm, what else?']];
+const LINES: [Pose, string][] = [['smile', 'How do I look?'], ['logo', 'Ooh, I like this one!'], ['cheer', 'Perfect fit!'], ['wave', 'Ready to go out.'], ['think', 'Hmm, what else?'], ['hello', 'Hi there!'], ['content', 'So comfy.'], ['look', 'Let me take a closer look.'], ['run', 'Off we go!'], ['tired', 'Phew, that was a lot of outfits.']];
 
 export default function Mascot() {
   const { prefs, setPref } = useApp();

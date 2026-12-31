@@ -21,7 +21,7 @@ export default function Planned() {
   return (
     <Screen back title="Planned" actions={<IconButton icon="add" label="New planned item" onPress={() => edit()} />}>
       <Async q={q}>{({ due, rules, flow }) => {
-        if (!rules.length) return <Empty icon="repeat-outline" title="Nothing planned" body="Add rent, subscriptions and paydays once. Chirp lists each one when it is due." action="Add the first one" onAction={() => edit()} />;
+        if (!rules.length) return <Empty icon="repeat-outline" pose="write" title="Nothing planned" body="Add rent, subscriptions and paydays once. Chirp lists each one when it is due." action="Add the first one" onAction={() => edit()} />;
         const now = due.filter((x) => x.date <= today);
         const later = due.filter((x) => x.date > today);
         const out = -sum(flow.filter((f) => f.amount < 0).map((f) => f.amount));

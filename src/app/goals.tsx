@@ -21,7 +21,7 @@ export default function Goals() {
   const moving = q.data?.find((g) => g.id === move);
   return (
     <Screen back title="Goals" actions={<IconButton icon="add" label="New goal" onPress={() => setEdit('new')} />}>
-      <Async q={q}>{(list) => !list.length ? <Empty icon="flag-outline" title="No goals yet" body="Name something you are saving for and Chirp works out the monthly amount." action="Create a goal" onAction={() => setEdit('new')} /> : (
+      <Async q={q}>{(list) => !list.length ? <Empty icon="flag-outline" pose="run" title="No goals yet" body="Name something you are saving for and Chirp works out the monthly amount." action="Create a goal" onAction={() => setEdit('new')} /> : (
         <>
           <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20 }}><T v="small" tone="ink3">Set aside so far</T><Money value={sum(list.map((g) => g.saved))} code={repo.base} v="hero" tone="ink" trim hidden={hidden} /><T v="small" tone="ink3">Goals label money you already have. They do not move it between accounts.</T></View>
           {list.map((g) => {

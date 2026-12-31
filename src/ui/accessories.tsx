@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 /** Original artwork. Every item is drawn around its own centre, then placed on the mascot by the pose's fit. */
-export type Pose = 'logo' | 'wave' | 'think' | 'smile' | 'cheer';
+export type Pose = 'logo' | 'wave' | 'think' | 'smile' | 'cheer' | 'hello' | 'look' | 'content' | 'run' | 'tired' | 'write';
 export type Slot = 'head' | 'eyes' | 'neck';
 /** What people can dress now. Neck items are switched off for the meantime: add 'neck' back to offer them again. */
 export const SLOTS: Slot[] = ['head', 'eyes'];
 export type Wear = Partial<Record<Slot, string>>;
-/** Measured on the artwork, in hundredths of its height. `flip` is a pose that faces left, measured from its right edge. */
+/** Measured on the artwork, in hundredths of its height. `flip` is a pose that faces left, measured from its right edge. A `far` lens with no radius is only where the bridge ends: the magnifying glass is already over that eye. */
 type Fit = { width: number; flip?: boolean; top: [number, number]; brim: [number, number]; tilt: number; scale: number; near: [number, number, number]; far: [number, number, number]; temple: [number, number]; knot: [number, number] };
 export const FITS: Record<Pose, Fit> = {
   logo: { width: 92.5, top: [37, 9.5], brim: [38, 17], tilt: -16, scale: 1.1, near: [31, 34.8, 7.8], far: [53.6, 28, 6.8], temple: [13, 33], knot: [49, 58.5] },
@@ -15,6 +15,12 @@ export const FITS: Record<Pose, Fit> = {
   think: { width: 63.1, top: [30, 9.5], brim: [31, 17], tilt: -15, scale: 1, near: [28.5, 33, 6.8], far: [47.4, 27, 5.9], temple: [9.5, 32], knot: [40.5, 56] },
   smile: { width: 64.9, top: [30, 9.5], brim: [31, 17], tilt: -14, scale: 1, near: [29, 32.6, 6.8], far: [49.4, 28, 5.9], temple: [10.5, 31.5], knot: [42.5, 55] },
   cheer: { width: 84.9, flip: true, top: [40, 9.5], brim: [40, 17], tilt: -13, scale: 1, near: [34.9, 32, 6.8], far: [54.9, 28.8, 5.9], temple: [18.2, 31.5], knot: [47.5, 56] },
+  hello: { width: 91.4, top: [41, 9.5], brim: [41, 17], tilt: -6, scale: 1.05, near: [30.3, 31, 6.9], far: [52.6, 27.6, 6.9], temple: [18, 32], knot: [45, 54] },
+  look: { width: 83.5, flip: true, top: [39, 9.5], brim: [38.5, 16], tilt: -4, scale: 1.05, near: [35.3, 32, 7.2], far: [48.6, 33, 0], temple: [14.8, 32], knot: [43, 53] },
+  content: { width: 65.9, top: [33.4, 9.5], brim: [33.4, 17], tilt: 0, scale: 1.1, near: [21.2, 31.6, 7], far: [45.4, 31.6, 7], temple: [7.5, 32], knot: [33.4, 54] },
+  run: { width: 90.2, top: [53.5, 9.5], brim: [53.5, 17], tilt: 2, scale: 1.05, near: [49.6, 30.4, 7.2], far: [70.8, 30.6, 6.2], temple: [29, 30], knot: [55, 54] },
+  tired: { width: 89.6, flip: true, top: [32, 10.5], brim: [32, 18], tilt: -9, scale: 1.05, near: [31.6, 35.8, 7], far: [52.6, 33, 6.2], temple: [11.8, 37], knot: [41, 56] },
+  write: { width: 86.5, top: [45.5, 9.5], brim: [45.5, 17], tilt: 5, scale: 1.05, near: [41.4, 33.4, 7.6], far: [63, 36, 6.2], temple: [21, 31], knot: [46, 54] },
 };
 
 const INK = '#4A2F1D';
@@ -70,7 +76,7 @@ function Glasses({ id, near, far, temple }: { id: string; near: Lens; far: Lens;
   return (
     <>
       <Path d={`M${x1 - r1} ${y1 - 1} L${temple[0]} ${temple[1]} M${x1 + r1 * 0.94} ${y1 - r1 * 0.35} Q${(x1 + r1 + x2 - r2) / 2} ${Math.min(y1, y2) - 3} ${x2 - r2 * 0.94} ${y2}`} fill="none" stroke={g.frame} strokeWidth={1.9} strokeLinecap="round" />
-      <G transform={`translate(${x1} ${y1}) rotate(-8)`}>{g.lens(r1)}</G><G transform={`translate(${x2} ${y2}) rotate(-8)`}>{g.lens(r2)}</G>
+      <G transform={`translate(${x1} ${y1}) rotate(-8)`}>{g.lens(r1)}</G>{r2 > 0 && <G transform={`translate(${x2} ${y2}) rotate(-8)`}>{g.lens(r2)}</G>}
     </>
   );
 }

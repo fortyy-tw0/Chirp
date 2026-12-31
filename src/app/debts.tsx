@@ -23,7 +23,7 @@ export default function Debts() {
       <Segmented label="Direction" value={dir} onChange={setDir} options={[{ value: 'i_owe', label: 'I owe' }, { value: 'owed_to_me', label: 'Owed to me' }]} />
       <Async q={q}>{(all) => {
         const list = all.filter((d) => d.direction === dir);
-        if (!list.length) return <Empty icon="people-outline" title={owe ? 'You owe nothing here' : 'Nobody owes you'} body={owe ? 'Track money you borrowed and each repayment.' : 'Lent someone money? Note it here so it is not forgotten.'} action={owe ? 'Add what I owe' : 'Add what I lent'} onAction={() => setEdit('new')} />;
+        if (!list.length) return <Empty icon="people-outline" pose="content" title={owe ? 'You owe nothing here' : 'Nobody owes you'} body={owe ? 'Track money you borrowed and each repayment.' : 'Lent someone money? Note it here so it is not forgotten.'} action={owe ? 'Add what I owe' : 'Add what I lent'} onAction={() => setEdit('new')} />;
         return (
           <>
             <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 20 }}><T v="small" tone="ink3">{owe ? 'Left to pay' : 'Left to collect'}</T><Money value={sum(list.map((d) => d.principal - d.paid))} code={repo.base} v="hero" tone="ink" trim hidden={hidden} /><T v="small" tone="ink3">Kept apart from net worth and spending.</T></View>

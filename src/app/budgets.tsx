@@ -16,7 +16,7 @@ export default function Budgets() {
   return (
     <Screen back title="Budgets" actions={<IconButton icon="add" label="New budget" onPress={() => edit()} />}>
       <Async q={q}>{(list) => {
-        if (!list.length) return <Empty icon="pie-chart-outline" title="No budgets yet" body="Pick a category, set a limit, and see what is left each day." action="Create a budget" onAction={() => edit()} />;
+        if (!list.length) return <Empty icon="pie-chart-outline" pose="write" title="No budgets yet" body="Pick a category, set a limit, and see what is left each day." action="Create a budget" onAction={() => edit()} />;
         const monthly = list.filter((b) => b.categoryId && b.period === 'monthly');
         const all = sum(monthly.map((b) => b.status.allocated));
         const spent = sum(monthly.map((b) => b.status.spent));

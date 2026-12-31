@@ -156,10 +156,16 @@ On Home the words come from [`insights.ts`](../src/core/insights.ts), which list
 | Pose | Used for |
 |---|---|
 | `logo` (official) | App icon, splash, welcome and lock screens |
-| `wave` | A new person on Home |
-| `think` | Over budget, something due, or a problem |
-| `smile` | Everything on track, and Accounts |
-| `cheer` | Spending less than last month |
+| `hello` | A new person on Home with no account yet |
+| `wave` | Before the first entry |
+| `think` | Close to a limit, something due, or spending more than before |
+| `tired` | Over budget, spending more than was earned, owing more than is owned, or a problem opening the app |
+| `look` | A pattern in the spending, and empty reports, forecasts and searches |
+| `smile` | What can still be spent, bills to come, and Accounts |
+| `content` | Everything on track, and no debts |
+| `cheer` | Spending less than before |
+| `run` | A payday or goal getting closer, and empty goals |
+| `write` | Empty lists that are waiting for something to be added |
 
 ### Navigation
 

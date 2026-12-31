@@ -21,7 +21,7 @@ export default function Forecast() {
     <Screen back title="Forecast">
       <Segmented label="How far ahead" value={span} onChange={setSpan} options={[{ value: '30', label: '30 days' }, { value: '60', label: '60 days' }, { value: '90', label: '90 days' }]} />
       <Async q={q}>{({ items, open }) => {
-        if (!items.length) return <Empty icon="analytics-outline" title="Nothing to forecast yet" body="Add your bills and paydays first. The forecast is built from them." action="Add a planned item" onAction={() => router.push('/planned-edit')} />;
+        if (!items.length) return <Empty icon="analytics-outline" pose="look" title="Nothing to forecast yet" body="Add your bills and paydays first. The forecast is built from them." action="Add a planned item" onAction={() => router.push('/planned-edit')} />;
         const f = forecast(open, items, today, days);
         let cost: number | null = null;
         let bad = '';

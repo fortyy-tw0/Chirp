@@ -51,7 +51,7 @@ export default function AccountScreen() {
         <IconButton soft icon="create-outline" label="Edit account" onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} />
       </>}>
       <Async q={q}>{({ a, txs, recent, points, qr }) => {
-        if (!a) return <Empty icon="wallet-outline" title="Account not found" body="It may have been archived or deleted." action="Back to accounts" onAction={() => router.navigate('/accounts')} />;
+        if (!a) return <Empty icon="wallet-outline" pose="look" title="Account not found" body="It may have been archived or deleted." action="Back to accounts" onAction={() => router.navigate('/accounts')} />;
         const owes = a.type === 'credit' || a.type === 'loan';
         const days: [Day, Tx[]][] = [];
         for (const x of txs.slice(0, limit)) { if (days[days.length - 1]?.[0] === x.localDate) days[days.length - 1][1].push(x); else days.push([x.localDate, [x]]); }
@@ -79,7 +79,7 @@ export default function AccountScreen() {
 
             <View style={{ gap: 14 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="receipt" size={21} color={t.mark} /><T v="title" accessibilityRole="header">Transactions</T></View>
-              {!days.length && <Empty icon="receipt-outline" title="No entries yet" body="Entries that use this account show up here." />}
+              {!days.length && <Empty icon="receipt-outline" pose="write" title="No entries yet" body="Entries that use this account show up here." />}
               {days.map(([day, l]) => {
                 const shut = closed.includes(day);
                 const total = sum(l.map(signed));

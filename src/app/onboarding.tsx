@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
 import { monthStart } from '../core/dates';
 import { CURRENCIES, currency, parseAmount } from '../core/money';
@@ -19,6 +20,8 @@ export default function Onboarding() {
   const { db, today, reload, toast } = useApp();
   const t = useTheme();
   const { submit, busy, errors } = useSubmit();
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [base, setBase] = useState(() => { const c = getLocales()[0]?.currencyCode; return CURRENCIES.some((x) => x.code === c) ? c! : 'PHP'; });
@@ -54,10 +57,14 @@ export default function Onboarding() {
 
   const dots = <View accessibilityLabel={`Step ${step} of 3`} style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((i) => <View key={i} style={{ height: 6, flex: 1, borderRadius: 6, backgroundColor: i <= step ? t.accent : t.sunken }} />)}</View>;
   if (step === 0) {
+    // The words come first: the mascot takes the height that is left, so the page fits between a browser's bars without scrolling.
+    const tall = win.height - insets.top - Math.max(0, insets.bottom - 16);
+    const tight = tall < 640;
+    const bird = Math.round(Math.max(72, Math.min(190, tall - (tight ? 462 : 522) - (win.width < 360 ? 40 : 0))));
     return (
       <Screen footer={<><Button title="Get started" onPress={() => go(1)} /><Button kind="soft" title="Explore with sample data" busy={busy} onPress={() => finish(true)} /><Button kind="ghost" title="Restore a backup" disabled={busy} onPress={restore} /></>}>
-        <View style={{ alignItems: 'center', gap: 14, paddingTop: 24 }}><Bird size={190} /><T v="display" center accessibilityRole="header">Know what you can spend today</T><T tone="ink2" center style={{ maxWidth: 320 }}>Chirp keeps your accounts, budgets and bills in one place, on this device.</T></View>
-        <View style={{ gap: 16, alignSelf: 'center', maxWidth: 340 }}>
+        <View style={{ alignItems: 'center', gap: tight ? 8 : 14, paddingTop: tight ? 0 : 24 }}><Bird size={bird} /><T v="display" center accessibilityRole="header">Know what you can spend today</T><T tone="ink2" center style={{ maxWidth: 320 }}>Chirp keeps your accounts, budgets and bills in one place, on this device.</T></View>
+        <View style={{ gap: tight ? 8 : 16, alignSelf: 'center', maxWidth: 340 }}>
           {([['flash-outline', 'Type “coffee 120” and it is logged'], ['pie-chart-outline', 'Budgets that turn into a daily amount'], ['lock-closed-outline', 'No sign-up, no ads, works offline']] as const).map(([i, s]) => <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Icon name={i} color={t.primary} size={24} /><T style={{ flex: 1 }}>{s}</T></View>)}
         </View>
       </Screen>

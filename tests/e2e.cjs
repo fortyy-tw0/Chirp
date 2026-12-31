@@ -330,7 +330,7 @@ let failed = 0;
     for (let i = 0; i < 4; i++) { await tab('Accounts'); await p.getByText('Net worth').waitFor(); await tab('Home'); heard.push(await words()); }
     await p.reload(); await p.getByText('Last 7 days', { exact: true }).waitFor(); heard.push(await words());
     // Any pose may come up next, so all of them must be saved for a visit with no connection.
-    await p.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).filter((r) => r.url.includes('/mascot/')).length === 5);
+    await p.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).filter((r) => r.url.includes('/mascot/')).length === 11);
     assert.equal(new Set(heard).size, heard.length, heard.join(' / '));
     await tab('Accounts'); await p.getByText('Net worth').waitFor();
     await p.getByTestId('account-fill').nth(4).waitFor();
@@ -425,6 +425,24 @@ let failed = 0;
   });
   const paths = ['/', '/accounts', '/plan', '/activity', '/entry', '/quick', '/budgets', '/budget-edit', '/planned', '/planned-edit', '/goals', '/debts', '/reports', '/forecast', '/categories', '/settings', '/account-edit', '/mascot'];
   // Each size gets its own browser profile, so they can run side by side.
+  // Heights are what is left between the bars of a phone's browser.
+  await Promise.all([[393, 681], [390, 664], [375, 553], [320, 568]].map(([w, h]) => test(`the welcome page fits without scrolling at ${w} by ${h}`, async () => {
+    const p = await open({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await p.goto(url); await p.getByText('Restore a backup').waitFor(); await p.waitForTimeout(400);
+    const over = await p.evaluate(() => { const s = [...document.querySelectorAll('div')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.innerText.includes('No sign-up')); return s.scrollHeight - s.clientHeight; });
+    assert.equal(over, 0);
+    await p.context().close();
+  })));
+  await test('text fields on a phone are large enough that the browser does not zoom in', async () => {
+    const p = await open({ isMobile: true, hasTouch: true });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    for (const to of ['/activity', '/quick', '/entry', '/account-edit', '/budget-edit', '/planned-edit']) {
+      await p.goto(url + to); await p.locator('input:visible, textarea:visible').first().waitFor();
+      const sizes = await p.locator('input:visible:not([type=checkbox]), textarea:visible').evaluateAll((all) => all.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+      assert.ok(sizes.length && Math.min(...sizes) >= 16, `${to}: ${sizes}`);
+    }
+    await p.context().close();
+  });
   await Promise.all([[320, 568], [390, 844], [820, 1180], [1280, 800]].map(([w, h]) => test(`no screen overflows sideways at ${w} by ${h}`, async () => {
     const p = await open({ viewport: { width: w, height: h } });
     await p.goto(url);

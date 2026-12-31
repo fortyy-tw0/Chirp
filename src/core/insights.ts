@@ -3,7 +3,7 @@ import type { BudgetStatus } from './budget';
 import { addDays, type Day, diffDays, monthStart, shortDate } from './dates';
 import { formatMoney, mulDiv, percentOf, sum } from './money';
 
-export type Mood = 'wave' | 'think' | 'smile' | 'cheer';
+export type Mood = 'hello' | 'wave' | 'think' | 'look' | 'smile' | 'content' | 'cheer' | 'run' | 'tired';
 /** One thing the mascot can say. `texts` are different wordings of the same fact. */
 export type Insight = { id: string; texts: string[]; go: string; pose: Mood };
 export type InsightInput = {
@@ -21,7 +21,7 @@ export type InsightInput = {
 /** Everything worth saying today, starting with the most urgent. Each line comes from the person's own records, and is left out when there is too little to go on. */
 export function insights(d: InsightInput): Insight[] {
   const { today, hidden } = d;
-  if (!d.accounts.length) return [{ id: 'start', texts: ['Start by adding the account you use most.'], go: '/account-edit', pose: 'wave' }];
+  if (!d.accounts.length) return [{ id: 'start', texts: ['Start by adding the account you use most.'], go: '/account-edit', pose: 'hello' }];
   if (!d.hasEntries) return [{ id: 'first', texts: ['Log your first expense with the Add button.', 'Log your first expense and I can start spotting patterns.'], go: '/entry', pose: 'wave' }];
 
   const out: Insight[] = [];
@@ -37,7 +37,7 @@ export function insights(d: InsightInput): Insight[] {
 
   const budget = (b: InsightInput['budgets'][number]) => {
     const s = b.status;
-    if (s.state === 'over') say(`over:${b.name}`, '/budgets', 'think', `${b.name} is ${hidden ? '' : m(-s.remaining) + ' '}over budget.`, `You have passed your ${b.name} budget${hidden ? '' : ` by ${m(-s.remaining)}`}.`);
+    if (s.state === 'over') say(`over:${b.name}`, '/budgets', 'tired', `${b.name} is ${hidden ? '' : m(-s.remaining) + ' '}over budget.`, `You have passed your ${b.name} budget${hidden ? '' : ` by ${m(-s.remaining)}`}.`);
     else say(`near:${b.name}`, '/budgets', 'think', `${b.name} has used ${s.percent}% of its budget.`, `${b.name} is at ${s.percent}% of its budget${s.daysLeft > 1 ? `, with ${days(s.daysLeft)} to go` : ' on its last day'}.`);
   };
   // The worst one leads. The others come at the end, so the mascot does not talk about budgets several visits in a row.
@@ -57,7 +57,7 @@ export function insights(d: InsightInput): Insight[] {
   const parent = (id: string) => d.categories.find((c) => c.id === id)?.parentId ?? null;
   const slices = byCategory(now, 'expense', parent);
   const top = slices.find((s) => name(s.id));
-  if (top) say('top', '/reports', 'smile', `${name(top.id)} is your biggest spend this month${hidden ? '' : ` at ${m(top.total)}`}.`, `${percentOf(top.total, month.expense)}% of this month’s spending went to ${name(top.id)}.`);
+  if (top) say('top', '/reports', 'look', `${name(top.id)} is your biggest spend this month${hidden ? '' : ` at ${m(top.total)}`}.`, `${percentOf(top.total, month.expense)}% of this month’s spending went to ${name(top.id)}.`);
 
   // The category that moved most in money, so a tiny one that doubled does not win.
   const old = new Map(byCategory(before, 'expense', parent).map((s) => [s.id, s.total]));
@@ -73,13 +73,13 @@ export function insights(d: InsightInput): Insight[] {
   if (turn !== null && Math.abs(turn) >= 5) say('week', '/reports', turn < 0 ? 'cheer' : 'think', `You spent ${Math.abs(turn)}% ${turn < 0 ? 'less' : 'more'} in the last 7 days than in the 7 before.`);
 
   if (month.income > 0 && month.net > 0) say('kept', '/reports', 'cheer', `You have kept ${percentOf(month.net, month.income)}% of this month’s income so far.`, ...(hidden ? [] : [`You have kept ${m(month.net)} of this month’s income so far.`]));
-  else if (month.income > 0 && month.net < 0) say('kept', '/reports', 'think', `You have spent ${hidden ? '' : m(-month.net) + ' '}more than you earned this month.`);
+  else if (month.income > 0 && month.net < 0) say('kept', '/reports', 'tired', `You have spent ${hidden ? '' : m(-month.net) + ' '}more than you earned this month.`);
 
   const series = dailySeries(d.rows, start, today);
   if (elapsed >= 5 && month.expense > 0) {
-    if (!hidden) say('average', '/reports', 'smile', `You spend about ${m(mulDiv(month.expense, 1, elapsed))} a day this month.`);
+    if (!hidden) say('average', '/reports', 'look', `You spend about ${m(mulDiv(month.expense, 1, elapsed))} a day this month.`);
     const big = series.reduce((a, b) => (b.total > a.total ? b : a));
-    say('peak', '/reports', 'think', `${shortDate(big.date)} was your biggest spending day this month${hidden ? '' : ` at ${m(big.total)}`}.`);
+    say('peak', '/reports', 'look', `${shortDate(big.date)} was your biggest spending day this month${hidden ? '' : ` at ${m(big.total)}`}.`);
     // Someone who began halfway through the month did not have quiet days before that.
     const first = d.rows.reduce((a, r) => (r.date < a ? r.date : a), today);
     const quiet = series.filter((x) => x.date >= first && x.date < today && x.total === 0).length;
@@ -91,18 +91,18 @@ export function insights(d: InsightInput): Insight[] {
   if (bills[0]) say('bill', '/planned', 'smile', `${bills[0].name}${hidden ? '' : ` for ${m(bills[0].amount)}`} is due ${diffDays(today, bills[0].date) === 1 ? 'tomorrow' : `in ${days(diffDays(today, bills[0].date))}`}.`);
   if (pay) {
     const due = bills.filter((b) => b.date <= pay.date);
-    say('pay', '/planned', 'smile', `${pay.name} arrives in ${days(diffDays(today, pay.date))}.`, ...(due.length && !hidden ? [`Set aside ${m(sum(due.map((b) => b.amount)))} for what is due before ${pay.name} on ${shortDate(pay.date)}.`] : []));
+    say('pay', '/planned', 'run', `${pay.name} arrives in ${days(diffDays(today, pay.date))}.`, ...(due.length && !hidden ? [`Set aside ${m(sum(due.map((b) => b.amount)))} for what is due before ${pay.name} on ${shortDate(pay.date)}.`] : []));
   }
 
   const card = d.accounts.filter((a) => a.type === 'credit' && a.creditLimit && a.balance < 0).map((a) => ({ name: a.name, used: percentOf(-a.balance, a.creditLimit!) })).sort((a, b) => b.used - a.used)[0];
   if (card && card.used >= 30) say('card', '/accounts', 'think', `${card.name} is at ${card.used}% of its limit.`);
   const goal = d.goals.filter((g) => g.target > 0 && g.saved > 0 && g.saved < g.target).sort((a, b) => b.saved / b.target - a.saved / a.target)[0];
-  if (goal) say('goal', '/goals', 'cheer', `${goal.name} is ${percentOf(goal.saved, goal.target)}% funded.`, ...(hidden ? [] : [`${m(goal.target - goal.saved)} more and ${goal.name} is fully funded.`]));
+  if (goal) say('goal', '/goals', 'run', `${goal.name} is ${percentOf(goal.saved, goal.target)}% funded.`, ...(hidden ? [] : [`${m(goal.target - goal.saved)} more and ${goal.name} is fully funded.`]));
   if (d.streak >= 3) say('streak', '/activity', 'cheer', `You have logged ${d.streak} days in a row. Keep it up!`);
 
   tight.slice(1).forEach(budget);
 
-  if (!out.length) say('fine', '/budgets', 'smile', 'Everything is on track.', 'Nothing needs your attention today.');
+  if (!out.length) say('fine', '/budgets', 'content', 'Everything is on track.', 'Nothing needs your attention today.');
   return out;
 }
 
@@ -128,7 +128,7 @@ export function balanceInsights(d: BalanceInput): Insight[] {
   const liquid = sum(d.accounts.filter((a) => LIQUID.includes(a.type)).map((a) => a.baseBalance));
   if (d.flow.length) {
     const low = forecast(liquid, d.flow, d.today, diffDays(d.today, d.until)).lowest;
-    if (low.balance < 0) say('low', '/forecast', 'think', `Planned items would take your spendable money below zero on ${shortDate(low.date)}.`);
+    if (low.balance < 0) say('low', '/forecast', 'tired', `Planned items would take your spendable money below zero on ${shortDate(low.date)}.`);
     else if (low.date > d.today && !d.hidden) say('low', '/forecast', 'smile', `Planned items bring your spendable money to its lowest on ${shortDate(low.date)}, at ${m(low.balance)}.`);
   }
 
@@ -137,16 +137,16 @@ export function balanceInsights(d: BalanceInput): Insight[] {
     const first = known[0], move = known[known.length - 1].value - first.value;
     const pct = change(known[known.length - 1].value, first.value);
     if (move && (!d.hidden || pct)) say('move', '/reports', move > 0 ? 'cheer' : 'think', `Your net worth is ${move > 0 ? 'up' : 'down'} ${d.hidden ? `${Math.abs(pct!)}%` : m(Math.abs(move))} since ${shortDate(first.date)}.`);
-    else if (!move) say('move', '/reports', 'smile', `Your net worth has not changed since ${shortDate(first.date)}.`);
+    else if (!move) say('move', '/reports', 'content', `Your net worth has not changed since ${shortDate(first.date)}.`);
   }
 
   const held = d.accounts.filter((a) => a.baseBalance > 0).sort((a, b) => b.baseBalance - a.baseBalance);
-  if (held.length > 1) say('most', '/accounts', 'smile', `${held[0].name} holds ${percentOf(held[0].baseBalance, own)}% of what you own.`);
+  if (held.length > 1) say('most', '/accounts', 'look', `${held[0].name} holds ${percentOf(held[0].baseBalance, own)}% of what you own.`);
   if (d.spent30 && liquid > 0) {
     const days = Math.floor((liquid * 30) / d.spent30);
     say('last', '/forecast', 'smile', `At the pace of the last 30 days, your spendable money would last about ${days < 60 ? `${days} ${days === 1 ? 'day' : 'days'}` : days < 730 ? `${Math.floor(days / 30)} months` : `${Math.floor(days / 365)} years`}.`);
   }
-  if (owe > 0 && own > 0) say('owe', '/accounts', owe > own ? 'think' : 'smile', owe > own ? 'You owe more than you own right now.' : `What you owe comes to ${percentOf(owe, own)}% of what you own.`);
+  if (owe > 0 && own > 0) say('owe', '/accounts', owe > own ? 'tired' : 'smile', owe > own ? 'You owe more than you own right now.' : `What you owe comes to ${percentOf(owe, own)}% of what you own.`);
   for (const a of d.accounts) if (a.type === 'credit' && a.creditLimit && a.balance < 0 && percentOf(-a.balance, a.creditLimit) >= 30) say(`card:${a.name}`, '/accounts', 'think', `${a.name} is at ${percentOf(-a.balance, a.creditLimit)}% of its limit.`);
   if (!out.length) say('new', '/entry', 'wave', 'Log a few entries and I can show how your balance moves.');
   return out;
