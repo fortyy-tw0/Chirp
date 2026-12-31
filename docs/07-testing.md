@@ -40,10 +40,10 @@ npm run test:e2e
 3. Restoring a backup must give an identical database.
 4. Two routes to the same number must agree, such as a category total and its entry list.
 
-## Results on 30 December 2026
+## Results on 31 December 2026
 
-- 72 unit and database tests passed, in the default time zone and in each of the three others.
-- All 22 browser tests passed.
+- 76 unit and database tests passed, in the default time zone and in each of the three others.
+- All 27 browser tests passed.
 - The iPhone and Android code bundles built.
 - `npm audit` reports 7 advisories (2 high). The one traced comes through Expo's own tooling, and the offered fix is a downgrade to Expo 52, so it was not applied.
 

@@ -23,7 +23,7 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 
 Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation, a scene with the mascot and a speech bubble at the top, calculator keypad, chips, one mascot with one message.
 
-Changed: yellow instead of green, the project's own mascot in original scenes, glass account cards tinted with each account's color, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
+Changed: yellow instead of green, the project's own mascot in original scenes, account cards in solid colors, sentence-case labels instead of small capitals, account cards without brand logos, and warnings that use an icon and words as well as color.
 
 ## Keeping it minimal
 
@@ -109,25 +109,33 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Standard | surface, radius 22, padding 16 | Grouped content |
 | List | surface, no padding | Rows separated by space |
 | Answer | surface, radius 28 | The one number at the top of a page |
-| Account | glass tinted with one of 8 colors, white or dark text to suit, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
+| Account | one of 8 solid colors, white or dark text to suit, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
 
 ### Account grid
 
-All accounts sit in one grid with no groups, in the person's own order. [`AccountGrid`](../src/ui/AccountGrid.tsx) shows two columns on phones, three on wide screens, or one as a list. Press and hold a card, then drag it. The options button has Move earlier and Move later for anyone who cannot drag.
+All accounts sit in one grid with no groups, in the person's own order. [`AccountGrid`](../src/ui/AccountGrid.tsx) shows two columns on phones, three on tablets, four on a wide window, or one as a list. Press and hold a card, then drag it. The options button has Move earlier and Move later for anyone who cannot drag.
 
 ### Glass
 
-[`Glass`](../src/ui/Glass.tsx) sits behind account cards and the tab bar. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look: a tint that is nearly solid, a sheen and a bright rim. Account colors are matched to the yellow accent and the mascot's green; the yellow card uses dark text, the others white. The native version has not been checked on a device.
+[`Glass`](../src/ui/Glass.tsx) sits behind the tab bar only. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look with a frosted fill, a sheen and a bright rim. The native version has not been checked on a device.
+
+Account cards are flat: one solid color, with no gradient, rim or shadow. The colors are matched to the yellow accent and the mascot's green. The yellow card uses dark text, the others white.
 
 ### Home
 
 Top to bottom: logging streak and actions, the mascot scene, last 7 days beside spent so far, upcoming income, payments due, monthly forecast, and the three fullest budgets. Goals, debts and reports are in Plan; past entries are in Activity.
 
+### Wide screens
+
+From 1024 pixels the bottom bar gives way to [`Sidebar`](../src/ui/Sidebar.tsx), which stays on every page after setup: the four main pages, four ways to add an entry, then Hide amounts and Settings. A deeper page keeps its parent marked, so Budgets marks Plan. Each item shows its shortcut key. Keys do nothing in a text field, on a form or behind an open sheet, so a stray key never throws away an entry.
+
+Home becomes a dashboard: the mascot beside eight shortcuts; last 7 days, spending by category and spent so far in one row; then two columns, with income, payments and budgets on the left and money owed to you, the forecast and recent entries on the right. Forms and detail pages keep their 640 pixel column.
+
 ### Account page
 
-Round buttons to go back, delete, archive and edit; one large glass card that swipes to the next account; a panel with net balance, spendable, maintaining balance, Statistics and QR code; then entries by day, each day collapsible with its total. A yellow button adds an entry to this account.
+Round buttons to go back, delete, archive and edit; one large card in the account's color that swipes to the next account; a panel with net balance, spendable, maintaining balance, Statistics and QR code; then entries by day, each day collapsible with its total. A yellow button adds an entry to this account.
 
 ### Mascot
 
@@ -136,6 +144,8 @@ Round buttons to go back, delete, archive and edit; one large glass card that sw
 It wears nothing by default, so every item sits straight on its head and eyes. People can dress it in one item for each. Neck items are drawn but switched off in `SLOTS`. [`accessories.tsx`](../src/ui/accessories.tsx) draws the items and holds where they sit on each pose, so an outfit follows the mascot everywhere it appears. [`Scene`](../src/ui/Scene.tsx) draws the six backgrounds, each with a day and an evening version. The app icon never changes.
 
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
+
+On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out.
 
 | Pose | Used for |
 |---|---|

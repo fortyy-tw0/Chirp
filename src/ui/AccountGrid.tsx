@@ -1,10 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, type GestureResponderEvent, Platform, useWindowDimensions, View } from 'react-native';
+import { Animated, type GestureResponderEvent, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Account } from '../db/types';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
-import { Glass } from './Glass';
 import { useAppear } from './motion';
 import { cardInk, radius, useTheme } from './theme';
 
@@ -28,7 +27,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
   const saved = accounts.map((a) => a.id).join();
   useEffect(() => { if (!drag.current) setOrder(saved ? saved.split(',') : []); }, [saved]);
 
-  const cols = list ? 1 : width >= 560 ? 3 : 2;
+  const cols = list ? 1 : width >= 860 ? 4 : width >= 560 ? 3 : 2;
   const w = (width - GAP * (cols - 1)) / cols;
   const h = Math.round((list ? 76 : 148) * Math.min(1.5, Math.max(1, fontScale)));
   const place = (i: number) => ({ x: (i % cols) * (w + GAP), y: Math.floor(i / cols) * (h + GAP) });
@@ -83,7 +82,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
         const mine = held === a.id && drag.current;
         return (
           <Cell key={a.id} order={i} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
-            <Glass radius={list ? radius.lg : radius.xl} color={t.cards[a.color % 8]} />
+            <View pointerEvents="none" testID="account-fill" style={[StyleSheet.absoluteFill, { borderRadius: list ? radius.lg : radius.xl, backgroundColor: t.cards[a.color % 8] }]} />
             <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
             <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={cardInk(a.color)} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '../../ui/Glass';
 import { Icon, T, Tap } from '../../ui/kit';
 import { Marker, Page, Pop } from '../../ui/motion';
+import { useWide } from '../../ui/Sidebar';
 import { radius, useTheme } from '../../ui/theme';
 
 const TABS = { index: ['Home', 'home'], accounts: ['Accounts', 'wallet'], plan: ['Plan', 'calendar'], activity: ['Activity', 'time'] } as const;
@@ -16,8 +17,9 @@ function OnlyWhenShown({ children }: { children: ReactNode }) {
 }
 export default function TabsLayout() {
   const t = useTheme();
+  const wide = useWide();
   return (
-    <Tabs screenLayout={({ children }) => <OnlyWhenShown>{children}</OnlyWhenShown>} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: t.bg }, animation: Platform.OS === 'web' ? 'none' : 'fade' }} tabBar={(p) => <Bar routes={p.state.routes.map((r) => r.name)} index={p.state.index} go={(n) => router.navigate(n === 'index' ? '/' : `/${n}`)} />}>
+    <Tabs screenLayout={({ children }) => <OnlyWhenShown>{children}</OnlyWhenShown>} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: t.bg }, animation: Platform.OS === 'web' ? 'none' : 'fade' }} tabBar={(p) => wide ? null : <Bar routes={p.state.routes.map((r) => r.name)} index={p.state.index} go={(n) => router.navigate(n === 'index' ? '/' : `/${n}`)} />}>
       {Object.keys(TABS).map((n) => <Tabs.Screen key={n} name={n} />)}
     </Tabs>
   );

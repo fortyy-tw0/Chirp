@@ -25,6 +25,7 @@ let failed = 0;
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-PH', timezoneId: 'Asia/Manila', acceptDownloads: true, ...opts });
     const p = await c.newPage();
     p.setDefaultTimeout(8000);
+    p.on('requestfailed', (r) => process.env.WHY && console.log('request failed', r.url(), r.failure()?.errorText));
     p.on('pageerror', (e) => problems.push(String(e)));
     p.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) problems.push(m.text()); });
     return p;
@@ -309,6 +310,49 @@ let failed = 0;
     await light();
     await page.reload();
     await light(); // light text means the dark theme was remembered
+  });
+  await test('the mascot says something new on each visit, and wallets are one solid color', async () => {
+    const p = await open();
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    const words = async () => { await p.waitForTimeout(700); return (await p.getByTestId('bubble').filter({ visible: true }).last().innerText()).trim(); };
+    const heard = [await words()];
+    const tab = (n) => p.getByRole('tab', { name: n }).filter({ visible: true }).last().click();
+    for (let i = 0; i < 4; i++) { await tab('Accounts'); await p.getByText('Net worth').waitFor(); await tab('Home'); heard.push(await words()); }
+    await p.reload(); await p.getByText('Last 7 days', { exact: true }).waitFor(); heard.push(await words());
+    // Any pose may come up next, so all of them must be saved for a visit with no connection.
+    await p.waitForFunction(async () => (await (await caches.open('chirp-files-v1')).keys()).filter((r) => r.url.includes('/mascot/')).length === 5);
+    assert.equal(new Set(heard).size, heard.length, heard.join(' / '));
+    await tab('Accounts'); await p.getByText('Net worth').waitFor();
+    const fills = await p.getByTestId('account-fill').evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.boxShadow, e.childElementCount].join('|'); }));
+    assert.ok(fills.length >= 5);
+    for (const f of fills) assert.match(f, /^rgb\(\d+, \d+, \d+\)\|none\|none\|0$/);
+    await p.context().close();
+  });
+  await test('a wide window gets a sidebar, columns and shortcut keys', async () => {
+    const p = await open({ viewport: { width: 1440, height: 900 } });
+    await p.goto(url); assert.equal(await p.getByTestId('sidebar').count(), 0, 'no sidebar before setup');
+    await p.getByText('Explore with sample').click(); await p.getByText('Recent entries').waitFor();
+    const side = p.getByTestId('sidebar');
+    const on = async (n) => { await p.waitForFunction((x) => document.querySelector('[data-testid=sidebar] [role=tab][aria-selected=true]')?.getAttribute('aria-label') === x, n); };
+    const at = async (path) => { await p.waitForFunction((x) => location.pathname === x, path); };
+    assert.equal(await p.getByTestId('add-entry').count(), 0, 'the bottom bar is gone');
+    await on('Home');
+    await side.getByRole('tab', { name: 'Accounts' }).click(); await at('/accounts'); await on('Accounts');
+    await p.keyboard.press('e'); await at('/plan'); await on('Plan');
+    await p.getByText('Budgets').filter({ visible: true }).last().click(); await at('/budgets'); await on('Plan');
+    await side.getByRole('tab', { name: 'Home' }).click(); await at('/'); await on('Home');
+    await p.keyboard.press('p'); await at('/settings');
+    await p.keyboard.press('r'); await at('/activity'); await on('Activity');
+    // Letters typed into a search box or a form stay there.
+    await p.getByRole('textbox').filter({ visible: true }).first().fill(''); await p.keyboard.type('quiet'); await at('/activity');
+    await p.locator(':focus').blur();
+    await p.keyboard.press('u'); await at('/entry'); await p.getByRole('radio', { name: 'Income', checked: true }).filter({ visible: true }).waitFor();
+    await p.getByTestId('key-5').last().click(); await p.keyboard.press('q'); await p.waitForTimeout(300); await at('/entry');
+    await side.getByRole('button', { name: 'Transfer' }).click(); await p.getByRole('radio', { name: 'Transfer', checked: true }).filter({ visible: true }).waitFor();
+    await side.getByRole('tab', { name: 'Home' }).click(); await at('/');
+    await p.keyboard.press('o'); await p.getByRole('button', { name: 'Show amounts' }).waitFor();
+    await p.setViewportSize({ width: 390, height: 844 }); await p.getByTestId('add-entry').waitFor(); assert.equal(await side.count(), 0);
+    await p.context().close();
   });
   await test('changing tabs in the dark theme never flashes a light page', async () => {
     const p = await open({ colorScheme: 'dark' });

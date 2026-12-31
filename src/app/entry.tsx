@@ -27,7 +27,7 @@ export default function Entry() {
   if (!q.data) return <Screen close title={title}><Async q={q}>{() => null}</Async></Screen>;
   if (p.id && !q.data.tx) return <Screen close title={title}><T>This entry was deleted.</T></Screen>;
   if (!q.data.accounts.length) return <Screen close title={title}><T tone="ink2">Entries need an account. Add one first, then come back.</T><Button title="Add an account" onPress={() => router.replace('/account-edit')} /></Screen>;
-  return <Form key={p.id ?? 'new'} d={q.data} preset={p} />;
+  return <Form key={p.id ?? `new-${p.type ?? ''}`} d={q.data} preset={p} />;
 }
 
 function Form({ d, preset }: { d: { tx: Tx | null; accounts: Awaited<ReturnType<import('../db/repo').Repo['accounts']>>; cats: Awaited<ReturnType<import('../db/repo').Repo['categories']>>; archivedCats: Awaited<ReturnType<import('../db/repo').Repo['categories']>>; budgets: Awaited<ReturnType<import('../db/repo').Repo['budgets']>>; recent: Record<Type, Tx[]>; history: Record<string, string> }; preset: { type?: Type; accountId?: string } }) {

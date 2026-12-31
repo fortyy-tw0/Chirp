@@ -4,7 +4,7 @@ import { Alive } from './motion';
 import { Accessories, FITS, type Pose, type Wear } from './accessories';
 
 /** The official Chirp mascot (`logo`) and its other poses. Artwork supplied by the project owner. */
-const ART: Record<Pose, number> = {
+export const ART: Record<Pose, number> = {
   logo: require('../../assets/mascot/official.png'),
   wave: require('../../assets/mascot/wave.png'),
   think: require('../../assets/mascot/think.png'),

@@ -5,6 +5,7 @@ import * as D from '../src/core/dates';
 import { nextOccurrence, occurrence, occurrencesBetween, type Schedule } from '../src/core/recurrence';
 import { budgetStatus, carryForward, periodFor } from '../src/core/budget';
 import * as A from '../src/core/analytics';
+import { type InsightInput, insights, nextSaid, readSaid, type Said, textOf, writeSaid } from '../src/core/insights';
 import { parseEntries, parseLine, type ParseContext } from '../src/core/parser';
 
 group('money', () => {
@@ -201,4 +202,47 @@ group('quick entry', () => {
     expect(parseLine('snack 10.5 yen jar', ctx)).toMatchObject({ ok: false });
   });
   it('splits lines', () => expect(parseEntries('bus 70\ncoffee 142.50 gcash\n\n', ctx)).toHaveLength(2));
+});
+
+group('insights', () => {
+  const row = (date: string, categoryId: string, total: number, type: 'expense' | 'income' = 'expense') => ({ date, type, categoryId, total, count: 1 });
+  const base: InsightInput = {
+    today: '2026-12-10', code: 'PHP', hidden: false, streak: 4, hasEntries: true,
+    rows: [row('2026-11-03', 'food', 100000), row('2026-11-08', 'fun', 50000), row('2026-12-02', 'pay', 1000000, 'income'), row('2026-12-04', 'food', 80000), row('2026-12-05', 'snack', 70000), row('2026-12-09', 'fun', 25000)],
+    categories: [{ id: 'food', name: 'Food', parentId: null }, { id: 'snack', name: 'Snacks', parentId: 'food' }, { id: 'fun', name: 'Fun', parentId: null }, { id: 'pay', name: 'Salary', parentId: null }],
+    budgets: [{ categoryId: 'food', name: 'Food', range: { end: '2026-12-31' }, status: budgetStatus(100000, 0, 150000, { start: '2026-12-01', end: '2026-12-31' }, '2026-12-10') }],
+    planned: [{ name: 'Internet', income: false, date: '2026-12-11', amount: 169900 }, { name: 'Salary', income: true, date: '2026-12-15', amount: 1000000 }],
+    accounts: [{ name: 'Card', type: 'credit', balance: -58000, creditLimit: 100000 }], goals: [{ name: 'Trip', target: 100000, saved: 62000 }],
+  };
+  const said = (d: InsightInput) => insights(d).flatMap((x) => x.texts);
+  it('states facts that match the records', () => {
+    const s = said(base);
+    for (const line of ['Food is ₱500 over budget.', 'Food is your biggest spend this month at ₱1,500.', '85% of this month’s spending went to Food.', 'Food is up 50% from this point last month.', 'You have spent ₱250 less on Fun than by this day last month.',
+      'You have kept 82% of this month’s income so far.', 'You spend about ₱175 a day this month.', 'Dec 4 was your biggest spending day this month at ₱800.', 'You logged no spending on 6 days this month.', 'Internet for ₱1,699 is due tomorrow.', 'Set aside ₱1,699 for what is due before Salary on Dec 15.',
+      'Card is at 58% of its limit.', 'Trip is 62% funded.', '₱380 more and Trip is fully funded.', 'You have logged 4 days in a row. Keep it up!', 'Spending is 17% higher than by this day last month.']) expect(s).toContain(line);
+    expect(insights(base)[0].id).toBe('over:Food');
+  });
+  it('never shows an amount while amounts are hidden', () => {
+    const s = said({ ...base, hidden: true });
+    expect(s.length).toBeGreaterThan(8);
+    expect(s.filter((x) => x.includes('₱'))).toEqual([]);
+  });
+  it('invents nothing without records', () => {
+    const empty = { ...base, rows: [], budgets: [], planned: [], goals: [], streak: 0, accounts: [{ name: 'Cash', type: 'cash', balance: 0, creditLimit: null }] };
+    expect(insights(empty).map((x) => x.id)).toEqual(['fine']);
+    expect(insights({ ...empty, hasEntries: false }).map((x) => x.id)).toEqual(['first']);
+    expect(insights({ ...empty, accounts: [] }).map((x) => x.id)).toEqual(['start']);
+  });
+  it('says something new on every visit, also after a restart', () => {
+    const list = insights(base);
+    let last: Said | null = null;
+    const seen: string[] = [];
+    for (let i = 0; i < list.length * 2; i++) { last = readSaid(writeSaid(nextSaid(list, last))); seen.push(textOf(list, last!).text); }
+    seen.forEach((x, i) => i && expect(x).not.toBe(seen[i - 1]));
+    expect(new Set(seen.slice(0, list.length)).size).toBe(list.length);
+    expect(new Set(seen).size).toBe(new Set(list.flatMap((x) => x.texts)).size);
+    expect(readSaid(undefined)).toBeNull();
+    expect(readSaid('junk')).toBeNull();
+    expect(nextSaid(list, { id: 'gone', n: 3 }).id).toBe(list[0].id);
+  });
 });

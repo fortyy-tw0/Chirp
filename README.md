@@ -62,12 +62,14 @@ Most people stop tracking money because it takes too long, or because the app as
 
 ### The mascot
 - The bird reacts to how you are doing: thinking when something needs attention, smiling when things are on track, cheering when you spend less than last month.
+- It says something new on each visit, drawn from your own records: your biggest category, what went up or down since last month, how much you can spend a day, the next bill, how much income you have kept and more.
 - Tap it to change its look, with five hats and headpieces, three pairs of glasses and six backgrounds.
 
 ### Look and feel
 - A simple layout: one card style, few lines, and yellow only where it matters.
+- On a computer, a sidebar on every page, Home and Accounts in columns, and shortcut keys: Q, W, E and R switch pages, T, Y, U and I add an entry, O hides amounts and P opens Settings.
 - Light and dark themes, which can follow your phone.
-- Glass account cards, using Apple's Liquid Glass on iOS 26 and a drawn version elsewhere.
+- Account cards in solid colors, and a glass tab bar that uses Apple's Liquid Glass on iOS 26.
 - San Francisco on Apple devices and Inter everywhere else.
 - Gentle animation throughout: a mascot that breathes and hops, cards that spring in and charts that draw themselves. It all turns off if your device is set to reduce motion.
 - Labels for screen readers, and warnings that use an icon and words as well as color.

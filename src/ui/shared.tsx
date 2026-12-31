@@ -43,7 +43,7 @@ export function TxRow({ x, first, accountId, hidden }: { x: Tx; first?: boolean;
     left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
 }
 
-/** What an account card says. The grid sets its size and draws the glass behind and the options button on top. */
+/** What an account card says. The grid sets its size and draws the color behind and the options button on top. */
 export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }: { a: Account; small?: boolean; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
   const meta = ACCOUNT_TYPES[a.type];
   const owes = (a.type === 'credit' || a.type === 'loan') && a.balance <= 0;

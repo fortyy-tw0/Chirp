@@ -41,15 +41,15 @@ function useSway(on: boolean, duration: number) {
   return v;
 }
 
-/** Fades up into place. `solid` leaves out the fade, because Liquid Glass stops drawing inside a fading parent. */
-export function Enter({ children, delay, solid, rise = 16, style, duration }: { children: ReactNode; delay?: number; solid?: boolean; rise?: number; duration?: number; style?: StyleProp<ViewStyle> }) {
+/** Fades up into place. */
+export function Enter({ children, delay, rise = 16, style, duration }: { children: ReactNode; delay?: number; rise?: number; duration?: number; style?: StyleProp<ViewStyle> }) {
   const v = useAppear({ delay, duration });
-  return <Animated.View style={[style, { opacity: solid ? 1 : v, transform: [{ translateY: between(v, rise, 0) }] }]}>{children}</Animated.View>;
+  return <Animated.View style={[style, { opacity: v, transform: [{ translateY: between(v, rise, 0) }] }]}>{children}</Animated.View>;
 }
 /** The parts of a page arrive one after another. `gap` is the page's own spacing. */
-export function Stagger({ children, gap, solid }: { children: ReactNode; gap: number; solid?: boolean }) {
+export function Stagger({ children, gap }: { children: ReactNode; gap: number }) {
   const parts = isValidElement<{ children?: ReactNode }>(children) && children.type === Fragment ? children.props.children : children;
-  return <>{Children.toArray(parts).map((c, i) => <Enter key={isValidElement(c) ? c.key : i} delay={Math.min(i, 6) * 55} solid={solid} style={{ gap }}>{c}</Enter>)}</>;
+  return <>{Children.toArray(parts).map((c, i) => <Enter key={isValidElement(c) ? c.key : i} delay={Math.min(i, 6) * 55} style={{ gap }}>{c}</Enter>)}</>;
 }
 /** A small spring, played when `on` becomes true. */
 export function Pop({ on, children }: { on: unknown; children: ReactNode }) {

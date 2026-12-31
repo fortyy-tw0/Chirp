@@ -7,7 +7,6 @@ import type { Account, Tx } from '../db/types';
 import { useApp, useQuery, useSubmit } from '../state/app';
 import { pickImage } from '../state/files';
 import { LineChart } from '../ui/charts';
-import { Glass, GLASS } from '../ui/Glass';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
 import { ACCOUNT_TYPES, slot, txView } from '../ui/shared';
@@ -50,7 +49,7 @@ export default function AccountScreen() {
         <IconButton soft icon="archive-outline" label="Archive account" disabled={busy} onPress={() => void submit(() => repo.archiveAccount(a.id).catch((e: Error) => { throw new Error(e.message); }), () => { toast({ message: `${a.name} archived`, undo: () => repo.restoreAccount(a.id) }); goBack(); })} />
         <IconButton soft icon="create-outline" label="Edit account" onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} />
       </>}>
-      <Async q={q} solid={GLASS}>{({ a, txs, recent, points, qr }) => {
+      <Async q={q}>{({ a, txs, recent, points, qr }) => {
         if (!a) return <Empty icon="wallet-outline" title="Account not found" body="It may have been archived or deleted." action="Back to accounts" onAction={() => router.navigate('/accounts')} />;
         const owes = a.type === 'credit' || a.type === 'loan';
         const days: [Day, Tx[]][] = [];
@@ -161,8 +160,7 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -12 }}>
       {arrow(act.current.prev, 'chevron-back', 'Previous account')}
-      <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, transform: [{ translateX: x }] }}>
-        <Glass radius={radius.xl} color={t.cards[a.color % 8]} />
+      <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, borderRadius: radius.xl, backgroundColor: t.cards[a.color % 8], transform: [{ translateX: x }] }}>
         <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>

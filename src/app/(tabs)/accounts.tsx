@@ -5,14 +5,15 @@ import { sum } from '../../core/money';
 import { useApp, useQuery, useSubmit } from '../../state/app';
 import { AccountGrid } from '../../ui/AccountGrid';
 import { Async, Card, Empty, Icon, IconButton, Money, Row, Screen, Section, Sheet, T, Tap } from '../../ui/kit';
-import { GLASS } from '../../ui/Glass';
 import { MascotBanner } from '../../ui/MascotBanner';
+import { useWide } from '../../ui/Sidebar';
 import { Marker } from '../../ui/motion';
 import { radius, useTheme } from '../../ui/theme';
 
 export default function Accounts() {
   const { repo, prefs, setPref, toast } = useApp();
   const t = useTheme();
+  const wide = useWide();
   const narrow = useWindowDimensions().width < 350;
   const [held, setHeld] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
@@ -27,14 +28,14 @@ export default function Accounts() {
   const shift = (d: -1 | 1) => pick(() => void submit(() => repo.moveAccount(open.id, d), () => {}));
   return (
     <Screen scroll={!held} title="Accounts" subtitle="Manage your wallets and balances" actions={<><IconButton soft icon={hidden ? 'eye-off-outline' : 'eye-outline'} label={hidden ? 'Show amounts' : 'Hide amounts'} onPress={() => void setPref('hide', hidden ? '0' : '1')} /><IconButton soft icon="add" label="Add account" onPress={() => router.push('/account-edit')} /></>}>
-      <Async q={q} solid={GLASS}>{({ list, archived }) => {
+      <Async q={q}>{({ list, archived }) => {
         const own = sum(list.filter((a) => a.baseBalance > 0).map((a) => a.baseBalance));
         const owe = -sum(list.filter((a) => a.baseBalance < 0).map((a) => a.baseBalance));
         return (
           <>
             {list.length === 0 ? <Empty icon="wallet-outline" title="No accounts yet" body="Add cash, a bank account or a card. Every entry belongs to one." action="Add account" onAction={() => router.push('/account-edit')} /> : (
               <>
-                <MascotBanner pose="smile">
+                <MascotBanner card={wide} pose="smile">
                   <View><T v="small" tone="ink2">Net worth</T><Money count value={own - owe} code={repo.base} v={narrow || Math.abs(own - owe) >= 1e8 ? 'title' : 'display'} hidden={hidden} /></View>
                   {owe > 0 && <View style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ flex: 1 }}><T v="tiny" tone="ink3">You own</T><Money value={own} code={repo.base} v="label" trim hidden={hidden} /></View>

@@ -4,11 +4,13 @@ import { addDays } from '../../core/dates';
 import { formatMoney, sum } from '../../core/money';
 import { useApp, useQuery } from '../../state/app';
 import { Async, Badge, Card, Row, Screen } from '../../ui/kit';
+import { useWide } from '../../ui/Sidebar';
 import { useTheme } from '../../ui/theme';
 
 export default function Plan() {
   const { repo, today, prefs } = useApp();
   const t = useTheme();
+  const wide = useWide();
   const q = useQuery(async (r) => ({ budgets: await r.budgets(today, Number(prefs.alertAt ?? 80)), rules: await r.rules(), due: await r.due(addDays(today, 30)), goals: await r.goals(), debts: await r.debts(), cats: await r.categories() }), [today]);
   const m = (v: number) => (prefs.hide === '1' ? '••••' : formatMoney(v, repo.base, { trim: true }));
   const count = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -26,7 +28,7 @@ export default function Plan() {
             ['Debts', 'people', d.debts.length ? `You owe ${m(debt('i_owe'))}, owed ${m(debt('owed_to_me'))}` : 'What you owe and what others owe you', '/debts', 7]],
           [['Reports', 'bar-chart', 'Trends, categories and comparisons', '/reports', 0], ['Categories', 'pricetags', count(d.cats.length, 'category', 'categories'), '/categories', 4]],
         ];
-        return <View style={{ gap: 14 }}>{groups.map((g, i) => <Card key={i} pad={false}>{g.map(([title, icon, sub, to, c], j) => <Row key={to} first={j === 0} chevron title={title} subtitle={sub} left={<Badge icon={icon} color={t.series[c]} />} onPress={() => router.push(to as '/')} />)}</Card>)}</View>;
+        return <View style={{ gap: 14, ...(wide && { flexDirection: 'row', alignItems: 'flex-start' }) }}>{groups.map((g, i) => <Card key={i} pad={false} style={wide && { flex: 1 }}>{g.map(([title, icon, sub, to, c], j) => <Row key={to} first={j === 0} chevron title={title} subtitle={sub} left={<Badge icon={icon} color={t.series[c]} />} onPress={() => router.push(to as '/')} />)}</Card>)}</View>;
       }}</Async>
     </Screen>
   );

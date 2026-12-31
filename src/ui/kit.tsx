@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Switch, Text, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addMonths, type Day, daysInMonth, diffDays, isDay, monthStart, monthYear, relativeDay, weekday } from '../core/dates';
@@ -300,8 +301,8 @@ export function ErrorState({ error, retry }: { error: Error; retry: () => void }
   );
 }
 /** Chooses between loading, error and content so every screen handles all three the same way. */
-export function Async<D>({ q, children, rows, solid }: { /** For pages that hold Liquid Glass. */ solid?: boolean; q: { data?: D; error?: Error; reload: () => void }; children: (d: D) => ReactNode; rows?: number }) {
-  if (q.data !== undefined) return <Stagger gap={space.xl} solid={solid}>{children(q.data)}</Stagger>;
+export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; reload: () => void }; children: (d: D) => ReactNode; rows?: number }) {
+  if (q.data !== undefined) return <Stagger gap={space.xl}>{children(q.data)}</Stagger>;
   return q.error ? <ErrorState error={q.error} retry={q.reload} /> : <Loading rows={rows} />;
 }
 
@@ -310,6 +311,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const nested = back || close;
+  const wide = useWindowDimensions().width >= 1024;
   const page = (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       {nested && (
@@ -319,7 +321,7 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
           <Header.Provider value><View style={{ flexDirection: 'row', gap: space.sm }}>{actions}</View></Header.Provider>
         </View>
       )}
-      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + 120, gap: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+      <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + space.md, paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + (wide ? 40 : 120), gap: space.xl, width: '100%', maxWidth: wide && !nested ? 1000 : 640, alignSelf: 'center' }}>
         {!nested && title && (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}><T v="display" accessibilityRole="header">{title}</T>{subtitle && <T tone="ink2">{subtitle}</T>}</View>
