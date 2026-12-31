@@ -1,9 +1,8 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../state/app';
-import { Avatar } from './Avatar';
 import { Icon, T, Tap } from './kit';
 import { font, radius, useTheme } from './theme';
 
@@ -67,7 +66,7 @@ export function Sidebar() {
     <View testID="sidebar" style={{ width: 232, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 16 }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, gap: 22, paddingHorizontal: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 8 }}>
-          <Avatar />
+          <Image source={require('../../assets/icon.png')} accessible={false} style={{ width: 44, height: 44, borderRadius: 12 }} />
           <View><T v="title">Chirp</T><T v="small" tone="ink3">Budget tracker</T></View>
         </View>
         <View>{head('Workspace')}<View accessibilityRole="tablist" style={{ gap: 4 }}>{PAGES.map((p) => row(p.label, p.icon, p.keycap, () => page(p.to), at === p.to, true))}</View></View>
