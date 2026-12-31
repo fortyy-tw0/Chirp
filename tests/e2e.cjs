@@ -187,7 +187,7 @@ let failed = 0;
     await btn('Maintaining balance. Edit').click(); await box('Maintaining balance (₱)').fill('100'); await btn('Save changes').click();
     await see('₱100.00');
     const nums = async () => page.evaluate(() => document.body.innerText);
-    assert.match(await nums(), /Spendable/);
+    assert.match(await nums(), /Spendable/i);
     const pick = page.waitForEvent('filechooser');
     await btn('QR code').click(); await btn('Choose a picture').click();
     await (await pick).setFiles(path.join(__dirname, '../assets/favicon.png'));

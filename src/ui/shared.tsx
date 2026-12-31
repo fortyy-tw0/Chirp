@@ -129,7 +129,7 @@ export function BigCard({ a, hidden, header }: { a: Account; hidden?: boolean; /
           <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1, ...font.heavy }]}>{a.name}</T>
           <T v="label" style={ink}>{ACCOUNT_TYPES[a.type].label}</T>
         </View>
-        <View><T v="label" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
+        <View><T v="caps" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
       </View>
     </>
   );
@@ -144,9 +144,10 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const ink = { color: look.ink };
   const tile = small ? 22 : 26;
   const face = look.brand ? <BrandMark brand={look.brand} size={tile} /> : <View style={{ width: tile, height: tile, borderRadius: tile * 0.3, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 13 : 15} color={ink.color} /></View>;
-  const tiny = [ink, { fontSize: 9.5, lineHeight: 13 }];
+  const tiny = [ink, { fontSize: 8.5, lineHeight: 12, letterSpacing: 0.2 }];
+  const above = [...tiny, !owes && { textTransform: 'uppercase' as const, letterSpacing: 0.8 }];
   const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
-  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.heavy), fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.black), ...(small && Math.abs(a.balance) >= 1e8 ? { fontSize: 13.5, lineHeight: 20 } : { fontSize: 16, lineHeight: 21 }) }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>
@@ -154,7 +155,7 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
         <>
           <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.heavy, lineHeight: 15 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 1 }}>
-            <T v="tiny" lines={1} style={tiny}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
+            <T v="tiny" lines={1} style={above}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount}
             {!owes && !!a.minBalance && !hidden && <T v="tiny" lines={1} style={tiny}>Keep at least {formatMoney(a.minBalance, a.currency, { trim: true })}</T>}
             {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: ink.color }} /></View>}

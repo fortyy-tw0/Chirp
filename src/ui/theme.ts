@@ -36,12 +36,14 @@ export const useTheme = () => useContext(ThemeContext);
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
 export const type = {
-  hero: { ...big(font.heavy), fontSize: 34, lineHeight: 41 },
-  display: { ...big(font.heavy), fontSize: 24, lineHeight: 30 },
-  title: { ...big(font.bold), fontSize: 20, lineHeight: 26 },
-  heading: { ...font.bold, fontSize: 16, lineHeight: 22 },
-  body: { ...font.regular, fontSize: 16, lineHeight: 22 },
-  label: { ...font.semi, fontSize: 12.5, lineHeight: 17 },
-  small: { ...font.regular, fontSize: 12, lineHeight: 16 },
-  tiny: { ...font.semi, fontSize: 10.5, lineHeight: 14 },
+  hero: { ...big(font.black), fontSize: 32, lineHeight: 38 },
+  display: { ...big(font.black), fontSize: 25, lineHeight: 31 },
+  title: { ...big(font.black), fontSize: 16, lineHeight: 22 },
+  heading: { ...font.heavy, fontSize: 14, lineHeight: 19 },
+  body: { ...font.semi, fontSize: 13, lineHeight: 18 },
+  label: { ...font.bold, fontSize: 12, lineHeight: 16 },
+  small: { ...font.semi, fontSize: 11, lineHeight: 15 },
+  tiny: { ...font.semi, fontSize: 10, lineHeight: 13 },
+  /** The quiet name above a figure or a chart. */
+  caps: { ...font.bold, fontSize: 10.5, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' },
 } as const;

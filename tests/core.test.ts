@@ -8,7 +8,7 @@ import * as D from '../src/core/dates';
 import { nextOccurrence, occurrence, occurrencesBetween, type Schedule } from '../src/core/recurrence';
 import { budgetStatus, carryForward, periodFor } from '../src/core/budget';
 import * as A from '../src/core/analytics';
-import { type BalanceInput, balanceInsights, type InsightInput, insights, nextSaid, readSaid, type Said, textOf, writeSaid } from '../src/core/insights';
+import { type BalanceInput, balanceInsights, type InsightInput, insights, nextSaid, plain, readSaid, type Said, textOf, writeSaid } from '../src/core/insights';
 import { parseEntries, parseLine, type ParseContext } from '../src/core/parser';
 
 group('money', () => {
@@ -230,9 +230,9 @@ group('insights', () => {
   const said = (d: InsightInput) => insights(d).flatMap((x) => x.texts);
   it('states facts that match the records', () => {
     const s = said(base);
-    for (const line of ['Food is ₱500 over budget.', 'Food is your biggest spend this month at ₱1,500.', '85% of this month’s spending went to Food.', 'Food is up 50% from this point last month.', 'You have spent ₱250 less on Fun than by this day last month.',
-      'You have kept 82% of this month’s income so far.', 'You spend about ₱175 a day this month.', 'Dec 4 was your biggest spending day this month at ₱800.', 'You logged no spending on 6 days this month.', 'Internet for ₱1,699 is due tomorrow.', 'Set aside ₱1,699 for what is due before Salary on Dec 15.',
-      'Card is at 58% of its limit.', 'Trip is 62% funded.', '₱380 more and Trip is fully funded.', 'You have logged 4 days in a row. Keep it up!', 'Spending is 17% higher than by this day last month.']) expect(s).toContain(line);
+    for (const line of ['Food is ₱500 over budget.', 'Food is your biggest spend this month at ₱1,500.', '85% of this month’s spending went to Food.', 'Food is up 50% from this point last month.', 'You’ve spent ₱250 less on Fun than by this day last month.',
+      'You’ve kept 82% of this month’s income so far.', 'You spend about ₱175 a day this month.', 'Dec 4 was your biggest spending day this month at ₱800.', 'You logged no spending on 6 days this month.', 'Internet for ₱1,699 is due tomorrow.', 'Set aside ₱1,699 for what is due before Salary on Dec 15.',
+      'Card is at 58% of its limit.', 'Trip is 62% funded.', '₱380 more and Trip is fully funded.', 'You’ve logged 4 days in a row. ', 'Spending is 17% higher than by this day last month.']) expect(s.some((x) => plain(x).startsWith(line)), line).toBe(true);
     expect(insights(base)[0].id).toBe('over:Food');
   });
   it('never shows an amount while amounts are hidden', () => {
@@ -246,6 +246,7 @@ group('insights', () => {
     expect(insights({ ...empty, hasEntries: false }).map((x) => x.id)).toEqual(['first']);
     expect(insights({ ...empty, accounts: [] }).map((x) => x.id)).toEqual(['start']);
   });
+  it('pairs each fact with one bold thought, and stays short', () => { for (const h of [true, false]) for (const x of said({ ...base, hidden: h })) { expect(x.split('**').length, x).toBe(3); expect(plain(x).length, x).toBeLessThanOrEqual(130); expect(x, x).not.toContain('!'); } });
   it('says something new on every visit, also after a restart', () => {
     const list = insights(base);
     let last: Said | null = null;
@@ -270,18 +271,19 @@ group('balance insights', () => {
   };
   const said = (d: BalanceInput) => balanceInsights(d).flatMap((x) => x.texts);
   it('pairs figures that match the balances with kind words', () => expect(balanceInsights(base).map((x) => x.texts[0])).toEqual([
-    '₱4,000 more gets Bank back to its minimum. You can do it!', 'Your planned bills are covered until Jan 31. Well planned!', 'You are up ₱200 since Dec 9. Keep it going!',
-    'Bank holds 75% of your money. Good to know where it lives!', 'You have about 2 months of spending covered. Keep building it!', 'You own more than you owe. You are on solid ground!',
-    'Card is at 80% of its limit. Paying a little extra now helps.', 'Checking in on your money is a win by itself.']));
+    '₱4,000 more gets Bank back to its minimum. **Very fixable**, and worth doing first.', 'Your planned bills are covered until Jan 31. Nothing flashy, just **bills that won’t surprise you**.',
+    'You’re up ₱200 since Dec 9. Not overnight magic, just **steady progress** you can repeat.', 'Bank holds 75% of your money. **One strong base**, with the rest within reach.',
+    'About 2 months of spending is covered. Not bulletproof yet, but **the base is there**.', 'You own more than you owe. Debt’s still there, but **you’re on the right side of it**.',
+    'Card is at 80% of its limit. **A little extra now** saves you interest later.', 'Checking in takes a minute, but **it changes how you spend**. Good call opening this.']));
   it('stays honest when things go badly', () => {
     const low = balanceInsights({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] });
-    expect(low.find((x) => x.id === 'low')!.texts[0]).toBe('Money may run out on Dec 15. You still have time to plan for it.');
+    expect(plain(low.find((x) => x.id === 'low')!.texts[0])).toBe('Money may run out on Dec 15. Not great, but you’re seeing it early, and that helps.');
     expect(low.some((x) => x.id === 'kind')).toBe(false);
     const debt = said({ ...base, accounts: [acct('Cash', 'cash', 1000), acct('Loan', 'loan', -900000)], history: [{ date: '2026-12-09', value: 0 }, { date: '2026-12-10', value: -899000 }], spent30: 300000 });
-    expect(debt).toContain('You owe more than you own right now. Each payment brings you closer.');
-    expect(debt.join(' ')).not.toMatch(/solid ground|Keep it going|safety net|Well planned/);
+    expect(debt.map(plain)).toContain('You owe more than you own right now. It’s a starting point, and each payment moves it.');
+    expect(debt.join(' ')).not.toMatch(/right side|steady progress|safety net|won’t surprise/);
   });
-  it('keeps every line short enough for the card on a phone', () => { for (const h of [true, false]) for (const x of said({ ...base, hidden: h })) expect(x.length, x).toBeLessThanOrEqual(86); });
+  it('keeps every line short enough for the card on a phone, with one bold thought', () => { for (const h of [true, false]) for (const x of said({ ...base, hidden: h })) { expect(plain(x).length, x).toBeLessThanOrEqual(105); expect(x.split('**').length, x).toBe(3); } });
   it('keeps hidden amounts hidden and invents nothing', () => {
     expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);
     expect(balanceInsights({ ...base, accounts: [acct('Cash', 'cash', 0)], history: base.history.slice(-1), flow: [], spent30: null }).map((x) => x.id)).toEqual(['new']);

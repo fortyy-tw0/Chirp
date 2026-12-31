@@ -126,7 +126,7 @@ function Form({ d, preset }: { d: { tx: Tx | null; accounts: Awaited<ReturnType<
                   return (
                     <Tap key={k} testID={`key-${k}`} label={{ back: 'Delete digit', '÷': 'Divide', '×': 'Multiply', '-': 'Minus', '+': 'Plus', '.': 'Decimal point' }[k] ?? k} onPress={() => press(k)} onLongPress={k === 'back' ? () => press('clear') : undefined}
                       style={{ flex: 1, height: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: op ? t.primarySoft : t.surface }}>
-                      {k === 'back' ? <Icon name="backspace-outline" size={22} color={t.ink} /> : <T v="title" tone={op ? 'primary' : 'ink'}>{k === '-' ? '−' : k}</T>}
+                      {k === 'back' ? <Icon name="backspace-outline" size={22} color={t.ink} /> : <T v="title" tone={op ? 'primary' : 'ink'} style={{ fontSize: 20, lineHeight: 26 }}>{k === '-' ? '−' : k}</T>}
                     </Tap>
                   );
                 })}

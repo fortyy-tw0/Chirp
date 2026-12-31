@@ -52,14 +52,17 @@ Fonts: iPhone, iPad and Mac show San Francisco, the font built into the system: 
 
 | Type | Size / line | Weight | Used for |
 |---|---|---|---|
-| hero | 34 / 41 | 800 | The one number that matters |
-| display | 24 / 30 | 800 | Tab titles |
-| title | 20 / 26 | 700 | Page titles |
-| heading | 16 / 22 | 700 | Sections and amounts |
-| body | 16 / 22 | 400 | Text |
-| label | 12.5 / 17 | 600 | Controls |
-| small | 12 / 16 | 400 | Details |
-| tiny | 10.5 / 14 | 600 | Tab labels, axis labels |
+| hero | 32 / 38 | 800 | The one number that matters |
+| display | 25 / 31 | 800 | Tab titles, net worth |
+| title | 16 / 22 | 800 | Page and section titles; amounts of this rank are 18 / 24 |
+| heading | 14 / 19 | 700 | Sections, names and amounts |
+| body | 13 / 18 | 500 | Text |
+| label | 12 / 16 | 600 | Controls |
+| small | 11 / 15 | 500 | Details |
+| caps | 10.5 / 14 | 600 | Spaced capitals above a figure or chart |
+| tiny | 10 / 13 | 500 | Tab labels, axis labels |
+
+Text fields stay at 16 on touch screens, or the iPhone zooms in while typing.
 
 Spacing: 4, 8, 12, 16, 20, 28. Radius: 10, 16, 22, 28, pill. Smallest touch target: 44 points, with a few inline actions slightly smaller.
 
@@ -161,7 +164,7 @@ Outlines are warm espresso (`#4A2F1D`), never black, with a faint gold rim on th
 
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
 
-On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out. The insight card on Accounts works the same way, and each of its lines pairs a figure with a few kind words. It never praises what is not going well.
+On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out. The insight card on Accounts works the same way, and each line has the same build: what is so, a turn to what it means with the key words in bold, then a calm next thought. No exclamation marks. It never praises what is not going well.
 
 | Pose | Used for |
 |---|---|

@@ -8,12 +8,12 @@ import { formatMoney, sum } from '../../core/money';
 import { useApp, useQuery, useSubmit } from '../../state/app';
 import { useInsight } from '../../state/said';
 import { AccountGrid } from '../../ui/AccountGrid';
-import { Async, Card, Empty, Icon, IconButton, Money, Row, Screen, Section, Sheet, T, Tap } from '../../ui/kit';
+import { Async, Card, Empty, Icon, IconButton, Money, Phrase, Row, Screen, Section, Sheet, T, Tap } from '../../ui/kit';
 import { MascotBanner } from '../../ui/MascotBanner';
 import { useWide } from '../../ui/Sidebar';
 import { Grow, Marker } from '../../ui/motion';
 import { EntryCard, useEntryMenu } from '../../ui/shared';
-import { radius, useTheme } from '../../ui/theme';
+import { font, radius, useTheme } from '../../ui/theme';
 
 const TITLE = 'Accounts', SUBTITLE = 'Manage your wallets and balances';
 const add = () => router.push('/account-edit');
@@ -55,7 +55,7 @@ export default function Accounts() {
             <View testID="net-worth" style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <T v="small" tone="ink2">Net worth</T>
+                  <T v="caps" tone="ink2">Net worth</T>
                   {!!moved && <View accessible accessibilityLabel={`${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved)}% since ${shortDate(known[0].date)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={moved > 0 ? 'trending-up' : 'trending-down'} size={14} color={moved > 0 ? t.positive : t.negative} /><T v="label" tone={moved > 0 ? 'positive' : 'negative'}>{Math.abs(moved)}%</T></View>}
                 </View>
                 <Money count value={net} code={repo.base} v={narrow || Math.abs(net) >= 1e8 ? 'title' : 'display'} hidden={hidden} />
@@ -139,10 +139,10 @@ function Insights({ list, compact }: { list: Insight[]; compact: boolean }) {
   return (
     <View style={[{ backgroundColor: t.surface, borderRadius: radius.xl, paddingVertical: 12, gap: 4 }, compact ? { flex: 1.45, paddingHorizontal: 16 } : { flexGrow: 1, paddingHorizontal: 18 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <T v="heading" tone="primary" accessibilityRole="header">Insight</T>
+        <T v="caps" tone="primary" accessibilityRole="header" style={font.black}>Insight</T>
         <Tap label="Forecast cash flow" onPress={() => router.push('/forecast')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6 }}><T v="small" tone="ink2">{compact ? 'Forecast' : 'Forecast cash flow'}</T><Icon name="chevron-forward" size={14} color={t.ink3} /></Tap>
       </View>
-      <View testID="balance-insight"><T>{say.text}</T></View>
+      <View testID="balance-insight"><Phrase text={say.text} style={compact && { fontSize: 11.5, lineHeight: 16 }} /></View>
     </View>
   );
 }
@@ -150,6 +150,7 @@ function Insights({ list, compact }: { list: Insight[]; compact: boolean }) {
 /** Net worth at the end of each of the last seven days, measured from zero. Tap a day to read it. */
 function Balances({ points, code, hidden, compact }: { compact: boolean; points: { date: Day; value: number | null }[]; code: string; hidden: boolean }) {
   const t = useTheme();
+  const tight = useWindowDimensions().width < 360;
   const [at, setAt] = useState(points.length - 1);
   const top = Math.max(1, ...points.map((p) => Math.abs(p.value ?? 0)));
   const on = points[at];
@@ -157,8 +158,8 @@ function Balances({ points, code, hidden, compact }: { compact: boolean; points:
   return (
     <View testID="daily-balance" style={[{ backgroundColor: t.surface, borderRadius: radius.xl, paddingTop: 14, paddingBottom: 10, gap: 8 }, compact ? { flex: 1, paddingHorizontal: 12, justifyContent: 'space-between' } : { paddingHorizontal: 18 }]}>
       {compact
-        ? <View style={{ paddingHorizontal: 4, gap: 2 }}><T v="label" tone="ink3" lines={1}>Daily balance</T><T v="tiny" lines={1}>{on.value === null || hidden ? text(on.value) : formatMoney(on.value, code, { trim: true })}</T></View>
-        : <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="label" tone="ink3">Daily balance</T><T v="label">{shortDate(on.date)}, {text(on.value)}</T></View>}
+        ? <View style={{ paddingHorizontal: 4, gap: 2 }}><T v="caps" tone="ink3" lines={1} style={tight ? { fontSize: 9, letterSpacing: 0 } : { fontSize: 9.5, letterSpacing: 0.6 }}>Daily balance</T><T v="tiny" lines={1}>{on.value === null || hidden ? text(on.value) : formatMoney(on.value, code, { trim: true })}</T></View>
+        : <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="caps" tone="ink3">Daily balance</T><T v="label">{shortDate(on.date)}, {text(on.value)}</T></View>}
       <View style={{ flexDirection: 'row' }}>{points.map((p, i) => {
         const flat = p.value === null || hidden;
         return (

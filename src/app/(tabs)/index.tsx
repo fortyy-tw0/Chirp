@@ -1,14 +1,14 @@
 import { router, useIsFocused } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { byCategory, type DailyRow, dailySeries, forecast, inRange, LIQUID, streak, totals } from '../../core/analytics';
 import { addDays, addMonths, diffDays, longDate, monthEnd, monthName, monthStart, relativeDay, shortDate, WEEKDAYS, weekday, weekStart } from '../../core/dates';
-import { type Insight, insights } from '../../core/insights';
+import { type Insight, insights, plain } from '../../core/insights';
 import { formatMoney, sum } from '../../core/money';
 import type { Category, DueItem } from '../../db/types';
 import { useApp, useQuery, useSubmit } from '../../state/app';
 import { useInsight } from '../../state/said';
-import { Async, Badge, Card, dueLabel, Empty, Icon, IconButton, Money, Screen, Section, Segmented, T, Tap } from '../../ui/kit';
+import { Async, Badge, Card, dueLabel, Empty, Icon, IconButton, Money, Phrase, Screen, Section, Segmented, T, Tap } from '../../ui/kit';
 import { MascotBanner } from '../../ui/MascotBanner';
 import { Flicker, Grow } from '../../ui/motion';
 import { useWide } from '../../ui/Sidebar';
@@ -20,6 +20,7 @@ export default function Home() {
   const t = useTheme();
   const shown = useIsFocused();
   const wide = useWide();
+  const small = useWindowDimensions().width < 360;
   const [span, setSpan] = useState<'day' | 'week' | 'month'>('day');
   const { submit, busy } = useSubmit();
   const entry = useEntryMenu();
@@ -58,10 +59,11 @@ export default function Home() {
           today, code: base, hidden, streak: d.streak, hasEntries: d.recent.length > 0, rows: d.rows, categories: d.categories, budgets: d.budgets, accounts: d.accounts, goals: d.goals,
           planned: next.map((x) => ({ name: x.rule.name, income: x.rule.kind === 'income', date: x.date, amount: Math.abs(d.flow.find((f) => f.ruleId === x.rule.id && f.date === x.date)?.amount ?? 0) })),
         });
-        const hi = <View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ ...big(font.regular), fontSize: 21, lineHeight: 27 }} accessibilityRole="header">{hello}, <T style={{ fontSize: 21, lineHeight: 27, ...big(font.heavy) }}>{d.user.displayName}</T>!</T></View>;
+        const hiSize = small ? 21 : 24;
+        const hi = <View><T v="tiny" style={{ letterSpacing: 1 }}>{longDate(today).toUpperCase()}</T><T style={{ ...big(font.regular), fontSize: hiSize, lineHeight: hiSize + 6 }} accessibilityRole="header">{hello}, <T style={{ fontSize: hiSize, lineHeight: hiSize + 6, ...big(font.black) }}>{d.user.displayName}</T>!</T></View>;
         const weekCard = (
               <Tap label={hidden ? 'Last 7 days' : `Last 7 days, ${formatMoney(sum(week.map((x) => x.total)), base, { trim: true })} spent. Open reports`} onPress={() => router.push('/reports')} style={{ flex: 1, backgroundColor: t.surface, borderRadius: radius.xl, padding: 16, justifyContent: 'space-between', gap: 12 }}>
-                <T v="label" tone="ink3">Last 7 days</T>
+                <T v="caps" tone="ink3" lines={1}>Last 7 days</T>
                 <View style={{ flexDirection: 'row' }}>{week.map((x, i) => (
                   <View key={x.date} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                     <View style={{ height: 62, justifyContent: 'flex-end' }}><Grow delay={200 + i * 45} style={{ width: 8, borderRadius: 4, height: hidden ? 8 : Math.max(8, (x.total / top) * 62), backgroundColor: x.total && !hidden ? t.mark : t.line }} /></View>
@@ -182,7 +184,7 @@ export default function Home() {
 
 function Greeter({ list, top, card }: { list: Insight[]; top?: ReactNode; card?: boolean }) {
   const say = useInsight(list, 'said');
-  return <MascotBanner card={card} pose={say.pose} label={say.text} onPress={() => router.push(say.go as '/')} top={top}><T>{say.text}</T></MascotBanner>;
+  return <MascotBanner card={card} pose={say.pose} label={plain(say.text)} onPress={() => router.push(say.go as '/')} top={top}><Phrase text={say.text} style={{ fontSize: 12, lineHeight: 17 }} /></MascotBanner>;
 }
 
 const SHORTCUTS = [['Budgets', 'pie-chart', '/budgets'], ['Goals', 'flag', '/goals'], ['Debts', 'people', '/debts'], ['Planned', 'repeat', '/planned'], ['Forecast', 'analytics', '/forecast'], ['Reports', 'bar-chart', '/reports'], ['Categories', 'pricetags', '/categories'], ['Mascot', 'happy', '/mascot']] as const;
@@ -213,7 +215,7 @@ function Split({ rows, categories, span, hidden }: { rows: DailyRow[]; categorie
   const parts = rest > 0 ? [...top, { key: 'rest', name: 'Everything else', color: t.other, total: rest, share: 100 - sum(top.map((x) => x.share)) }] : top;
   return (
     <Tap label="Spending by category. Open reports" onPress={() => router.push('/reports')} style={{ flex: 1, backgroundColor: t.surface, borderRadius: radius.xl, padding: 16, gap: 12 }}>
-      <T v="label" tone="ink3">Where {span === 'day' ? 'today' : `this ${span}`} went</T>
+      <T v="caps" tone="ink3">Where {span === 'day' ? 'today' : `this ${span}`} went</T>
       {total > 0 ? <>
         <View style={{ flexDirection: 'row', gap: 2, height: 10, borderRadius: 5, overflow: 'hidden' }}>{parts.map((x) => <View key={x.key} style={{ flexGrow: x.total, flexBasis: 0, minWidth: 3, backgroundColor: x.color }} />)}</View>
         <View style={{ gap: 5 }}>{parts.map((x) => (

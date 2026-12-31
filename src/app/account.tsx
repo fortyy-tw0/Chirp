@@ -10,7 +10,7 @@ import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
 import { ACCOUNT_TYPES, BigCard, DayHead, EntryCard, txView, useEntryMenu } from '../ui/shared';
-import { big, font, radius, useTheme } from '../ui/theme';
+import { font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
 type Open = 'stats' | 'qr' | 'help' | 'delete' | null;
@@ -63,13 +63,13 @@ export default function AccountScreen() {
 
             <View style={{ backgroundColor: t.surface, borderRadius: radius.xl, padding: 18, gap: 16 }}>
               <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={{ flex: 1, gap: 4 }}><View style={{ minHeight: 28, justifyContent: 'center' }}><T v="label" tone="ink3">{owes ? 'You owe' : 'Net balance'}</T></View><Money value={owes ? -a.balance : a.balance} code={a.currency} v="title" style={big(font.heavy)} hidden={hidden} /></View>
+                <View style={{ flex: 1, gap: 4 }}><View style={{ minHeight: 28, justifyContent: 'center' }}><T v="caps" tone="ink3">{owes ? 'You owe' : 'Net balance'}</T></View><Money value={owes ? -a.balance : a.balance} code={a.currency} v="title" hidden={hidden} /></View>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <View style={{ minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 6 }}><T v="label" tone="ink3" lines={1}>{second.label}</T><Tap label={`What ${second.label.toLowerCase()} means`} onPress={() => setOpen('help')} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: t.sunken }}><Icon name="help" size={15} color={t.ink2} /></Tap></View>
+                  <View style={{ minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 6 }}><T v="caps" tone="ink3" lines={1}>{second.label}</T><Tap label={`What ${second.label.toLowerCase()} means`} onPress={() => setOpen('help')} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: t.sunken }}><Icon name="help" size={15} color={t.ink2} /></Tap></View>
                   {second.value === null ? <T v="title" tone="ink3">No limit set</T> : <Money value={second.value} code={a.currency} v="title" hidden={hidden} />}
                 </View>
               </View>
-              {tile && <Tap label={`${tile.label}. Edit`} onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} style={{ alignSelf: 'flex-start', minWidth: '70%', backgroundColor: t.sunken, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 12, gap: 2 }}><T v="tiny" tone="ink3">{tile.label}</T>{tile.text ? <T v="heading" tone={tile.text === 'Not set' ? 'ink3' : 'ink'}>{tile.text}</T> : <Money value={a.minBalance!} code={a.currency} v="heading" hidden={hidden} />}</Tap>}
+              {tile && <Tap label={`${tile.label}. Edit`} onPress={() => router.push({ pathname: '/account-edit', params: { id: a.id } })} style={{ alignSelf: 'flex-start', minWidth: '70%', backgroundColor: t.sunken, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 12, gap: 2 }}><T v="caps" tone="ink3">{tile.label}</T>{tile.text ? <T v="heading" tone={tile.text === 'Not set' ? 'ink3' : 'ink'}>{tile.text}</T> : <Money value={a.minBalance!} code={a.currency} v="heading" hidden={hidden} />}</Tap>}
               {a.currency !== repo.base && <View style={{ flexDirection: 'row', gap: 6 }}><T v="small" tone="ink3">About</T><Money value={a.baseBalance} code={repo.base} v="small" hidden={hidden} /></View>}
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 {([['Statistics', 'stats-chart', 'stats'], ['QR code', 'qr-code', 'qr']] as [string, IconName, Open][]).map(([label, icon, to]) => <Tap key={label} label={label} onPress={() => setOpen(to)} style={{ flex: 1, minHeight: 50, borderRadius: radius.lg, backgroundColor: t.sunken, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={t.mark} /><T style={{ ...font.bold }}>{label}</T></Tap>)}
