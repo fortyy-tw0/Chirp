@@ -126,7 +126,7 @@ export function BigCard({ a, hidden, header }: { a: Account; hidden?: boolean; /
       <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {look.brand ? <BrandMark brand={look.brand} size={44} /> : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>}
-          <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1, ...font.heavy }]}>{a.name}</T>
+          <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1, ...font.black }]}>{a.name}</T>
           <T v="label" style={ink}>{ACCOUNT_TYPES[a.type].label}</T>
         </View>
         <View><T v="caps" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
@@ -147,13 +147,13 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const tiny = [ink, { fontSize: 8.5, lineHeight: 12, letterSpacing: 0.2 }];
   const above = [...tiny, !owes && { textTransform: 'uppercase' as const, letterSpacing: 0.8 }];
   const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
-  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.black), ...(small && Math.abs(a.balance) >= 1e8 ? { fontSize: 13.5, lineHeight: 20 } : { fontSize: 16, lineHeight: 21 }) }]} hidden={hidden} />;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { ...big(font.black), ...(small && Math.abs(a.balance) >= 1e8 ? { fontSize: 13.5, lineHeight: 20 } : { fontSize: 17, lineHeight: 22 }) }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>
-      {list ? <>{face}<View style={{ flex: 1 }}><T v="label" lines={1} style={[ink, font.heavy]}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount}{owes && <T v="tiny" style={tiny}>Owed</T>}</View></> : (
+      {list ? <>{face}<View style={{ flex: 1 }}><T v="label" lines={1} style={[ink, { ...font.black, fontSize: 13.5, lineHeight: 18 }]}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount}{owes && <T v="tiny" style={tiny}>Owed</T>}</View></> : (
         <>
-          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.heavy, lineHeight: 15 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.black, fontSize: small ? 11.5 : 13.5, lineHeight: 16 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 1 }}>
             <T v="tiny" lines={1} style={above}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
             {amount}
