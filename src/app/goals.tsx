@@ -7,7 +7,7 @@ import { readAmount, symbolOf, useApp, useQuery, useSubmit } from '../state/app'
 import { AmountField, Async, Button, Card, Confirm, DateField, Empty, Field, IconButton, Money, Progress, Row, Screen, Segmented, Sheet, T } from '../ui/kit';
 import { slot } from '../ui/shared';
 import { radius, useTheme } from '../ui/theme';
-import { ColorPick } from './account-edit';
+import { ColorPick } from '../ui/ColorPick';
 
 /** Months left, rounded up, so the suggested amount always gets there in time. */
 const monthsLeft = (today: Day, d: Day) => Math.max(1, Math.ceil(diffDays(today, d) / 30.44));
@@ -61,7 +61,7 @@ function GoalForm({ g, done }: { g: Goal | null; done: () => void }) {
       <Field label="What are you saving for?" value={name} onChangeText={setName} placeholder="For example, Beach trip" error={errors.name} maxLength={40} />
       <AmountField symbol={symbolOf(repo.base)} label="Target" value={target} onChange={setTarget} error={errors.target} />
       <DateField label="Target date" optional value={date} today={today} onChange={setDate} error={errors.targetDate} hint="Optional" />
-      <ColorPick value={color} onChange={setColor} colors={t.series} />
+      <ColorPick value={color} onChange={setColor} list={t.series} />
       <Button title={g ? 'Save changes' : 'Create goal'} busy={busy} onPress={() => submit(async () => repo.saveGoal({ name, target: readAmount(() => parseAmount(target, exp), 'target'), targetDate: date, color }, today, g?.id), () => { toast({ message: g ? 'Goal saved' : 'Goal created' }); done(); })} />
       {g && <Button kind="danger" title="Delete goal" onPress={() => setConfirm(true)} />}
     </>

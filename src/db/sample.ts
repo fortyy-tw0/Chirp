@@ -1,3 +1,4 @@
+import { CASH_GREEN } from '../core/colors';
 import { addDays, addMonths, type Day, monthStart, weekday } from '../core/dates';
 import type { Repo } from './repo';
 import type { TxInput } from './types';
@@ -8,7 +9,7 @@ export async function addSampleData(repo: Repo, today: Day): Promise<void> {
   const m = (n: number) => Math.round(n * unit);
   const cats = Object.fromEntries((await repo.categories()).map((c) => [c.name, c.id]));
   const base = repo.base;
-  const cash = await repo.saveAccount({ name: 'Cash', type: 'cash', currency: base, opening: m(3500), color: 3 });
+  const cash = await repo.saveAccount({ name: 'Cash', type: 'cash', currency: base, opening: m(3500), color: CASH_GREEN });
   const bank = await repo.saveAccount({ name: 'Everyday Bank', type: 'bank', currency: base, opening: m(42000), color: 0 });
   const wallet = await repo.saveAccount({ name: 'Mobile Wallet', type: 'ewallet', currency: base, opening: m(2800), color: 2 });
   const save = await repo.saveAccount({ name: 'Rainy Day', type: 'savings', currency: base, opening: m(60000), color: 6 });

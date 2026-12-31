@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Animated, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
+import { CASH_GREEN } from '../core/colors';
 import { monthStart } from '../core/dates';
 import { CURRENCIES, currency, parseAmount } from '../core/money';
 import { restoreBackup } from '../db/backup';
@@ -41,7 +42,7 @@ export default function Onboarding() {
     if (sample) await addSampleData(repo, today);
     else {
       let i = 0;
-      for (const { ty, v } of openings) await repo.saveAccount({ name: ACCOUNT_TYPES[ty].label, type: ty, currency: base, opening: ty === 'credit' ? -v : v, color: [3, 0, 2, 6, 1][i++ % 5] });
+      for (const { ty, v } of openings) await repo.saveAccount({ name: ACCOUNT_TYPES[ty].label, type: ty, currency: base, opening: ty === 'credit' ? -v : v, color: ty === 'cash' ? CASH_GREEN : [0, 2, 6, 1][i++ % 4] });
       if (limit > 0) await repo.saveBudget({ categoryId: null, period: 'monthly', limit, anchor: monthStart(today), rollover: false }, today);
     }
     await repo.setPref('onboarded', '1');

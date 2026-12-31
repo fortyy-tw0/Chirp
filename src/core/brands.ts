@@ -61,7 +61,7 @@ bdopay|BDO Pay|#0A46AA|
 bpi|BPI|#B11116|bank of the philippine islands
 metrobank|Metrobank|#5A4AAE|metro bank
 landbank|Landbank|#0B7F2B|land bank,lbp,land bank of the philippines
-pnb|PNB|#0A3282|philippine national bank
+pnb|PNB|#FFFFFF|philippine national bank
 securitybank|Security Bank|#33425B|securitybank
 unionbank|UnionBank|#F57C00|union bank,union bank of the philippines
 chinabank|Chinabank|#D01414|china bank,cbc,china banking

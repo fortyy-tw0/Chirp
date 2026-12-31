@@ -2,20 +2,17 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { type Brand, BRAND_KINDS, brandOf, freeName } from '../core/brands';
+import { CASH_GREEN, cardColor, isPicked, pickedColor } from '../core/colors';
 import { CURRENCIES, currency, normalizeRate, parseAmount, toDecimal } from '../core/money';
 import { ValidationError } from '../db/repo';
 import type { Account, AccountType } from '../db/types';
 import { readAmount, symbolOf, useApp, useQuery, useSubmit } from '../state/app';
-import { AmountField, Async, Button, Chip, Field, FieldShell, goBack, Screen, Select, T, Tap } from '../ui/kit';
+import { AmountField, Async, Button, Chip, Field, FieldShell, goBack, Screen, Select, T } from '../ui/kit';
 import { BrandPick } from '../ui/BrandPick';
+import { ColorPick } from '../ui/ColorPick';
 import { ACCOUNT_TYPES } from '../ui/shared';
 import { useTheme } from '../ui/theme';
 
-export const ColorPick = ({ value, onChange, colors }: { value: number; onChange: (n: number) => void; colors: string[] }) => {
-  const names = ['Blue', 'Orange', 'Teal', 'Yellow', 'Pink', 'Green', 'Violet', colors[7] === '#534F3E' ? 'Grey' : 'Red'];
-  const t = useTheme();
-  return <FieldShell label="Color"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{colors.map((c, i) => <Tap key={c} role="radio" selected={i === value} label={names[i]} onPress={() => onChange(i)} style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: i === value ? t.ink : 'transparent', padding: 4 }}><View style={{ flex: 1, borderRadius: 20, backgroundColor: c }} /></Tap>)}</View></FieldShell>;
-};
 export default function AccountEdit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const q = useQuery(async (r) => ({ a: id ? (await r.accounts()).find((x) => x.id === id) ?? null : null, names: (await r.accounts()).map((x) => x.name), rates: await r.rates() }), [id]);
@@ -38,7 +35,9 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
   const [min, setMin] = useState(show(a?.minBalance));
   const keeps = !owes && type !== 'cash';
   const [rate, setRate] = useState(rates[code]?.rate ?? '');
-  const [color, setColor] = useState(a?.color ?? names.length % 8);
+  /** Null until the person picks one. */
+  const [picked, setPicked] = useState<number | null>(a?.color ?? null);
+  const color = picked === null ? (type === 'cash' ? CASH_GREEN : names.length % 8) : cardColor({ type, color: picked });
   /** The name a chosen bank filled in, which the next choice may replace. */
   const [suggested, setSuggested] = useState(a && brandOf(a)?.name === a.name ? a.name : null);
   const [brand, setBrand] = useState(a?.brand ?? null);
@@ -51,6 +50,8 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
   };
   const pick = (b: Brand | null) => {
     setBrand(b?.id ?? '');
+    // A bank's card starts in its own color.
+    if (b && picked !== null && isPicked(picked)) setPicked(null);
     if (!b) return;
     if (!name.trim() || name === suggested) {
       const free = freeName(b.name, names.filter((x) => x !== a?.name));
@@ -82,7 +83,7 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
       {keeps && <AmountField symbol={symbolOf(code)} label="Maintaining balance" value={min} onChange={setMin} error={errors.minBalance} hint="Optional. The least your bank wants you to keep. Chirp leaves it out of what you can spend." />}
       {type === 'credit' && <AmountField symbol={symbolOf(code)} label="Credit limit" value={limit} onChange={setLimit} error={errors.creditLimit} hint="Optional" />}
       {owes && <Field label="Payment due day" value={due} onChangeText={setDue} inputMode="numeric" maxLength={2} placeholder="1 to 31" error={errors.dueDay} hint="Optional. Add a planned item if you want a reminder on Home." />}
-      {!chosen && <ColorPick value={color} onChange={setColor} colors={t.cards} />}
+      <ColorPick key={chosen?.id} open={!chosen} list={t.cards} value={chosen && !isPicked(color) ? pickedColor(chosen.color) : color} onChange={setPicked} reset={chosen && isPicked(color) ? { label: `Use ${chosen.name}’s color`, onPress: () => setPicked(null) } : undefined} />
       {/* The field at fault may be out of view above. */}
       {Object.keys(errors).length > 0 && <T tone="negative" accessibilityRole="alert">Not saved. {Object.values(errors)[0]}.</T>}
       <Button title={a ? 'Save changes' : 'Add account'} busy={busy} onPress={save} />

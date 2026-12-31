@@ -101,7 +101,7 @@ The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNec
 | min_balance_minor | INTEGER | No | Maintaining balance, above zero (migration 2) |
 | qr_image | TEXT | No | Picture as a data address (migration 2) |
 | brand | TEXT | No | The chosen bank or e-wallet from `src/core/brands.ts`. Empty text means none. Null means go by the account's name (migration 3) |
-| color | INTEGER | Yes |  |
+| color | INTEGER | Yes | 0 to 7 is a theme color. From 0x1000000 up is a picked one, as 0x1RRGGBB |
 | sort_order | INTEGER | Yes |  |
 | created_at | TEXT | Yes |  |
 | updated_at | TEXT | Yes |  |
@@ -117,7 +117,7 @@ The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNec
 | name | TEXT | Yes |  |
 | kind | TEXT | Yes |  |
 | icon | TEXT | Yes |  |
-| color | INTEGER | Yes |  |
+| color | INTEGER | Yes | 0 to 7 is a theme color. From 0x1000000 up is a picked one, as 0x1RRGGBB |
 | sort_order | INTEGER | Yes |  |
 | created_at | TEXT | Yes |  |
 | updated_at | TEXT | Yes |  |
@@ -212,7 +212,7 @@ The mascot's outfit and background are the keys `wearHead`, `wearEyes`, `wearNec
 | name | TEXT | Yes |  |
 | target_minor | INTEGER | Yes |  |
 | target_date | TEXT | No |  |
-| color | INTEGER | Yes |  |
+| color | INTEGER | Yes | 0 to 7 is a theme color. From 0x1000000 up is a picked one, as 0x1RRGGBB |
 | created_at | TEXT | Yes |  |
 | updated_at | TEXT | Yes |  |
 | archived_at | TEXT | No |  |

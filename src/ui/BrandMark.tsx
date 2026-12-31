@@ -1,8 +1,11 @@
-import { Image, Text, View } from 'react-native';
+import { useId } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { type Brand, brandOf, inkOn } from '../core/brands';
+import { cardColor, hexOf, isPicked, shades } from '../core/colors';
 import type { Account } from '../db/types';
 import { LOGOS } from './logos';
-import { cardInk, font, type Theme } from './theme';
+import { font, type Theme } from './theme';
 
 /** A bank or e-wallet's logo, edge to edge. The few with no logo on file show their first letters. */
 export function BrandMark({ brand, size }: { brand: Brand; size: number }) {
@@ -20,8 +23,20 @@ export function BrandMark({ brand, size }: { brand: Brand; size: number }) {
   );
 }
 
-/** How an account's card looks: its bank's color and logo, or the color the person picked. */
+/** How an account's card looks: the color the person picked, else its bank's own, else one from the theme. */
 export function cardLook(t: Theme, a: Account) {
   const brand = brandOf(a);
-  return brand ? { brand, fill: brand.color, ink: inkOn(brand.color) } : { brand, fill: t.cards[a.color % 8], ink: cardInk(a.color) };
+  const color = cardColor(a);
+  const fill = brand && !isPicked(color) ? brand.color : hexOf(color, t.cards);
+  return { brand, fill, ink: shades(fill).ink };
+}
+/** The color behind an account's card. */
+export function CardFill({ color, radius }: { color: string; radius: number }) {
+  const id = 'c' + useId().replace(/\W/g, '');
+  const { from, to } = shades(color);
+  return (
+    <View pointerEvents="none" testID="account-fill" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden', backgroundColor: color }]}>
+      <Svg width="100%" height="100%" aria-hidden><Defs><LinearGradient id={id} x1={0} y1={0} x2={1} y2={1}><Stop offset={0} stopColor={from} /><Stop offset={1} stopColor={to} /></LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg>
+    </View>
+  );
 }

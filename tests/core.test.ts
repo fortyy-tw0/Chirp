@@ -1,3 +1,4 @@
+import { CASH_GREEN, cardColor, hexOf, isPicked, pickedColor, readHex, shades, toHex, toHsv, visibleOn } from '../src/core/colors';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BRANDS, brandOf, contrast, freeName, findBrands, inkOn } from '../src/core/brands';
 import { describe as group, expect, it } from 'vitest';
@@ -259,13 +260,28 @@ group('balance insights', () => {
   };
   const said = (d: BalanceInput) => balanceInsights(d).flatMap((x) => x.texts);
   it('states facts that match the balances', () => expect(said(base)).toEqual([
-    'Bank is ₱4,000 below its maintaining balance.', 'Planned items bring your spendable money to its lowest on Dec 15, at ₱3,000.', 'Your net worth is up ₱200 since Dec 9.', 'Bank holds 75% of what you own.',
-    'At the pace of the last 30 days, your spendable money would last about 2 months.', 'What you owe comes to 10% of what you own.', 'You own ₱8,000 and owe ₱800.', 'Card is at 80% of its limit.']));
-  it('warns before planned items run the money out', () => expect(said({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] })).toContain('Planned items would take your spendable money below zero on Dec 15.'));
+    'Bank is ₱4,000 below its minimum.', 'Balance dips to ₱3,000 on Dec 15.', 'Net worth is up ₱200 since Dec 9.', 'Bank holds 75% of your money.',
+    'About 2 months of spending left.', 'You owe 10% of what you own.', 'Own ₱8,000, owe ₱800.', 'Card is at 80% of its limit.']));
+  it('warns before planned items run the money out', () => expect(said({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] })).toContain('Money may run out on Dec 15.'));
   it('keeps hidden amounts hidden and invents nothing', () => {
     expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);
     expect(balanceInsights({ ...base, accounts: [acct('Cash', 'cash', 0)], history: base.history.slice(-1), flow: [], spent30: null }).map((x) => x.id)).toEqual(['new']);
   });
+});
+
+group('colors', () => {
+  it('stores a picked color beside the theme\'s own', () => {
+    expect(['#000000', '#FFFFFF', '#12AB0F'].map((c) => hexOf(pickedColor(c), []))).toEqual(['#000000', '#FFFFFF', '#12AB0F']);
+    expect([hexOf(1, ['#111111', '#222222']), isPicked(7), isPicked(pickedColor('#000000'))]).toEqual(['#222222', false, true]);
+  });
+  it('turns hue, strength and brightness into a code and back', () => { for (const c of ['#FF0000', '#00FF00', '#0000FF', '#127C41', '#FFCB3D', '#808080', '#000000', '#FFFFFF', '#8A3FD1']) expect(toHex(toHsv(c))).toBe(c); });
+  it('reads typed codes', () => expect(['#1a2b3c', 'ABC', ' 127c41 ', '#12', 'green'].map(readHex)).toEqual(['#1A2B3C', '#AABBCC', '#127C41', null, null]));
+  it('makes cash green, without touching a color someone picked', () => {
+    expect(cardColor({ type: 'cash', color: 3 })).toBe(CASH_GREEN); expect(cardColor({ type: 'bank', color: 3 })).toBe(3);
+    expect(cardColor({ type: 'cash', color: pickedColor('#FFCB3D') })).toBe(pickedColor('#FFCB3D')); expect(contrast(hexOf(CASH_GREEN, []), '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+  });
+  it('shades a card without losing its text', () => { for (const c of [...BRANDS.map((b) => b.color), hexOf(CASH_GREEN, []), '#FFFFFF', '#000000', '#FF0000', '#80FF00']) { const x = shades(c); expect(x.from, c).not.toBe(x.to); for (const end of [x.from, x.to]) expect(contrast(end, x.ink), c + end).toBeGreaterThanOrEqual(Math.min(4.5, contrast(c, x.ink))); } });
+  it('keeps small icons visible on either theme', () => { for (const s of ['#FFFFFF', '#181818']) for (const c of ['#000000', '#FFFFFF', '#FFFF00', '#000080']) expect(contrast(visibleOn(c, s), s), c + s).toBeGreaterThanOrEqual(1.99); });
 });
 
 group('banks and e-wallets', () => {

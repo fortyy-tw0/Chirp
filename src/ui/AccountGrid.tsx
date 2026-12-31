@@ -1,14 +1,16 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, type GestureResponderEvent, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, type GestureResponderEvent, Platform, useWindowDimensions, View } from 'react-native';
 import type { Account } from '../db/types';
-import { cardLook } from './BrandMark';
+import { CardFill, cardLook } from './BrandMark';
 import { IconButton } from './kit';
 import { AccountCard } from './shared';
 import { useAppear } from './motion';
 import { radius, useTheme } from './theme';
 
-const GAP = 12;
+const GAP = 8;
+/** How much wider than tall a card is. */
+const SHAPE = 1.36;
 type Props = {
   accounts: Account[]; list: boolean; hidden?: boolean;
   onOpen: (a: Account) => void; onMenu: (a: Account) => void; onReorder: (ids: string[]) => void;
@@ -30,7 +32,7 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
 
   const cols = list ? 1 : width >= 860 ? 4 : width >= 560 ? 3 : 2;
   const w = (width - GAP * (cols - 1)) / cols;
-  const h = Math.round((list ? 76 : 156) * Math.min(1.5, Math.max(1, fontScale)));
+  const h = Math.round((list ? 76 : Math.max(130, Math.min(168, w / SHAPE))) * Math.min(1.5, Math.max(1, fontScale)));
   const place = (i: number) => ({ x: (i % cols) * (w + GAP), y: Math.floor(i / cols) * (h + GAP) });
   const byId = new Map(accounts.map((a) => [a.id, a]));
   const ids = order.filter((id) => byId.has(id));
@@ -84,10 +86,10 @@ export function AccountGrid({ accounts, list, hidden, onOpen, onMenu, onReorder,
         const mine = held === a.id && drag.current;
         return (
           <Cell key={a.id} order={i} at={place(mine ? drag.current!.from : i)} held={!!mine} offset={offset} w={w} h={h}>
-            <View pointerEvents="none" testID="account-fill" style={[StyleSheet.absoluteFill, { borderRadius: list ? radius.lg : radius.xl, backgroundColor: look.fill }]} />
+            <CardFill color={look.fill} radius={radius.lg} />
             <AccountCard small={w < 150} a={a} list={list} hidden={hidden} onPress={() => onOpen(a)} onHold={() => lift(a.id)}
               onLetGo={() => setTimeout(() => { if (drag.current && !drag.current.moving) drop(); }, 0)} />
-            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 4 }}><IconButton icon="ellipsis-horizontal" color={look.ink} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
+            <View style={{ position: 'absolute', right: 2, top: list ? (h - 44) / 2 : 1 }}><IconButton icon="ellipsis-horizontal" color={look.ink} label={`Options for ${a.name}`} onPress={() => onMenu(a)} /></View>
           </Cell>
         );
       })}

@@ -13,7 +13,7 @@ const light = {
   hero: '#FFE08A', onHero: '#2E2100', onHero2: '#5E4700',
   /** Categorical chart slots, fixed order. Colour belongs to the category, never to its rank. */
   series: ['#257DE0', '#F47230', '#00B894', '#F2A600', '#EE7FAC', '#008A17', '#6A4CE2', '#EC4647'],
-  /** Account card tints, matched to the yellow accent and the mascot's green. `cardInk` gives the text color for each. */
+  /** Account card tints, matched to the yellow accent and the mascot's green. */
   cards: ['#2A5972', '#8D421D', '#1D5E50', '#FFCB3D', '#863C52', '#355E2F', '#5C4A7D', '#534F3E'],
   other: '#8A9BA0',
 };
@@ -29,7 +29,6 @@ const dark: Theme = {
   series: ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF', '#EB6263'],
   other: '#8C8C8C',
 };
-export const cardInk = (color: number) => (color % 8 === 3 ? '#2E2100' : '#FFFFFF');
 export const themes = { light, dark };
 export const ThemeContext = createContext<Theme>(light);
 export const useTheme = () => useContext(ThemeContext);

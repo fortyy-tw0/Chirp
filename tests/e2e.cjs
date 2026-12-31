@@ -321,7 +321,7 @@ let failed = 0;
     await page.reload();
     await light(); // light text means the dark theme was remembered
   });
-  await test('the mascot says something new on each visit, and wallets are one solid color', async () => {
+  await test('the mascot says something new on each visit, and wallets are shaded rectangles', async () => {
     const p = await open();
     await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
     const words = async () => { await p.waitForTimeout(700); return (await p.getByTestId('bubble').filter({ visible: true }).last().innerText()).trim(); };
@@ -334,9 +334,34 @@ let failed = 0;
     assert.equal(new Set(heard).size, heard.length, heard.join(' / '));
     await tab('Accounts'); await p.getByText('Net worth', { exact: true }).waitFor();
     await p.getByTestId('account-fill').nth(4).waitFor();
-    const fills = await p.getByTestId('account-fill').evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.boxShadow, e.childElementCount].join('|'); }));
+    const fills = await p.getByTestId('account-fill').evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return { stops: new Set([...e.querySelectorAll('stop')].map((x) => x.getAttribute('stop-color'))).size, shape: r.width / r.height }; }));
     assert.ok(fills.length >= 5);
-    for (const f of fills) assert.match(f, /^rgb\(\d+, \d+, \d+\)\|none\|none\|0$/);
+    for (const f of fills) assert.ok(f.stops === 2 && f.shape > 1.3 && f.shape < 1.45, JSON.stringify(f));
+    await p.context().close();
+  });
+  await test('any color can be picked from the wheel, the bar or a code', async () => {
+    const p = await open({ hasTouch: true });
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    const fill = async (n) => { await p.goto(url + '/accounts'); const c = p.getByTestId('account-card').filter({ has: p.getByText(n, { exact: true }) }); await c.waitFor(); return c.evaluate((e) => getComputedStyle(e.parentElement.querySelector('[data-testid=account-fill]')).backgroundColor); };
+    const save = async (n) => { await p.getByRole('button', { name: n }).last().click(); await p.getByText(/^Account (added|saved)$/).waitFor(); };
+    const code = () => p.getByLabel('Color code', { exact: true });
+    assert.equal(await fill('Cash'), 'rgb(8, 131, 58)', 'cash is green');
+    await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).fill('Travel');
+    const wheel = p.getByTestId('color-wheel'); await wheel.scrollIntoViewIfNeeded();
+    const w = await wheel.boundingBox();
+    // To the right edge is full red. Dragging on, past the edge, to straight down turns it to 90 degrees.
+    await p.mouse.move(w.x + w.width / 2, w.y + w.height / 2); await p.mouse.down(); await p.mouse.move(w.x + w.width + 20, w.y + w.height / 2, { steps: 4 });
+    assert.match(await code().inputValue(), /^#(..)0000$/);
+    await p.mouse.move(w.x + w.width / 2, w.y + w.height + 20, { steps: 4 }); await p.mouse.up();
+    const down = await code().inputValue(); assert.match(down, /^#....00$/);
+    const b = await p.getByTestId('color-light').boundingBox(); await p.mouse.click(b.x + b.width - 2, b.y + b.height / 2);
+    assert.equal(await code().inputValue(), '#80FF00');
+    await save('Add account'); assert.equal(await fill('Travel'), 'rgb(128, 255, 0)');
+    // A bank keeps its own color until another is picked, and can have it back.
+    await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).fill('PNB'); await save('Add account'); assert.equal(await fill('PNB'), 'rgb(255, 255, 255)');
+    const edit = async () => { await p.getByLabel('Options for PNB', { exact: true }).click(); await p.getByText('Edit account', { exact: true }).filter({ visible: true }).click(); await p.getByLabel(/^Color, #/).waitFor(); };
+    await edit(); await p.getByLabel(/^Color, #/).click(); await code().fill('#8a3fd1'); await save('Save changes'); assert.equal(await fill('PNB'), 'rgb(138, 63, 209)');
+    await edit(); await p.getByText('Use PNB’s color').click(); await save('Save changes'); assert.equal(await fill('PNB'), 'rgb(255, 255, 255)');
     await p.context().close();
   });
   await test('a wallet takes the color and logo of its bank, which can be chosen or turned off', async () => {

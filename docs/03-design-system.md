@@ -23,7 +23,7 @@ Hex values were sampled from public screenshots, so treat them as approximate.
 
 Kept as patterns: rounded friendly type, borderless cards, colored account cards, floating navigation, a scene with the mascot and a speech bubble at the top, calculator keypad, chips, one mascot with one message.
 
-Changed: yellow instead of green, the project's own mascot in original scenes, account cards in solid colors, sentence-case labels instead of small capitals, and warnings that use an icon and words as well as color.
+Changed: yellow instead of green, the project's own mascot in original scenes, sentence-case labels instead of small capitals, and warnings that use an icon and words as well as color.
 
 ## Keeping it minimal
 
@@ -109,7 +109,7 @@ Text buttons are 50 points high with radius 14. States: normal, pressed, busy (s
 | Standard | surface, radius 22, padding 16 | Grouped content |
 | List | surface, no padding | Rows separated by space |
 | Answer | surface, radius 28 | The one number at the top of a page |
-| Account | the bank or e-wallet's own color, or one of 8 solid colors, white or dark text to suit, radius 28 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
+| Account | the bank or e-wallet's own color, or any color, softly shaded, white or dark text to suit, radius 22 | Name, type and currency, balance, options button; credit cards add a usage bar. Grid or list |
 | Budget | standard card with `BudgetLine` | Spent, limit, bar, and a sentence |
 | Notice | warnSoft, negativeSoft or primarySoft | Unread line, shortfall, sample data |
 
@@ -121,9 +121,9 @@ All accounts sit in one grid with no groups, in the person's own order. [`Accoun
 
 [`Glass`](../src/ui/Glass.tsx) sits behind the tab bar only. iOS 26 uses Apple's Liquid Glass through `expo-glass-effect`. Android, the web and older iOS draw a similar look with a frosted fill, a sheen and a bright rim. The native version has not been checked on a device.
 
-An account named after a bank or e-wallet in the Philippines takes that brand's main color and logo. The person can choose another from a searchable list, or none and pick a color. The catalog is `src/core/brands.ts`. Colors are deepened slightly where white text would be hard to read, and brands with no logo on file show their initials. Logos run edge to edge with no frame; a white tile is only there where white is part of the logo itself. Names and logos belong to their owners and only identify the account.
+An account named after a bank or e-wallet in the Philippines takes that brand's main color and logo. The person can choose another from a searchable list, or none. Any account, category or goal can take any color from a wheel; a bank's card can go back to its own. The catalog is `src/core/brands.ts`. Colors are deepened slightly where white text would be hard to read, and brands with no logo on file show their initials. Logos run edge to edge with no frame; a white tile is only there where white is part of the logo itself. Names and logos belong to their owners and only identify the account.
 
-Account cards are flat: one solid color, with no gradient, rim or shadow. The colors are matched to the yellow accent and the mascot's green. The yellow card uses dark text, the others white.
+Account cards are about 1.36 times as wide as they are tall, with radius 22 and 8 px between them. Each has a soft diagonal shade of its one color, light at the top left and deep at the bottom right, with no rim or shadow. The shade stops where the text would become hard to read. The colors are matched to the yellow accent and the mascot's green. Cash is green by default. Text is white where that can be read, else near black. A picked color is lightened or darkened a little where it draws a small icon or bar that would not show.
 
 ### Home
 

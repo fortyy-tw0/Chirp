@@ -10,7 +10,7 @@ import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
 import { ACCOUNT_TYPES, slot, txView } from '../ui/shared';
-import { BrandMark, cardLook } from '../ui/BrandMark';
+import { BrandMark, CardFill, cardLook } from '../ui/BrandMark';
 import { font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
@@ -162,7 +162,8 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -12 }}>
       {arrow(act.current.prev, 'chevron-back', 'Previous account')}
-      <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, borderRadius: radius.xl, backgroundColor: look.fill, transform: [{ translateX: x }] }}>
+      <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, borderRadius: radius.xl, transform: [{ translateX: x }] }}>
+        <CardFill color={look.fill} radius={radius.xl} />
         <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {look.brand ? <BrandMark brand={look.brand} size={44} /> : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>}
