@@ -5,17 +5,21 @@ import { formatMoney, percentOf } from '../core/money';
 import type { Account, AccountType, Budget, Category, Tx } from '../db/types';
 import { Badge, Icon, Money, type Option, Progress, Row, T, Tap } from './kit';
 import { hexOf, isPicked, visibleOn } from '../core/colors';
-import { BrandMark, cardLook } from './BrandMark';
+import { BrandMark, CardFill, cardLook } from './BrandMark';
 import { font, radius, type Theme, useTheme } from './theme';
 
-export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string }> = {
-  cash: { label: 'Cash', icon: 'cash' },
-  ewallet: { label: 'E-wallet', icon: 'phone-portrait' },
-  bank: { label: 'Bank account', icon: 'business' },
-  savings: { label: 'Savings', icon: 'leaf' },
-  credit: { label: 'Credit card', icon: 'card' },
-  loan: { label: 'Loan', icon: 'document-text' },
-  investment: { label: 'Investment', icon: 'trending-up' },
+/** Listed in this order when choosing one. */
+export const ACCOUNT_TYPES: Record<AccountType, { label: string; icon: string; about: string }> = {
+  cash: { label: 'Cash', icon: 'cash', about: 'Money on hand' },
+  bank: { label: 'Bank account', icon: 'business', about: 'Money you use every day' },
+  ewallet: { label: 'E-wallet', icon: 'phone-portrait', about: 'Money on your phone' },
+  savings: { label: 'Savings', icon: 'leaf', about: 'Money you set aside' },
+  credit: { label: 'Credit card', icon: 'card', about: 'Money you owe' },
+  loan: { label: 'Loan', icon: 'document-text', about: 'A debt you pay down' },
+  asset: { label: 'Asset', icon: 'home', about: 'What a thing you own is worth' },
+  stocks: { label: 'Stocks', icon: 'stats-chart', about: 'Shares and funds' },
+  crypto: { label: 'Crypto', icon: 'logo-bitcoin', about: 'Digital coins' },
+  investment: { label: 'Investment', icon: 'trending-up', about: 'Other money you put to work' },
 };
 export const slot = (t: Theme, i: number | null | undefined) => (i == null || i < 0 ? t.other : isPicked(i) ? visibleOn(hexOf(i, t.series), t.surface) : t.series[i % 8]);
 export const accountOptions = (list: Account[], t: Theme): Option<string>[] => list.map((a) => ({ value: a.id, label: a.name, detail: `${ACCOUNT_TYPES[a.type].label}, ${a.currency}`, icon: ACCOUNT_TYPES[a.type].icon, color: slot(t, a.color) }));
@@ -45,6 +49,31 @@ export function TxRow({ x, first, accountId, hidden, day }: { /** For a list tha
     left={<Badge icon={v.icon} color={slot(t, x.categoryColor)} />} right={<View style={{ maxWidth: 140 }}><Money value={v.amount} code={v.code} sign={!v.neutral} tone={v.neutral ? 'ink2' : v.incoming ? 'positive' : 'ink'} hidden={hidden} /></View>} />;
 }
 
+/** An account's bank logo, or its kind on its own color. */
+export function AccountIcon({ a, size = 40 }: { a: Account; size?: number }) {
+  const look = cardLook(useTheme(), a);
+  if (look.brand) return <BrandMark brand={look.brand} size={size} />;
+  return <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: look.fill, alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={size * 0.5} color={look.ink} /></View>;
+}
+/** The large card, on an account's page and while making one. */
+export function BigCard({ a, hidden, header }: { a: Account; hidden?: boolean; /** Names the page. */ header?: boolean }) {
+  const look = cardLook(useTheme(), a);
+  const ink = { color: look.ink };
+  const owes = a.type === 'credit' || a.type === 'loan';
+  return (
+    <>
+      <CardFill color={look.fill} radius={radius.xl} />
+      <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {look.brand ? <BrandMark brand={look.brand} size={44} /> : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>}
+          <T v="heading" lines={2} accessibilityRole={header ? 'header' : undefined} style={[ink, { flex: 1 }]}>{a.name}</T>
+          <T v="label" style={ink}>{ACCOUNT_TYPES[a.type].label}</T>
+        </View>
+        <View><T v="label" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
+      </View>
+    </>
+  );
+}
 /** What an account card says. The grid sets its size and draws the color behind and the options button on top. */
 export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }: { a: Account; small?: boolean; list?: boolean; onPress: () => void; onHold?: () => void; onLetGo?: () => void; hidden?: boolean }) {
   const meta = ACCOUNT_TYPES[a.type];

@@ -201,7 +201,9 @@ Defined in [`src/ui/charts.tsx`](../src/ui/charts.tsx).
 | `Donut` | Share of spending by category, total in the middle | slices, total, currency, size | Tap opens the report from Home; the list beside it holds every value | Home, Reports |
 | `BarChart` | Spending by day or month | bars, currency, label spacing | Tap a bar for its date and amount | Reports |
 | `FlowBars` | Income beside spending, 6 months | months, currency | Tap a month for both amounts | Reports |
-| `LineChart` | A balance over time; a stepped line for forecasts | points, currency, label | Drag to read any day | Account, Reports, Forecast |
+| `LineChart` | A balance over time | points, currency, label | Drag to read any day | Account, Reports |
+| `FlowChart` | What planned items add up to by day, against a dotted zero | points, currency | Drag, tap or hover to read a day | Forecast |
+| `TypePick` | The kind of account, one card for each in a sheet | value | Tap a card | Add and edit account |
 | `Progress` | Amount used of a limit | percent, color, label | None; the sentence below explains it | Budgets, Goals, Debts |
 
 Rules:

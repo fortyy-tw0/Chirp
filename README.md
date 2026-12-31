@@ -29,7 +29,7 @@ Most people stop tracking money because it takes too long, or because the app as
 - Repeat a recent entry in one tap, edit anything later, and undo a delete.
 
 ### Accounts
-- Cash, e-wallets, banks, savings, credit cards, loans and investments, together in one grid. Hold a card to move it.
+- Cash, e-wallets, banks, savings, credit cards, loans, stocks, crypto and other assets, together in one grid. Hold a card to move it.
 - Balances are worked out from your entries. Correcting one does not create fake income.
 - Set a maintaining balance and Chirp shows what is really spendable.
 - Credit cards show what you owe and how much of the limit is used.

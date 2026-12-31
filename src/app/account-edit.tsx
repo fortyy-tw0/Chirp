@@ -7,16 +7,17 @@ import { CURRENCIES, currency, normalizeRate, parseAmount, toDecimal } from '../
 import { ValidationError } from '../db/repo';
 import type { Account, AccountType } from '../db/types';
 import { readAmount, symbolOf, useApp, useQuery, useSubmit } from '../state/app';
-import { AmountField, Async, Button, Chip, Field, FieldShell, goBack, Screen, Select, T } from '../ui/kit';
+import { AmountField, Async, Button, Field, goBack, Screen, Select, T } from '../ui/kit';
 import { BrandPick } from '../ui/BrandPick';
 import { ColorPick } from '../ui/ColorPick';
-import { ACCOUNT_TYPES } from '../ui/shared';
+import { BigCard } from '../ui/shared';
+import { TypePick } from '../ui/TypePick';
 import { useTheme } from '../ui/theme';
 
 export default function AccountEdit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const q = useQuery(async (r) => ({ a: id ? (await r.accounts()).find((x) => x.id === id) ?? null : null, names: (await r.accounts()).map((x) => x.name), rates: await r.rates() }), [id]);
-  return <Screen close title={id ? 'Edit account' : 'New account'}><Async q={q}>{(d) => (id && !d.a ? <T>This account no longer exists.</T> : <Form a={d.a} names={d.names} rates={d.rates} />)}</Async></Screen>;
+  return <Screen back centered title={id ? 'Edit account' : 'Add account'}><Async q={q}>{(d) => (id && !d.a ? <T>This account no longer exists.</T> : <Form a={d.a} names={d.names} rates={d.rates} />)}</Async></Screen>;
 }
 function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: Record<string, { rate: string }> }) {
   const { repo, toast } = useApp();
@@ -33,7 +34,7 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
   const [limit, setLimit] = useState(show(a?.creditLimit));
   const [due, setDue] = useState(a?.dueDay ? String(a.dueDay) : '');
   const [min, setMin] = useState(show(a?.minBalance));
-  const keeps = !owes && type !== 'cash';
+  const keeps = ['bank', 'ewallet', 'savings', 'investment'].includes(type);
   const [rate, setRate] = useState(rates[code]?.rate ?? '');
   /** Null until the person picks one. */
   const [picked, setPicked] = useState<number | null>(a?.color ?? null);
@@ -59,6 +60,8 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
     }
     if (!typed) setType(BRAND_KINDS[b.kind].type);
   };
+  const shown = (() => { try { return parseAmount(balance || '0', currency(code).exponent); } catch { return 0; } })();
+  const preview: Account = { id: '', name: name.trim() || 'Account name', type, currency: code, opening: 0, balance: owes ? -shown : shown, baseBalance: 0, creditLimit: null, dueDay: null, minBalance: null, hasQr: 0, color, brand, archivedAt: null };
   const save = () => submit(async () => {
     const exp = currency(code).exponent;
     // The person sets today's balance. History stays, and the opening balance absorbs the difference.
@@ -74,8 +77,9 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
   }, () => { toast({ message: a ? 'Account saved' : 'Account added' }); goBack(); });
   return (
     <>
-      <FieldShell label="Type"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((k) => <Chip key={k} title={ACCOUNT_TYPES[k].label} icon={ACCOUNT_TYPES[k].icon} on={type === k} onPress={() => { setType(k); setTyped(true); }} />)}</View></FieldShell>
-      {type !== 'cash' && <BrandPick value={chosen} onChange={pick} />}
+      <View testID="account-preview" accessible accessibilityLabel="How the card will look" style={{ width: '100%', maxWidth: 340, alignSelf: 'center', aspectRatio: 1.7 }}><BigCard a={preview} /></View>
+      <TypePick value={type} onChange={(k) => { setType(k); setTyped(true); }} />
+      {type !== 'cash' && type !== 'asset' && <BrandPick value={chosen} onChange={pick} />}
       <Field label="Name" value={name} onChangeText={rename} placeholder="For example, BPI" error={errors.name} maxLength={40} />
       <Select label="Currency" value={code} onChange={(c) => { setCode(c); setRate(rates[c]?.rate ?? ''); }} options={CURRENCIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))} error={errors.currency} />
       {code !== repo.base && <Field label={`1 ${code} in ${repo.base}`} value={rate} onChangeText={setRate} inputMode="decimal" placeholder="For example, 56.25" error={errors.rate} hint="You set the rate, so it works offline. Change it any time in Settings." />}

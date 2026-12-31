@@ -3,7 +3,7 @@ import type { BudgetStatus, Period, Range } from '../core/budget';
 import type { Frequency } from '../core/recurrence';
 
 export type User = { id: string; displayName: string; baseCurrency: string; createdAt: string };
-export type AccountType = 'cash' | 'ewallet' | 'bank' | 'savings' | 'credit' | 'loan' | 'investment';
+export type AccountType = 'cash' | 'ewallet' | 'bank' | 'savings' | 'credit' | 'loan' | 'investment' | 'asset' | 'stocks' | 'crypto';
 /** `balance` is negative when money is owed. `baseBalance` is the same value in the main currency. */
 export type Account = { id: string; name: string; type: AccountType; currency: string; opening: number; creditLimit: number | null; dueDay: number | null; minBalance: number | null; hasQr: number; color: number; /** The chosen bank or e-wallet, '' for none, or null to go by the name. */ brand: string | null; archivedAt: string | null; balance: number; baseBalance: number };
 export type AccountInput = { name: string; type: AccountType; currency: string; opening: number; creditLimit?: number | null; dueDay?: number | null; minBalance?: number | null; color: number; brand?: string | null; rate?: string };

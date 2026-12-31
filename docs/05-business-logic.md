@@ -62,6 +62,6 @@ Only entries that are not deleted count. Reports use `base_minor`, the amount in
 2. Unpaid debts are shown separately and are not in net worth.
 3. Goals label money. They do not change balances.
 4. Overspending is not carried into the next period.
-5. The forecast leaves out everyday spending, and the screen says so.
+5. The forecast's headline is planned money in minus planned money out. Items recorded today still count, and the balance it starts from is the one before them. The forecast leaves out everyday spending, and the screen says so.
 6. Entries can be dated up to one day ahead, to allow for time zones.
 7. Net worth history uses today's rates.

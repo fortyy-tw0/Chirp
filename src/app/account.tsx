@@ -9,8 +9,7 @@ import { pickImage } from '../state/files';
 import { LineChart } from '../ui/charts';
 import { useReduced } from '../ui/motion';
 import { Async, Badge, Button, Card, Confirm, Empty, goBack, Icon, IconButton, type IconName, Money, Row, Screen, Sheet, T, Tap } from '../ui/kit';
-import { ACCOUNT_TYPES, slot, txView } from '../ui/shared';
-import { BrandMark, CardFill, cardLook } from '../ui/BrandMark';
+import { ACCOUNT_TYPES, BigCard, slot, txView } from '../ui/shared';
 import { font, radius, useTheme } from '../ui/theme';
 
 const PAGE = 60;
@@ -132,9 +131,6 @@ const openEntry = (x: Tx) => router.push(x.type.startsWith('debt') ? '/debts' : 
 /** The large card. Swipe it, or use the arrows, to move to the next account. */
 function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: () => void; next?: () => void }) {
   const t = useTheme();
-  const look = cardLook(t, a);
-  const ink = { color: look.ink };
-  const owes = a.type === 'credit' || a.type === 'loan';
   const x = useRef(new Animated.Value(0)).current;
   const act = useRef({ prev, next });
   act.current = { prev: prev && (() => { from.current = -1; prev(); }), next: next && (() => { from.current = 1; next(); }) };
@@ -163,15 +159,7 @@ function Front({ a, hidden, prev, next }: { a: Account; hidden: boolean; prev?: 
     <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -12 }}>
       {arrow(act.current.prev, 'chevron-back', 'Previous account')}
       <Animated.View {...pan.panHandlers} style={{ flex: 1, maxWidth: 420, marginHorizontal: 'auto', aspectRatio: 1.58, borderRadius: radius.xl, transform: [{ translateX: x }] }}>
-        <CardFill color={look.fill} radius={radius.xl} />
-        <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {look.brand ? <BrandMark brand={look.brand} size={44} /> : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={ACCOUNT_TYPES[a.type].icon} size={23} color={ink.color} /></View>}
-            <T v="heading" lines={2} accessibilityRole="header" style={[ink, { flex: 1 }]}>{a.name}</T>
-            <T v="label" style={ink}>{ACCOUNT_TYPES[a.type].label}</T>
-          </View>
-          <View><T v="label" style={ink}>{owes ? 'Owed' : 'Balance'}</T><Money value={owes ? -a.balance : a.balance} code={a.currency} v="display" style={ink} hidden={hidden} /></View>
-        </View>
+        <BigCard a={a} hidden={hidden} header />
       </Animated.View>
       {arrow(act.current.next, 'chevron-forward', 'Next account')}
     </View>

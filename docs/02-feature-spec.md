@@ -5,7 +5,7 @@ Priorities: **P0** the app is not useful without it, **P1** needed to compete, *
 ## P0
 
 ### Accounts (wallets)
-- **What it does:** Holds cash, e-wallet, bank, savings, credit card, loan and investment accounts.
+- **What it does:** Holds cash, e-wallet, bank, savings, credit card, loan, asset, stocks, crypto and investment accounts.
 - **Why it exists:** Totals only help if they match real life.
 - **How people use it:** Accounts tab, **+**; tap a card for detail; hold and drag to rearrange; switch between grid and list; use the card's options to add an entry, edit or archive.
 - **Required inputs:** Name, type, currency, balance now. Optional credit limit, due day, maintaining balance, QR picture, color. A rate if the currency is not the main one.

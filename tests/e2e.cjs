@@ -339,6 +339,35 @@ let failed = 0;
     for (const f of fills) assert.ok(f.stops === 2 && f.shape > 1.3 && f.shape < 1.45, JSON.stringify(f));
     await p.context().close();
   });
+  await test('the forecast adds up planned items, and an account can be any type', async () => {
+    const p = await open();
+    await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
+    await p.goto(url + '/accounts'); await p.getByLabel('Forecast cash flow').click();
+    const text = async () => (await p.locator('body').innerText()).replace(/\s+/g, ' ');
+    const money = (s) => Number(s.replace(/[^\d.]/g, ''));
+    for (const n of ['7 days', '30 days', '90 days']) {
+      await p.getByRole('radio', { name: n }).click(); await p.waitForTimeout(300);
+      const s = await text(), m = s.match(/By \w+ \d+, you’ll be (ahead|behind) by [+−-]?(₱[\d,.]+)/);
+      const inn = money(s.match(/Coming in (₱[\d,.]+)/)[1]), out = money(s.match(/Going out (₱[\d,.]+)/)[1]);
+      assert.equal(money(m[2]).toFixed(2), Math.abs(inn - out).toFixed(2), n); assert.equal(m[1], inn > out ? 'ahead' : 'behind');
+      assert.match(s, /Money is tightest (today|on \w+ \d+), when you/);
+    }
+    await p.getByText('BPI · Planned').first().waitFor();
+    const c = await p.getByTestId('flow-chart').boundingBox(); await p.mouse.move(c.x + 60, c.y + 60); await p.getByTestId('flow-reading').waitFor();
+    await p.getByRole('radio', { name: 'Custom' }).click(); await p.getByLabel(/^Forecast until/).first().waitFor();
+    // Paying an item today moves it from planned to logged, and changes no total.
+    const before = (await text()).match(/Going out (₱[\d,.]+)/)[1];
+    await p.goto(url + '/planned'); await p.getByRole('button', { name: 'Mark as paid' }).first().click(); await p.getByText('Internet added to activity').waitFor();
+    await p.goto(url + '/forecast'); await p.getByText('BPI · Logged').waitFor(); await p.getByRole('radio', { name: 'Custom' }).click(); await p.waitForTimeout(300);
+    assert.equal((await text()).match(/Going out (₱[\d,.]+)/)[1], before);
+    for (const [kind, name] of [['Asset', 'House'], ['Stocks', 'Shares'], ['Crypto', 'Coins']]) {
+      await p.goto(url + '/account-edit'); await p.getByTestId('account-type').click(); await p.getByRole('radio', { name: kind, exact: true }).click();
+      await p.getByLabel('Name', { exact: true }).fill(name); await p.getByTestId('account-preview').getByText(name, { exact: true }).waitFor();
+      await p.getByRole('button', { name: 'Add account' }).last().click(); await p.getByText('Account added').waitFor();
+      await p.goto(url + '/accounts'); await p.getByTestId('account-card').filter({ hasText: name }).getByText(`${kind} • PHP`).waitFor();
+    }
+    await p.context().close();
+  });
   await test('any color can be picked from the wheel, the bar or a code', async () => {
     const p = await open({ hasTouch: true });
     await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();

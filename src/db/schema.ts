@@ -136,6 +136,9 @@ ALTER TABLE accounts ADD COLUMN qr_image TEXT;
   `
 ALTER TABLE accounts ADD COLUMN brand TEXT;
 `,
+  `
+ALTER TABLE accounts ADD COLUMN kind TEXT CHECK (kind IS NULL OR kind IN ('asset','stocks','crypto'));
+`,
 ];
 
 export async function migrate(db: Db): Promise<void> {

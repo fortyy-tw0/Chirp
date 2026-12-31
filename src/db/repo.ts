@@ -7,7 +7,7 @@ import { convert, currency, MAX_MINOR, normalizeRate } from '../core/money';
 import { addDays, type Day, isDay, localDay, stamp } from '../core/dates';
 import { budgetStatus, carryForward, periodFor, type Period, type Range } from '../core/budget';
 import { occurrencesBetween, type Schedule } from '../core/recurrence';
-import type { DailyRow, FlowItem } from '../core/analytics';
+import { type DailyRow, type FlowItem, LIQUID } from '../core/analytics';
 
 /** A problem the person can fix. `field` says which input it belongs to. */
 export class ValidationError extends Error {
@@ -15,6 +15,9 @@ export class ValidationError extends Error {
 }
 const need = (ok: unknown, field: string, message: string) => { if (!ok) throw new ValidationError(field, message); };
 const LIABILITY: AccountType[] = ['credit', 'loan'];
+/** Kinds added later. They are stored as an investment with a `kind`, because the table's own check on `type` cannot be changed in place. */
+const HOLDINGS: AccountType[] = ['asset', 'stocks', 'crypto'];
+const stored = (t: AccountType): [string, string | null] => (HOLDINGS.includes(t) ? ['investment', t] : [t, null]);
 export const isLiability = (t: AccountType) => LIABILITY.includes(t);
 
 export const DEFAULT_CATEGORIES: { name: string; kind: 'expense' | 'income'; icon: string; color: number }[] = [
@@ -104,7 +107,7 @@ export class Repo {
     const cut = opts.asOf ? 'AND local_date <= ?' : '';
     const p: Param[] = opts.asOf ? [opts.asOf] : [];
     return (await this.db.all<Omit<Account, 'baseBalance'>>(
-      `SELECT a.id, a.name, a.type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.min_balance_minor minBalance, a.qr_image IS NOT NULL hasQr, a.color, a.brand, a.archived_at archivedAt,
+      `SELECT a.id, a.name, COALESCE(a.kind, a.type) type, a.currency, a.opening_minor opening, a.credit_limit_minor creditLimit, a.due_day dueDay, a.min_balance_minor minBalance, a.qr_image IS NOT NULL hasQr, a.color, a.brand, a.archived_at archivedAt,
         a.opening_minor
         + COALESCE((SELECT SUM(CASE WHEN type IN ('income','debt_in') THEN amount_minor ELSE -amount_minor END) FROM transactions WHERE account_id = a.id AND deleted_at IS NULL ${cut}), 0)
         + COALESCE((SELECT SUM(to_amount_minor) FROM transactions WHERE to_account_id = a.id AND deleted_at IS NULL ${cut}), 0) balance
@@ -134,7 +137,7 @@ export class Repo {
       need(!dup, 'name', 'You already have an account with this name');
       const credit = input.type === 'credit' ? input.creditLimit ?? null : null;
       const due = isLiability(input.type) ? input.dueDay ?? null : null;
-      const min = isLiability(input.type) || input.type === 'cash' ? null : input.minBalance ?? null;
+      const min = isLiability(input.type) || input.type === 'cash' || HOLDINGS.includes(input.type) ? null : input.minBalance ?? null;
       if (id) {
         const old = await this.db.get<{ currency: string }>('SELECT currency FROM accounts WHERE id = ?', [id]);
         need(old, 'name', 'This account no longer exists');
@@ -142,14 +145,14 @@ export class Repo {
           const used = await this.db.get('SELECT 1 FROM transactions WHERE account_id = ? OR to_account_id = ? UNION SELECT 1 FROM recurring_rules WHERE account_id = ?', [id, id, id]);
           need(!used, 'currency', 'Currency is locked once an account has entries');
         }
-        await this.db.run('UPDATE accounts SET name=?, type=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, min_balance_minor=?, color=?, brand=?, updated_at=? WHERE id=?',
-          [name, input.type, input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.at(), id]);
+        await this.db.run('UPDATE accounts SET name=?, type=?, kind=?, currency=?, opening_minor=?, credit_limit_minor=?, due_day=?, min_balance_minor=?, color=?, brand=?, updated_at=? WHERE id=?',
+          [name, ...stored(input.type), input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.at(), id]);
         return id;
       }
       const nid = this.db.uuid();
-      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,currency,opening_minor,credit_limit_minor,due_day,min_balance_minor,color,brand,sort_order,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
-        [nid, this.userId, name, input.type, input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.userId, this.at(), this.at()]);
+      await this.db.run(`INSERT INTO accounts (id,user_id,name,type,kind,currency,opening_minor,credit_limit_minor,due_day,min_balance_minor,color,brand,sort_order,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort_order),-1)+1 FROM accounts WHERE user_id = ?),?,?)`,
+        [nid, this.userId, name, ...stored(input.type), input.currency, input.opening, credit, due, min, input.color, input.brand ?? null, this.userId, this.at(), this.at()]);
       return nid;
     });
   }
@@ -506,9 +509,16 @@ export class Repo {
   async flowItems(until: Day): Promise<FlowItem[]> {
     const rates = await this.rates();
     return (await this.due(until)).map(({ rule: r, date }) => ({
-      date, name: r.name, ruleId: r.id,
+      date, name: r.name, ruleId: r.id, accountId: r.accountId,
       amount: (r.kind === 'income' ? 1 : -1) * convert(r.amount, r.currency, this.base, r.currency === this.base ? '1' : rates[r.currency].rate),
     }));
+  }
+  /** Planned items already recorded today, from accounts that can pay a bill. The balance has them already. */
+  async loggedToday(today: Day): Promise<FlowItem[]> {
+    const rows = await this.db.all<{ name: string; ruleId: string; accountId: string; amount: number; type: string }>(
+      `SELECT r.name, r.id ruleId, t.account_id accountId, t.base_minor amount, t.type FROM recurring_occurrences o JOIN transactions t ON t.id = o.transaction_id JOIN recurring_rules r ON r.id = o.rule_id JOIN accounts a ON a.id = t.account_id
+       WHERE r.user_id = ? AND t.deleted_at IS NULL AND t.local_date = ? AND a.archived_at IS NULL AND a.type IN (${LIQUID.map(() => '?').join()}) ORDER BY t.occurred_at`, [this.userId, today, ...LIQUID]);
+    return rows.map(({ type, amount, ...x }) => ({ ...x, date: today, amount: type === 'income' ? amount : -amount, logged: true }));
   }
 
   // ---- goals (earmarks; they do not move money between accounts) ----

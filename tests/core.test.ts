@@ -168,6 +168,16 @@ group('analytics', () => {
     expect(A.change(150, 100)).toBe(50);
     expect(A.change(100, 0)).toBeNull();
   });
+  it('groups planned items by day and finds the next money in', () => {
+    const at = (date: string, amount: number) => ({ date, amount, name: date, ruleId: date });
+    const items = [at('2026-06-20', 50), at('2026-06-10', -30), at('2026-06-15', -5), at('2026-06-20', 70), at('2026-07-30', 900)];
+    expect(A.byDay(items, '2026-06-15', '2026-06-30').map((g) => [g.day, g.items.length, g.net])).toEqual([['2026-06-15', 2, -35], ['2026-06-20', 2, 120]]);
+    expect([A.relief(items, '2026-06-15', '2026-06-30')?.amount, A.relief(items, '2026-06-20', '2026-06-30')]).toEqual([70, undefined]);
+  });
+  it('picks round axis values', () => {
+    expect(A.ticks(-422021, 155079)).toEqual([-400000, -200000, 0]);
+    expect([A.ticks(0, 100, 100), A.ticks(-90, 0, 100), A.ticks(0, 7_000_000)]).toEqual([[0, 100], [0], [0, 5_000_000]]);
+  });
   it('forecasts, counting overdue items today', () => {
     const f = A.forecast(1000, [{ date: '2026-06-10', amount: -300, name: '', ruleId: '' }, { date: '2026-06-17', amount: -900, name: '', ruleId: '' }, { date: '2026-06-18', amount: 5000, name: '', ruleId: '' }, { date: '2026-07-30', amount: -1, name: '', ruleId: '' }], '2026-06-15', 5);
     expect(f.points.map((p) => p.balance)).toEqual([700, 700, -200, 4800, 4800, 4800]);

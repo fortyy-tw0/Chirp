@@ -172,7 +172,7 @@ function Panel({ style, children }: { style: ViewStyle; children: ReactNode }) {
   useEffect(() => { Animated.timing(y, { toValue: 0, duration: still ? 0 : 300, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE, isInteraction: false }).start(); }, [y, still]);
   return <Animated.View accessibilityViewIsModal style={[style, { transform: [{ translateY: y }] }]}>{children}</Animated.View>;
 }
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, about, children }: { open: boolean; onClose: () => void; title: string; about?: string; children: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -182,7 +182,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <Pressable onPress={onClose} accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay }]} />
         <Panel style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', width: '100%', maxWidth: 560, alignSelf: 'center', paddingBottom: Math.max(insets.bottom, space.lg) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.xl, paddingRight: space.sm, paddingTop: space.md }}>
-            <T v="title" accessibilityRole="header">{title}</T><IconButton icon="close" label="Close" onPress={onClose} />
+            <View style={{ flex: 1 }}><T v="title" accessibilityRole="header">{title}</T>{about && <T v="small" tone="ink3">{about}</T>}</View><IconButton icon="close" label="Close" onPress={onClose} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.md, gap: space.lg }}>{children}</ScrollView>
         </Panel>
@@ -311,7 +311,7 @@ export function Async<D>({ q, children, rows }: { q: { data?: D; error?: Error; 
 }
 
 export function goBack() { if (router.canGoBack()) router.back(); else router.replace('/'); }
-export function Screen({ title, children, back, actions, footer, close, subtitle, bare, floating, scroll = true }: { scroll?: boolean; /** Round buttons and no title, for a page whose first card names it. */ bare?: boolean; floating?: ReactNode; title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
+export function Screen({ title, children, back, actions, footer, close, subtitle, bare, floating, centered, scroll = true }: { /** The title sits in the middle, for a page with no buttons on the right. */ centered?: boolean; scroll?: boolean; /** Round buttons and no title, for a page whose first card names it. */ bare?: boolean; floating?: ReactNode; title?: string; subtitle?: string; children: ReactNode; back?: boolean; close?: boolean; actions?: ReactNode; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const nested = back || close;
@@ -321,8 +321,8 @@ export function Screen({ title, children, back, actions, footer, close, subtitle
       {nested && (
         <View style={{ paddingTop: insets.top + (wide ? 40 : 6), paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <IconButton soft icon={close ? 'close' : 'chevron-back'} label={close ? 'Close' : 'Back'} onPress={goBack} />
-          <T v="title" accessibilityRole="header" lines={1} style={{ flex: 1, marginLeft: space.md }}>{bare ? '' : title ?? ''}</T>
-          <Header.Provider value><View style={{ flexDirection: 'row', gap: space.sm }}>{actions}</View></Header.Provider>
+          <T v="title" accessibilityRole="header" lines={1} center={centered} style={{ flex: 1, marginHorizontal: space.md }}>{bare ? '' : title ?? ''}</T>
+          <Header.Provider value><View style={{ flexDirection: 'row', gap: space.sm, minWidth: centered ? 44 : 0 }}>{actions}</View></Header.Provider>
         </View>
       )}
       <ScrollView scrollEnabled={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: nested ? space.md : insets.top + (wide ? 40 : space.md), paddingBottom: footer ? space.xl : nested ? insets.bottom + (floating ? 110 : 32) : insets.bottom + (wide ? 40 : 120), gap: space.xl, width: '100%', maxWidth: wide && !nested ? 1000 : 640, alignSelf: 'center' }}>

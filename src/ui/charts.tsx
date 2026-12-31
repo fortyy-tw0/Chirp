@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { ticks } from '../core/analytics';
 import { type Day, monthName, shortDate } from '../core/dates';
-import { formatCompact } from '../core/money';
+import { currency, formatCompact } from '../core/money';
 import { Money, T } from './kit';
 import { Grow, Reveal, SpinIn } from './motion';
 import { space, useTheme } from './theme';
@@ -113,7 +114,7 @@ export function FlowBars({ months, code }: { months: { month: Day; income: numbe
 }
 
 /** Line with a zero baseline when the balance dips below it. Drag or tap to read a day. */
-export function LineChart({ points, code, label, height = 150, step }: { points: { date: Day; value: number }[]; code: string; label: string; height?: number; step?: boolean }) {
+export function LineChart({ points, code, label, height = 150 }: { points: { date: Day; value: number }[]; code: string; label: string; height?: number }) {
   const t = useTheme();
   const [w, onLayout] = useWidth();
   const [sel, setSel] = useState<number | null>(null);
@@ -124,7 +125,7 @@ export function LineChart({ points, code, label, height = 150, step }: { points:
   if (hi === lo) { hi += 1; lo -= 1; }
   const x = (i: number) => 6 + (i / (points.length - 1)) * (w - 12);
   const y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * (height - 16);
-  const line = points.map((p, i) => (i === 0 ? `M${x(0)} ${y(p.value)}` : step ? `H${x(i)}V${y(p.value)}` : `L${x(i)} ${y(p.value)}`)).join('');
+  const line = points.map((p, i) => (i === 0 ? `M${x(0)} ${y(p.value)}` : `L${x(i)} ${y(p.value)}`)).join('');
   const i = sel ?? points.length - 1;
   const cur = points[Math.min(i, points.length - 1)];
   const move = (px: number) => setSel(Math.max(0, Math.min(points.length - 1, Math.round(((px - 6) / (w - 12)) * (points.length - 1)))));
@@ -145,6 +146,55 @@ export function LineChart({ points, code, label, height = 150, step }: { points:
         </View>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="tiny" tone="ink3">{shortDate(points[0].date)}</T><T v="tiny" tone="ink3">Low {formatCompact(Math.min(...vals), code)}, high {formatCompact(Math.max(...vals), code)}</T><T v="tiny" tone="ink3">{shortDate(points[points.length - 1].date)}</T></View>
+    </View>
+  );
+}
+
+/** What planned items add up to, day by day, against a dotted zero. Drag, tap or hover to read a day. */
+export function FlowChart({ points, code, height = 190 }: { points: { date: Day; value: number; balance: number }[]; code: string; height?: number }) {
+  const t = useTheme();
+  const fill = 'f' + useId().replace(/\W/g, '');
+  const [w, onLayout] = useWidth();
+  const [sel, setSel] = useState<number | null>(null);
+  const unit = 10 ** currency(code).exponent;
+  const vals = points.map((p) => p.value), n = points.length - 1;
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, lo + unit);
+  const AXIS = 48, wide = Math.max(1, w - AXIS);
+  const x = (i: number) => (i / n) * wide;
+  const y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * (height - 16);
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(p.value)}`).join('');
+  const rows = ticks(lo, hi, unit);
+  const step = Math.max(1, Math.round(n / 4));
+  const cols = points.map((_, i) => i).filter((i) => i % step === 0 && (n - i) / n > 0.16);
+  const cur = sel === null ? null : points[Math.min(sel, n)];
+  const read = (px: number) => setSel(Math.max(0, Math.min(n, Math.round((px / wide) * n))));
+  const hover = { onPointerMove: (e: { nativeEvent: { offsetX?: number; pointerType?: string } }) => { if (e.nativeEvent.pointerType === 'mouse') read(e.nativeEvent.offsetX ?? 0); }, onPointerLeave: () => setSel(null) };
+  return (
+    <View onLayout={onLayout}>
+      {w > 0 && (
+        <View testID="flow-chart" accessible accessibilityRole="image" accessibilityLabel={`Planned money in and out. ${shortDate(points[0].date)} ${formatCompact(vals[0], code)}, lowest ${formatCompact(Math.min(...vals), code)}, ${shortDate(points[n].date)} ${formatCompact(vals[n], code)}.`} style={{ height: height + 20 }}
+          onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={(e) => read(e.nativeEvent.locationX)} onResponderMove={(e) => read(e.nativeEvent.locationX)} {...hover}>
+          <View pointerEvents="none" style={{ height: height + 20 }}>
+            {cols.map((i) => <T key={i} v="tiny" tone="ink3" style={{ position: 'absolute', left: x(i) + 5, top: height + 4 }}>{shortDate(points[i].date)}</T>)}
+            {rows.map((v) => <T key={v} v="tiny" tone="ink3" lines={1} style={{ position: 'absolute', right: 0, top: y(v) - 7 }}>{formatCompact(v, code)}</T>)}
+            <Svg width={w} height={height + 20} style={{ position: 'absolute' }}>
+              {cols.map((i) => <Line key={i} x1={x(i) + 0.5} x2={x(i) + 0.5} y1={0} y2={height + 18} stroke={t.line} />)}
+              {rows.map((v) => <Line key={v} x1={0} x2={wide} y1={y(v)} y2={y(v)} stroke={v ? t.line : t.ink3} strokeDasharray={v ? undefined : '2 4'} />)}
+            </Svg>
+            <Reveal><Svg width={w} height={height}>
+              <Defs><LinearGradient id={fill} x1={0} y1={0} x2={0} y2={1}><Stop offset={0} stopColor={t.mark} stopOpacity={0.3} /><Stop offset={1} stopColor={t.mark} stopOpacity={0} /></LinearGradient></Defs>
+              <Path d={`${line}V${height}H0Z`} fill={`url(#${fill})`} />
+              <Path d={line} stroke={t.mark} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+              {cur && <><Line x1={x(sel!)} x2={x(sel!)} y1={0} y2={height} stroke={t.ink3} /><Circle cx={Math.max(5, x(sel!))} cy={y(cur.value)} r={5} fill={t.mark} stroke={t.surface} strokeWidth={2} /></>}
+            </Svg></Reveal>
+            {cur && (
+              <View testID="flow-reading" style={{ position: 'absolute', top: y(cur.value) > height / 2 ? 0 : height - 58, left: Math.max(0, Math.min(w - 132, x(sel!) - 66)), width: 132, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, backgroundColor: t.sunken, borderWidth: 1, borderColor: t.line }}>
+                <T v="tiny" tone="ink3">{shortDate(cur.date)}</T><Money value={cur.value} code={code} v="small" sign /><T v="tiny" tone="ink2">Balance {formatCompact(cur.balance, code)}</T>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
     </View>
   );
 }

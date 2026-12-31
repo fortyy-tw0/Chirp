@@ -329,6 +329,29 @@ group('persistence and backup', () => {
   });
 });
 
+group('assets, stocks and crypto', () => {
+  it('keep their kind through an edit and a backup, and count in net worth but not in what can be spent', async () => {
+    const { db, repo } = await setup();
+    const add = (name: string, type: 'asset' | 'stocks' | 'crypto') => repo.saveAccount({ name, type, currency: 'PHP', opening: 100, minBalance: 50, color: 0 });
+    await add('House', 'asset'); await add('Shares', 'stocks'); const c = await add('Coins', 'crypto');
+    const kinds = async (r: Repo) => (await r.accounts()).filter((a) => ['House', 'Shares', 'Coins', 'Wallet'].includes(a.name)).map((a) => [a.type, a.minBalance]);
+    expect(await kinds(repo)).toEqual([['asset', null], ['stocks', null], ['crypto', null]]);
+    const other = nodeDb(); await migrate(other); await restoreBackup(other, await exportBackup(db));
+    expect(await kinds((await Repo.open(other))!)).toEqual(await kinds(repo));
+    await repo.saveAccount({ name: 'Wallet', type: 'ewallet', currency: 'PHP', opening: 100, color: 0 }, c);
+    expect((await kinds(repo))[2]).toEqual(['ewallet', null]);
+  });
+  it('lists planned items recorded today', async () => {
+    const { repo, cash } = await setup();
+    const rule = await repo.saveRule({ name: 'Rent', kind: 'bill', amount: 900, accountId: cash, categoryId: null, frequency: 'monthly', interval: 1, anchor: TODAY, endDate: null, autoPost: false }, TODAY);
+    expect(await repo.loggedToday(TODAY)).toEqual([]);
+    await repo.payOccurrence(rule, TODAY, TODAY, '09:00');
+    expect(await repo.loggedToday(TODAY)).toEqual([{ name: 'Rent', ruleId: rule, accountId: cash, date: TODAY, amount: -900, logged: true }]);
+    await repo.reopenOccurrence(rule, TODAY);
+    expect(await repo.loggedToday(TODAY)).toEqual([]);
+  });
+});
+
 group('sample data', () => {
   it.each(['PHP', 'JPY', 'KWD'])('is internally consistent in %s', async (base) => {
     const db = nodeDb();

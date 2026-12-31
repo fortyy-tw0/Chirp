@@ -56,7 +56,7 @@ export function comparableRanges(today: Day): { current: [Day, Day]; previous: [
 
 /** Account types that can pay a bill today. The forecast starts from these. */
 export const LIQUID = ['cash', 'ewallet', 'bank', 'savings'];
-export type FlowItem = { date: Day; amount: number; name: string; ruleId: string };
+export type FlowItem = { date: Day; amount: number; name: string; ruleId: string; accountId?: string; /** Recorded already, so the balance has it. */ logged?: boolean };
 export type FlowPoint = { date: Day; balance: number };
 /** Running balance from today, applying each scheduled item on its date. Overdue items land on today. */
 export function forecast(opening: number, items: FlowItem[], today: Day, days: number): { points: FlowPoint[]; lowest: FlowPoint; closing: number; inflow: number; outflow: number } {
@@ -75,6 +75,23 @@ export function forecast(opening: number, items: FlowItem[], today: Day, days: n
     inflow: sum(used.filter((i) => i.amount > 0).map((i) => i.amount)),
     outflow: -sum(used.filter((i) => i.amount < 0).map((i) => i.amount)),
   };
+}
+
+/** The next money to arrive after the lowest day. */
+export const relief = (items: FlowItem[], lowest: Day, last: Day): FlowItem | undefined => items.filter((i) => i.amount > 0 && i.date > lowest && i.date <= last).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.amount - a.amount))[0];
+/** Items by day, oldest first. Overdue items belong to today. */
+export function byDay(items: FlowItem[], today: Day, last: Day): { day: Day; items: FlowItem[]; net: number }[] {
+  const days = new Map<Day, FlowItem[]>();
+  for (const i of items) if (i.date <= last) { const d = i.date < today ? today : i.date; days.set(d, [...(days.get(d) ?? []), i]); }
+  return [...days].sort(([a], [b]) => (a < b ? -1 : 1)).map(([day, list]) => ({ day, items: list, net: sum(list.map((i) => i.amount)) }));
+}
+/** Round values for an axis, about three or four of them, always with zero when it is in range. */
+export function ticks(lo: number, hi: number, least = 1): number[] {
+  const rough = Math.max(least, (hi - lo) / 3), size = 10 ** Math.floor(Math.log10(rough));
+  const step = size * ([1, 2, 5, 10].find((n) => size * n >= rough) ?? 10);
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step); v * step <= hi; v++) out.push(v * step || 0);
+  return out;
 }
 
 /** Consecutive days with an entry, ending today or yesterday (today still counts as open). */
