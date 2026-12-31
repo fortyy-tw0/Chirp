@@ -369,10 +369,10 @@ let failed = 0;
     await p.goto(url); await p.getByText('Explore with sample').click(); await p.getByText('Last 7 days', { exact: true }).waitFor();
     const add = async (fill) => { await p.goto(url + '/account-edit'); await p.getByLabel('Name', { exact: true }).waitFor(); await fill(); await p.getByRole('button', { name: 'Add account' }).last().click(); await p.getByText('Account added').waitFor(); };
     const picker = () => p.getByLabel(/^Bank or e-wallet: /);
-    await add(() => p.getByLabel('Name', { exact: true }).fill('GCash'));
+    // GCash is already in the sample.
     await add(async () => {
       await picker().click(); await p.getByPlaceholder('Search banks').fill('metro'); await p.getByRole('radio', { name: 'Metrobank' }).click();
-      assert.equal(await p.getByLabel('Name', { exact: true }).inputValue(), 'Metrobank'); await p.getByLabel('Name', { exact: true }).fill('Payroll');
+      assert.equal(await p.getByLabel('Name', { exact: true }).inputValue(), 'Metrobank 2'); await p.getByLabel('Name', { exact: true }).fill('Payroll');
     });
     // A second wallet with the same company, from the button on the page, then a typed name that is taken.
     await p.goto(url + '/accounts'); await p.getByLabel('Add account', { exact: true }).click();
@@ -389,7 +389,7 @@ let failed = 0;
     assert.equal(await fill('GCash'), 'rgb(10, 107, 224)'); assert.equal(await fill('Payroll'), 'rgb(90, 74, 174)');
     assert.equal(await card('GCash').getByTestId('brand-logo').locator('img').evaluate((i) => i.naturalWidth), 132);
     await card('GCash').getByText('E-wallet • PHP').waitFor();
-    assert.equal(await card('Everyday Bank').getByTestId('brand-logo').count(), 0);
+    assert.equal(await card('Cash').getByTestId('brand-logo').count(), 0);
     await p.getByLabel('Options for GCash', { exact: true }).click(); await p.getByText('Edit account', { exact: true }).filter({ visible: true }).click();
     await picker().click(); await p.getByRole('radio', { name: 'None' }).click(); await p.getByText('Save changes').click(); await p.getByText('Account saved').waitFor();
     await p.goto(url + '/accounts'); await card('GCash').waitFor();

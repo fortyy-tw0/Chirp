@@ -53,20 +53,21 @@ export function AccountCard({ a, small, list, onPress, onHold, onLetGo, hidden }
   const pct = a.creditLimit ? percentOf(used, a.creditLimit) : 0;
   const look = cardLook(useTheme(), a);
   const ink = { color: look.ink };
-  const tile = small ? 24 : 30;
-  const face = look.brand ? <BrandMark brand={look.brand} size={tile} /> : <View style={{ width: tile, height: tile, borderRadius: tile * 0.3, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 14 : 18} color={ink.color} /></View>;
-  const kind = <T v="tiny" lines={1} style={ink}>{meta.label} • {a.currency}</T>;
-  const amount = (v: 'heading' | 'title') => <Money value={owes ? used : a.balance} code={a.currency} v={v} style={ink} hidden={hidden} />;
+  const tile = small ? 22 : 26;
+  const face = look.brand ? <BrandMark brand={look.brand} size={tile} /> : <View style={{ width: tile, height: tile, borderRadius: tile * 0.3, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' }}><Icon name={meta.icon} size={small ? 13 : 15} color={ink.color} /></View>;
+  const tiny = [ink, { fontSize: 9.5, lineHeight: 13 }];
+  const kind = <T v="tiny" lines={1} style={tiny}>{meta.label} • {a.currency}</T>;
+  const amount = <Money value={owes ? used : a.balance} code={a.currency} v="heading" style={[ink, { fontSize: 14, lineHeight: 19 }]} hidden={hidden} />;
   return (
     <Tap testID="account-card" onPress={onPress} onLongPress={onHold} onPressOut={onLetGo} label={`${a.name}, ${meta.label}`} hint="Hold to rearrange"
       style={[{ flex: 1, borderRadius: radius.lg, padding: 13, overflow: 'hidden' }, list ? { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 46 } : { justifyContent: 'space-between' }]}>
-      {list ? <>{face}<View style={{ flex: 1 }}><T v="heading" lines={1} style={ink}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount('heading')}{owes && <T v="tiny" style={ink}>Owed</T>}</View></> : (
+      {list ? <>{face}<View style={{ flex: 1 }}><T v="label" lines={1} style={[ink, font.bold]}>{a.name}</T>{kind}</View><View style={{ maxWidth: '48%', alignItems: 'flex-end' }}>{amount}{owes && <T v="tiny" style={tiny}>Owed</T>}</View></> : (
         <>
-          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 30 }}>{face}<T lines={2} style={[ink, { flex: 1, ...font.bold, lineHeight: 17 }, small && { fontSize: 13, lineHeight: 16 }]}>{a.name}</T></View>{kind}</View>
+          <View style={{ gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: small ? 26 : 28, minHeight: 26 }}>{face}<T lines={2} v="small" style={[ink, { flex: 1, ...font.bold, lineHeight: 15 }]}>{a.name}</T></View>{kind}</View>
           <View style={{ gap: 1 }}>
-            <T v="tiny" lines={1} style={ink}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
-            {amount('title')}
-            {!owes && !!a.minBalance && !hidden && <T v="tiny" lines={1} style={ink}>Keep at least {formatMoney(a.minBalance, a.currency, { trim: true })}</T>}
+            <T v="tiny" lines={1} style={tiny}>{owes ? `Owed${a.creditLimit ? `, ${pct}% of limit` : a.dueDay ? `, due day ${a.dueDay}` : ''}` : 'Balance'}</T>
+            {amount}
+            {!owes && !!a.minBalance && !hidden && <T v="tiny" lines={1} style={tiny}>Keep at least {formatMoney(a.minBalance, a.currency, { trim: true })}</T>}
             {!!a.creditLimit && <View style={{ height: 4, borderRadius: 4, marginTop: 3, backgroundColor: 'rgba(128,128,128,0.35)' }}><View style={{ height: 4, borderRadius: 4, width: `${Math.min(100, pct)}%`, backgroundColor: ink.color }} /></View>}
           </View>
         </>

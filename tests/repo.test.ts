@@ -6,7 +6,7 @@ import { nodeDb, setup, TODAY } from './helpers';
 import { csvCell, exportBackup, restoreBackup, toCsv, eraseAll } from '../src/db/backup';
 import { migrate } from '../src/db/schema';
 import { Repo, ValidationError } from '../src/db/repo';
-import { addSampleData } from '../src/db/sample';
+import { addSampleData, renameOldSample } from '../src/db/sample';
 import { totals } from '../src/core/analytics';
 
 group('transactions', () => {
@@ -340,6 +340,19 @@ group('sample data', () => {
     const t = totals(await repo.daily('2020-01-01', '2030-01-01'));
     expect(list.reduce((a, x) => a + x.balance, 0)).toBe(opening + t.net);
     expect(list.filter((a) => a.type !== 'credit').every((a) => a.balance >= 0)).toBe(true);
+  });
+  it('gives an older sample real banks, and leaves changed accounts alone', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const repo = await Repo.createUser(db, 'Sam', 'PHP');
+    const old = await repo.saveAccount({ name: 'Everyday Bank', type: 'bank', currency: 'PHP', opening: 4200, minBalance: 100, color: 0 });
+    await repo.saveAccount({ name: 'My savings', type: 'savings', currency: 'PHP', opening: 0, color: 6 });
+    await repo.saveAccount({ name: 'Mobile Wallet', type: 'ewallet', currency: 'PHP', opening: 0, color: 2 });
+    await repo.saveAccount({ name: 'GCash', type: 'ewallet', currency: 'PHP', opening: 0, color: 2 });
+    await renameOldSample(repo); await renameOldSample(repo);
+    const list = await repo.accounts();
+    expect(list.map((a) => a.name).sort()).toEqual(['BPI', 'GCash', 'Mobile Wallet', 'My savings']);
+    expect(list.find((a) => a.id === old)).toMatchObject({ balance: 4200, minBalance: 100, type: 'bank' });
   });
 });
 

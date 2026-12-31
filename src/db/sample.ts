@@ -3,6 +3,18 @@ import { addDays, addMonths, type Day, monthStart, weekday } from '../core/dates
 import type { Repo } from './repo';
 import type { TxInput } from './types';
 
+/** What the sample accounts were called before they were real banks. */
+const OLD: Record<string, string> = { 'Everyday Bank': 'BPI', 'Mobile Wallet': 'GCash', 'Rainy Day': 'MariBank', 'Credit Card': 'Metrobank' };
+/** Brings a sample made by an older version up to date. Entries stay, and so does any account the person changed or whose new name is taken. */
+export async function renameOldSample(repo: Repo): Promise<void> {
+  const all = await repo.accounts();
+  const taken = new Set([...all, ...(await repo.accounts({ archived: true }))].map((a) => a.name.toLowerCase()));
+  for (const a of all) {
+    const name = OLD[a.name];
+    if (name && a.brand === null && !taken.has(name.toLowerCase())) await repo.saveAccount({ ...a, name }, a.id);
+  }
+}
+
 /** Three months of believable activity, always relative to today. Deterministic, so tests can rely on it. */
 export async function addSampleData(repo: Repo, today: Day): Promise<void> {
   const unit = repo.base === 'JPY' || repo.base === 'KRW' ? 1 : repo.base === 'KWD' ? 1000 : 100;
@@ -10,10 +22,10 @@ export async function addSampleData(repo: Repo, today: Day): Promise<void> {
   const cats = Object.fromEntries((await repo.categories()).map((c) => [c.name, c.id]));
   const base = repo.base;
   const cash = await repo.saveAccount({ name: 'Cash', type: 'cash', currency: base, opening: m(3500), color: CASH_GREEN });
-  const bank = await repo.saveAccount({ name: 'Everyday Bank', type: 'bank', currency: base, opening: m(42000), color: 0 });
-  const wallet = await repo.saveAccount({ name: 'Mobile Wallet', type: 'ewallet', currency: base, opening: m(2800), color: 2 });
-  const save = await repo.saveAccount({ name: 'Rainy Day', type: 'savings', currency: base, opening: m(60000), color: 6 });
-  const card = await repo.saveAccount({ name: 'Credit Card', type: 'credit', currency: base, opening: m(-4200), creditLimit: m(50000), dueDay: 18, color: 1 });
+  const bank = await repo.saveAccount({ name: 'BPI', type: 'bank', currency: base, opening: m(42000), color: 0 });
+  const wallet = await repo.saveAccount({ name: 'GCash', type: 'ewallet', currency: base, opening: m(2800), color: 2 });
+  const save = await repo.saveAccount({ name: 'MariBank', type: 'savings', currency: base, opening: m(60000), color: 6 });
+  const card = await repo.saveAccount({ name: 'Metrobank', type: 'credit', currency: base, opening: m(-4200), creditLimit: m(50000), dueDay: 18, color: 1 });
 
   const start = addMonths(monthStart(today), -3);
   const out: TxInput[] = [];

@@ -76,7 +76,7 @@ function Form({ a, names, rates }: { a: Account | null; names: string[]; rates: 
     <>
       <FieldShell label="Type"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((k) => <Chip key={k} title={ACCOUNT_TYPES[k].label} icon={ACCOUNT_TYPES[k].icon} on={type === k} onPress={() => { setType(k); setTyped(true); }} />)}</View></FieldShell>
       {type !== 'cash' && <BrandPick value={chosen} onChange={pick} />}
-      <Field label="Name" value={name} onChangeText={rename} placeholder="For example, Everyday Bank" error={errors.name} maxLength={40} />
+      <Field label="Name" value={name} onChangeText={rename} placeholder="For example, BPI" error={errors.name} maxLength={40} />
       <Select label="Currency" value={code} onChange={(c) => { setCode(c); setRate(rates[c]?.rate ?? ''); }} options={CURRENCIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))} error={errors.currency} />
       {code !== repo.base && <Field label={`1 ${code} in ${repo.base}`} value={rate} onChangeText={setRate} inputMode="decimal" placeholder="For example, 56.25" error={errors.rate} hint="You set the rate, so it works offline. Change it any time in Settings." />}
       <AmountField symbol={symbolOf(code)} label={owes ? 'Amount you owe now' : a ? 'Current balance' : 'Balance now'} value={balance} onChange={setBalance} error={errors.opening} hint={a ? 'Changing this corrects the starting balance. It does not count as income or spending.' : undefined} />

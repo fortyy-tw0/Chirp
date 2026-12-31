@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { currency } from '../core/money';
 import { type Day, localDay } from '../core/dates';
 import { exportBackup } from '../db/backup';
+import { renameOldSample } from '../db/sample';
 import type { Db } from '../db/driver';
 import { Repo, ValidationError } from '../db/repo';
 import { T, Tap } from '../ui/kit';
@@ -62,6 +63,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setRepo(r);
       const p = r ? await r.prefs() : {};
       setPrefs(p);
+      if (r && p.sample === '1') await renameOldSample(r);
       if (r) await daily(d, r);
       if (!existing) setLocked(p.lock === '1');
       setStatus(r && p.onboarded === '1' ? 'ready' : 'onboarding');
