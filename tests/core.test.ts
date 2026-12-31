@@ -269,10 +269,19 @@ group('balance insights', () => {
     flow: [{ date: '2026-12-15', amount: -500000, name: 'Rent', ruleId: 'r' }, { date: '2026-12-20', amount: 900000, name: 'Pay', ruleId: 'p' }],
   };
   const said = (d: BalanceInput) => balanceInsights(d).flatMap((x) => x.texts);
-  it('states facts that match the balances', () => expect(said(base)).toEqual([
-    'Bank is ₱4,000 below its minimum.', 'Balance dips to ₱3,000 on Dec 15.', 'Net worth is up ₱200 since Dec 9.', 'Bank holds 75% of your money.',
-    'About 2 months of spending left.', 'You owe 10% of what you own.', 'Own ₱8,000, owe ₱800.', 'Card is at 80% of its limit.']));
-  it('warns before planned items run the money out', () => expect(said({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] })).toContain('Money may run out on Dec 15.'));
+  it('pairs figures that match the balances with kind words', () => expect(balanceInsights(base).map((x) => x.texts[0])).toEqual([
+    '₱4,000 more gets Bank back to its minimum. You can do it!', 'Your planned bills are covered until Jan 31. Well planned!', 'You are up ₱200 since Dec 9. Keep it going!',
+    'Bank holds 75% of your money. Good to know where it lives!', 'You have about 2 months of spending covered. Keep building it!', 'You own more than you owe. You are on solid ground!',
+    'Card is at 80% of its limit. Paying a little extra now helps.', 'Checking in on your money is a win by itself.']));
+  it('stays honest when things go badly', () => {
+    const low = balanceInsights({ ...base, flow: [{ ...base.flow[0], amount: -900000 }] });
+    expect(low.find((x) => x.id === 'low')!.texts[0]).toBe('Money may run out on Dec 15. You still have time to plan for it.');
+    expect(low.some((x) => x.id === 'kind')).toBe(false);
+    const debt = said({ ...base, accounts: [acct('Cash', 'cash', 1000), acct('Loan', 'loan', -900000)], history: [{ date: '2026-12-09', value: 0 }, { date: '2026-12-10', value: -899000 }], spent30: 300000 });
+    expect(debt).toContain('You owe more than you own right now. Each payment brings you closer.');
+    expect(debt.join(' ')).not.toMatch(/solid ground|Keep it going|safety net|Well planned/);
+  });
+  it('keeps every line short enough for the card on a phone', () => { for (const h of [true, false]) for (const x of said({ ...base, hidden: h })) expect(x.length, x).toBeLessThanOrEqual(86); });
   it('keeps hidden amounts hidden and invents nothing', () => {
     expect(said({ ...base, hidden: true }).filter((x) => x.includes('₱'))).toEqual([]);
     expect(balanceInsights({ ...base, accounts: [acct('Cash', 'cash', 0)], history: base.history.slice(-1), flow: [], spent30: null }).map((x) => x.id)).toEqual(['new']);

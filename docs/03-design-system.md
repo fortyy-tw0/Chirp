@@ -161,7 +161,7 @@ Outlines are warm espresso (`#4A2F1D`), never black, with a faint gold rim on th
 
 [`Bird`](../src/ui/Bird.tsx) draws the supplied artwork from [`assets/mascot`](../assets/mascot). It never carries information alone: the message is always text.
 
-On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out.
+On Home the words come from [`insights.ts`](../src/core/insights.ts), which lists everything worth saying from the person's own records, most urgent first. Each visit to Home, and each return to the app, says the next one. After the last it starts again with other wordings. The place is saved, so a restart does not repeat a line. With amounts hidden, lines use percentages or leave the figure out. The insight card on Accounts works the same way, and each of its lines pairs a figure with a few kind words. It never praises what is not going well.
 
 | Pose | Used for |
 |---|---|
