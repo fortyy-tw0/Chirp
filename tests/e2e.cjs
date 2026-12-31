@@ -88,16 +88,19 @@ let failed = 0;
     assert.ok(fade.y + fade.height >= bird.y + bird.height && fade.x <= bird.x && fade.height >= 40, 'the fade covers the cut');
     await c.close();
   });
-  await test('the mascot moves, and keeps still when the device asks for less motion', async () => {
-    const moves = async (reducedMotion) => {
+  await test('the mascot only blinks, and keeps still when the device asks for less motion', async () => {
+    const watch = async (reducedMotion) => {
       const p = await open({ reducedMotion });
-      await p.goto(url); await p.getByText('Get started').waitFor(); await p.waitForTimeout(1800);
-      const pose = () => p.evaluate(() => { let s = ''; for (let e = document.querySelector('img'); e; e = e.parentElement) s += getComputedStyle(e).transform; return s; });
-      const a = await pose(); await p.waitForTimeout(500); const b = await pose();
+      await p.goto(url); await p.getByText('Get started').waitFor(); await p.waitForTimeout(1000);
+      const seen = await p.evaluate(() => new Promise((done) => {
+        const lids = document.querySelector('[data-testid=blink]'), places = new Set(), eyes = new Set(), end = Date.now() + 5000;
+        const look = () => { const b = lids.getBoundingClientRect(); places.add([b.x, b.y, b.width, b.height].join()); eyes.add(getComputedStyle(lids).opacity); if (Date.now() < end) requestAnimationFrame(look); else done([places.size, [...eyes].sort().join()]); };
+        look();
+      }));
       await p.context().close();
-      return a !== b;
+      return seen;
     };
-    assert.deepEqual(await Promise.all([moves('no-preference'), moves('reduce')]), [true, false]);
+    assert.deepEqual(await Promise.all([watch('no-preference'), watch('reduce')]), [[1, '0,1'], [1, '0']]);
   });
   await test('an entry needs an amount', async () => {
     await go('/entry');
@@ -324,6 +327,11 @@ let failed = 0;
     await light();
     await page.reload();
     await light(); // light text means the dark theme was remembered
+  });
+  await test('tapping the words beside a switch flips it, once', async () => {
+    await go('/planned-edit'); const it = page.getByRole('switch', { name: 'Add it automatically' }).last(); const words = page.getByText('Add it automatically', { exact: true }).last();
+    assert.equal(await it.isChecked(), false); await words.click(); await page.waitForTimeout(200); assert.equal(await it.isChecked(), true);
+    await it.click(); await page.waitForTimeout(200); assert.equal(await it.isChecked(), false);
   });
   await test('the mascot says something new on each visit, and wallets are shaded rectangles', async () => {
     const p = await open();

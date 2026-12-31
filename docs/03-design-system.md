@@ -231,7 +231,7 @@ Everything that moves is in [`motion.tsx`](../src/ui/motion.tsx), so timing stay
 
 | Where | What it does |
 |---|---|
-| Mascot | Hops up, then breathes and sways. Each pose has its own rhythm, and it hops again when the pose changes |
+| Mascot | Stands still and blinks every few seconds, sometimes twice. Poses with closed eyes stay as they are |
 | Speech bubble | Grows out of its pointer, and again when the words change |
 | Background | Clouds drift |
 | Pages | Parts rise into place one after another. Browser pages fade up, phones use their own transition |

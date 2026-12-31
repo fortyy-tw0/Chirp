@@ -118,27 +118,20 @@ export function Speak({ words, children, style }: { words?: string; children: Re
   }, [words, still, v]);
   return <Animated.View style={[style, { opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transformOrigin: 'left top', transform: [{ scale: between(v, 0.5, 1) }] }]}>{children}</Animated.View>;
 }
-/** How the mascot carries itself: it hops up when it arrives or changes pose, then breathes. Each pose has its own rhythm. */
-const HABIT = { logo: [1500, 2, 0.016, 0], wave: [720, 3.2, 0.008, 0], think: [2300, 2.6, 0.01, 0], smile: [1700, 1.4, 0.018, 0], cheer: [430, 2.4, 0.022, 7], hello: [760, 2.4, 0.01, 0], look: [2100, 2.2, 0.008, 0], content: [1900, 1, 0.02, 0], run: [360, 2.2, 0.012, 5], tired: [2600, 1.4, 0.022, 0], write: [1300, 1.2, 0.01, 0] } as const;
-export function Alive({ pose, on, children }: { pose: keyof typeof HABIT; on: boolean; children: ReactNode }) {
-  const [pace, lean, breath, jump] = HABIT[pose];
+/** The mascot stands still and only blinks: shut for a moment every few seconds, now and then twice. `children` are its closed eyes. */
+export function Blink({ on, children }: { on: boolean; children: ReactNode }) {
   const still = useReduced();
-  const idle = useSway(on, pace);
-  const v = useRef(new Animated.Value(still ? 1 : 0)).current;
-  const first = useRef(true);
+  const [shut, setShut] = useState(false);
   useEffect(() => {
-    if (still) { v.setValue(1); return; }
-    v.setValue(first.current ? 0 : 0.8);
-    const a = Animated.spring(v, { toValue: 1, delay: first.current ? 120 : 0, speed: 10, bounciness: 14, useNativeDriver: NATIVE, isInteraction: false });
-    first.current = false;
-    a.start();
-    return () => a.stop();
-  }, [pose, still, v]);
-  return (
-    <Animated.View style={{ transformOrigin: 'bottom', transform: [{ translateY: between(v, 80, 0) }] }}>
-      <Animated.View style={{ transformOrigin: 'bottom', transform: [{ translateY: between(idle, 0, -jump) }, { rotate: between(idle, `${-lean / 2}deg`, `${lean / 2}deg`) }, { scaleY: between(idle, 1, 1 + breath) }] }}>{children}</Animated.View>
-    </Animated.View>
-  );
+    if (!on || still) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const later = (ms: number, then: () => void) => { timer = setTimeout(then, ms); };
+    const open = (next: number) => { setShut(false); later(next, close); };
+    const close = () => { setShut(true); later(140, () => open(Math.random() < 0.2 ? 160 : 2400 + Math.random() * 2600)); };
+    later(1400 + Math.random() * 1200, close);
+    return () => { clearTimeout(timer); setShut(false); };
+  }, [on, still]);
+  return <View testID="blink" style={{ position: 'absolute', top: 0, left: 0, opacity: shut ? 1 : 0 }}>{children}</View>;
 }
 /** Browsers have no page transitions of their own, so a page fades up. Phones use the system's. */
 export function Page({ children, shown = true }: { children: ReactNode; shown?: boolean }) {

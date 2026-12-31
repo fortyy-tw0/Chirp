@@ -71,7 +71,7 @@ Most people stop tracking money because it takes too long, or because the app as
 - Light and dark themes, which can follow your phone.
 - Account cards in the color and logo of 116 Philippine banks and e-wallets, or a color you pick, and a glass tab bar that uses Apple's Liquid Glass on iOS 26.
 - San Francisco on Apple devices and Inter everywhere else.
-- Gentle animation throughout: a mascot that breathes and hops, cards that spring in and charts that draw themselves. It all turns off if your device is set to reduce motion.
+- Gentle animation throughout: a mascot that blinks, cards that spring in and charts that draw themselves. It all turns off if your device is set to reduce motion.
 - Labels for screen readers, and warnings that use an icon and words as well as color.
 
 ## Privacy and your data

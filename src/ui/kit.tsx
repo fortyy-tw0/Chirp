@@ -101,7 +101,7 @@ export function Row({ left, title, subtitle, right, onPress, first, chevron, lab
       {left}
       <View style={{ flex: 1, minWidth: 0 }}>
         <T lines={2} style={{ ...font.bold }}>{title}</T>
-        {!!subtitle && <T v="small" tone="ink3" lines={2}>{subtitle}</T>}
+        {!!subtitle && <T v="small" tone="ink3" lines={3}>{subtitle}</T>}
       </View>
       {right}
       {chevron && <Icon name="chevron-forward" size={18} color={t.ink3} />}
@@ -167,7 +167,8 @@ export function Toggle({ label, hint, value, onChange, disabled }: { label: stri
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: disabled ? 0.55 : 1 }}>
-      <View style={{ flex: 1 }}><T style={{ ...font.bold }}>{label}</T>{hint && <T v="small" tone="ink3">{hint}</T>}</View>
+      {/* The words flip the switch too: the switch alone is a small target for a thumb. */}
+      <Pressable focusable={false} accessible={false} disabled={disabled} onPress={() => onChange(!value)} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}><T style={{ ...font.bold }}>{label}</T>{hint && <T v="small" tone="ink3">{hint}</T>}</Pressable>
       <Switch accessibilityLabel={label} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.accent, false: t.line }} thumbColor="#FFFFFF" {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})} />
     </View>
   );
